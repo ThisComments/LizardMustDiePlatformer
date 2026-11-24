@@ -16,7 +16,9 @@ enum class TileType: int
 	SnowBrick = 8,
 	LizardTech = 9,
 	WoodWallBg = 10,
-	StoneWallBg = 11
+	StoneWallBg = 11,
+	Barrier = 12,
+	WoodWindow = 13
 };
 
-constexpr int TILE_TYPE_COUNT = 12;
+constexpr int TILE_TYPE_COUNT = 14;

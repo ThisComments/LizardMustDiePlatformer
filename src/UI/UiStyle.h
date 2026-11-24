@@ -47,7 +47,8 @@ namespace UiStyle
 	constexpr sf::Vector2f HUD_GOLD_BOX_SIZE = { 138.f, 36.f };
 	constexpr sf::Vector2f HUD_ABILITY_BOX_SIZE = { 186.f, 54.f };
 	constexpr sf::Vector2f HUD_SLOT_SIZE = { 42.f, 42.f };
-	constexpr float COIN_ICON_RADIUS = 10.f;
+	constexpr sf::Vector2f HUD_COIN_ICON_SIZE = { 26.f, 26.f };
+	constexpr float HUD_SLOT_ICON_PADDING = 5.f;
 
 	constexpr unsigned LOGO_FONT_SIZE = 50;
 	constexpr unsigned SUBTITLE_FONT_SIZE = 20;
@@ -98,6 +99,9 @@ namespace UiStyle
 	constexpr sf::Color HUD_SLOT_ACTIVE_FILL_COLOR(48, 36, 14);
 	constexpr sf::Color HUD_SLOT_OUTLINE_COLOR(92, 61, 36);
 	constexpr sf::Color HUD_SLOT_ACTIVE_OUTLINE_COLOR(212, 175, 55);
+
+	constexpr sf::Color HUD_ICON_READY_COLOR(255, 255, 255, 255);
+	constexpr sf::Color HUD_ICON_COOLDOWN_COLOR(125, 125, 135, 140);
 
 	constexpr sf::Color ABILITY_READY_COLOR(115, 220, 90);
 	constexpr sf::Color ABILITY_COOLDOWN_COLOR(189, 195, 199);

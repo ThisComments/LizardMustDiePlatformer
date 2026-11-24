@@ -1,30 +1,51 @@
 #pragma once
 
+#include <optional>
 #include <string>
+#include <string_view>
 
-#include <SFML/Graphics/CircleShape.hpp>
+#include <SFML/Graphics/Color.hpp>
 #include <SFML/Graphics/Font.hpp>
+#include <SFML/Graphics/Rect.hpp>
 #include <SFML/Graphics/RectangleShape.hpp>
 #include <SFML/Graphics/RenderTarget.hpp>
+#include <SFML/Graphics/Sprite.hpp>
 #include <SFML/Graphics/Text.hpp>
+#include <SFML/Graphics/Texture.hpp>
 #include <SFML/System/Vector2.hpp>
 
+#include "Resources/ResourceManager.h"
 #include "World/WorldStats.h"
 
 class HUD
 {
 private:
+	struct HudIcon
+	{
+		std::optional<sf::Sprite> sprite;
+
+		void SetFromTexture(const sf::Texture* texture, const sf::FloatRect& targetBounds);
+		void SetFromSpriteSheet(
+			const SpriteSheetAsset& sheet,
+			std::string_view clipName,
+			int frameOffset,
+			const sf::FloatRect& targetBounds
+		);
+		void SetColor(sf::Color color);
+		void Render(sf::RenderTarget& target) const;
+	};
+
 	struct AbilitySlotWidget
 	{
 		sf::RectangleShape box;
-		sf::RectangleShape keySlot;
-		sf::Text keyText;
+		sf::RectangleShape iconSlot;
+		HudIcon icon;
 		sf::Text titleText;
 		sf::Text statusText;
 
 		AbilitySlotWidget(
 			const sf::Font& font,
-			const std::string& keyLabel,
+			const sf::Texture* iconTexture,
 			const std::string& titleLabel,
 			sf::Vector2f position
 		);
@@ -38,15 +59,14 @@ private:
 	sf::RectangleShape m_healthBarFill;
 	sf::RectangleShape m_healthBarHighlight;
 	sf::RectangleShape m_goldBox;
-	sf::CircleShape m_coinOuter;
-	sf::CircleShape m_coinInner;
+	HudIcon m_coinIcon;
 	sf::Text m_healthText;
 	sf::Text m_goldValueText;
 	AbilitySlotWidget m_healWidget;
 	AbilitySlotWidget m_dashWidget;
 
 public:
-	explicit HUD(const sf::Font& font);
+	explicit HUD(ResourceManager& resources);
 
 	void Update(const WorldStats& stats);
 	void Render(sf::RenderTarget& target) const;

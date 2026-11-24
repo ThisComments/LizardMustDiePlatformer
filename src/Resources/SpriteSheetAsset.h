@@ -9,6 +9,7 @@
 #include <string_view>
 #include <utility>
 
+#include <SFML/Graphics/Rect.hpp>
 #include <SFML/Graphics/Texture.hpp>
 #include <SFML/System/Vector2.hpp>
 
@@ -80,6 +81,29 @@ public:
 		return m_drawScale;
 	}
 
+	sf::IntRect GetFrameRect(const int frameIndex) const
+	{
+		const int column = frameIndex % m_columns;
+		const int row = frameIndex / m_columns;
+		return sf::IntRect(
+			{ column * m_frameSize.x, row * m_frameSize.y },
+			{ m_frameSize.x, m_frameSize.y }
+		);
+	}
+
+	sf::IntRect GetClipFrameRect(const std::string_view clipName, const int frameOffset = 0) const
+	{
+		const Clip* clip = FindClip(clipName);
+		if (clip == nullptr)
+		{
+			throw std::runtime_error(
+				"Sprite sheet " + m_source.string() +
+				" has no animation '" + std::string(clipName) + "'"
+			);
+		}
+		return GetFrameRect(clip->firstFrame + frameOffset);
+	}
+
 	const Clip* FindClip(const std::string_view name) const
 	{
 		const auto it = m_clips.find(name);
@@ -92,8 +116,10 @@ public:
 		{
 			if (FindClip(name) == nullptr)
 			{
-				throw std::runtime_error("Sprite sheet " + m_source.string() +
-					" has no animation '" + std::string(name) + "'");
+				throw std::runtime_error(
+					"Sprite sheet " + m_source.string() +
+					" has no animation '" + std::string(name) + "'"
+				);
 			}
 		}
 	}

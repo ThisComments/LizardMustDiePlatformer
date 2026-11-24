@@ -20,20 +20,6 @@ namespace
 		}
 		return *clip;
 	}
-
-	sf::IntRect CalculateFrameRect(
-		const int frameIndex,
-		const sf::Vector2i frameSize,
-		const int columns
-	)
-	{
-		const int column = frameIndex % columns;
-		const int row = frameIndex / columns;
-		return sf::IntRect(
-			{ column * frameSize.x, row * frameSize.y },
-			{ frameSize.x, frameSize.y }
-		);
-	}
 }
 
 AnimationComponent::AnimationComponent(
@@ -142,11 +128,7 @@ void AnimationComponent::Draw(sf::RenderTarget& target) const
 
 void AnimationComponent::ApplyFrame()
 {
-	m_sprite.setTextureRect(CalculateFrameRect(
-		m_clip->firstFrame + m_frame,
-		m_sheet->GetFrameSize(),
-		m_sheet->GetColumns()
-	));
+	m_sprite.setTextureRect(m_sheet->GetFrameRect(m_clip->firstFrame + m_frame));
 }
 
 void AnimationComponent::ApplyScale()

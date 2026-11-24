@@ -2,7 +2,6 @@
 
 #include "Infrastructure/Input/PlayerInputEvent.h"
 #include "Infrastructure/LevelRepository/LevelRepository.h"
-#include "Resources/AssetPaths.h"
 
 namespace
 {
@@ -31,7 +30,7 @@ GameplayScreen::GameplayScreen(
 		m_world(CreateWorld(paths)),
 		m_camera(viewSize, m_world.GetBounds()),
 		m_worldRenderer(m_world, m_camera, resources),
-		m_hud(resources.GetFont(AssetPaths::UiFont))
+		m_hud(resources)
 {
 	m_hud.Update(m_world.GetStats());
 	m_camera.Update(m_world.GetPlayer().GetPosition());

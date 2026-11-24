@@ -2,9 +2,11 @@
 
 #include <cmath>
 #include <cstdint>
+#include <iostream>
 #include <optional>
 #include <stdexcept>
 #include <string>
+#include <system_error>
 #include <utility>
 
 #include <toml++/toml.hpp>
@@ -240,6 +242,33 @@ const sf::Texture& ResourceManager::GetTexture(const std::filesystem::path& rela
 
 	auto texture = std::make_unique<sf::Texture>(LoadTexture(m_paths.Resolve(key)));
 	return *m_textures.emplace(key, std::move(texture)).first->second;
+}
+
+const sf::Texture* ResourceManager::TryGetTexture(const std::filesystem::path& relativePath)
+{
+	const std::filesystem::path key = relativePath.lexically_normal();
+	const auto cached = m_textures.find(key);
+	if (cached != m_textures.end())
+	{
+		return cached->second.get();
+	}
+
+	const std::filesystem::path resolved = m_paths.Resolve(key);
+	std::error_code error;
+	if (!std::filesystem::is_regular_file(resolved, error))
+	{
+		std::cerr << "Warning: texture not found, skipping: " << resolved.string() << '\n';
+		return nullptr;
+	}
+
+	auto texture = std::make_unique<sf::Texture>();
+	if (!texture->loadFromFile(resolved))
+	{
+		std::cerr << "Warning: cannot load texture, skipping: " << resolved.string() << '\n';
+		return nullptr;
+	}
+
+	return m_textures.emplace(key, std::move(texture)).first->second.get();
 }
 
 const SpriteSheetAsset& ResourceManager::GetSpriteSheet(const std::filesystem::path& relativePath)

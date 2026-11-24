@@ -6,19 +6,35 @@
 
 #include "Model/Map/TileProperties.h"
 
-Map::Map(const int width, const int height, std::vector<TileType> tiles)
-	:	m_tiles(std::move(tiles)),
+Map::Map(
+	const int width,
+	const int height,
+	std::vector<TileType> tiles,
+	std::vector<TileType> backgroundTiles
+)
+	: 	m_tiles(std::move(tiles)),
+		m_backgroundTiles(std::move(backgroundTiles)),
 		m_width(width),
 		m_height(height)
 {
-	if (width == 0 || height == 0)
+	if (width <= 0 || height <= 0)
 	{
 		throw std::invalid_argument("Map dimensions must be positive");
 	}
 
-	if (m_tiles.size() != static_cast<std::size_t>(width) * height)
+	const std::size_t expectedSize = static_cast<std::size_t>(width) * height;
+	if (m_tiles.size() != expectedSize)
 	{
 		throw std::invalid_argument("Map tile count does not match its dimensions");
+	}
+
+	if (m_backgroundTiles.empty())
+	{
+		m_backgroundTiles.assign(expectedSize, TileType::Empty);
+	}
+	else if (m_backgroundTiles.size() != expectedSize)
+	{
+		throw std::invalid_argument("Map background tile count does not match its dimensions");
 	}
 }
 
@@ -58,17 +74,27 @@ std::optional<CellCoordinates> Map::WorldToCell(const float worldX, const float 
 		return std::nullopt;
 	}
 
-	return CellCoordinates{col, row};
+	return CellCoordinates{ col, row };
 }
 
 TileType Map::GetTileAtCell(const int col, const int row) const
 {
-	if (col < 0 || row < 0 || col >= static_cast<int>(m_width) || row >= static_cast<int>(m_height))
+	if (col < 0 || row < 0 || col >= m_width || row >= m_height)
 	{
 		return TileType::Empty;
 	}
 
-	return m_tiles[GetIndex(static_cast<int>(col), static_cast<int>(row))];
+	return m_tiles[GetIndex(col, row)];
+}
+
+TileType Map::GetBackgroundTileAtCell(const int col, const int row) const
+{
+	if (col < 0 || row < 0 || col >= m_width || row >= m_height)
+	{
+		return TileType::Empty;
+	}
+
+	return m_backgroundTiles[GetIndex(col, row)];
 }
 
 TileType Map::GetTile(const float worldX, const float worldY) const

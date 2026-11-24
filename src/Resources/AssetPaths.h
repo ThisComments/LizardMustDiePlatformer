@@ -6,6 +6,7 @@ namespace AssetPaths
 	constexpr const char* IceTexture = "assets/textures/tiles/ice.png";
 	constexpr const char* StoneTexture = "assets/textures/tiles/stone.png";
 	constexpr const char* WoodPlanksTexture = "assets/textures/tiles/wood_planks.png";
+	constexpr const char* WoodWindowTexture = "assets/textures/tiles/wood_window.png";
 	constexpr const char* WaterTexture = "assets/textures/tiles/water.png";
 	constexpr const char* LavaTexture = "assets/textures/tiles/lava.png";
 
@@ -19,6 +20,9 @@ namespace AssetPaths
 	constexpr const char* CoinSheet = "assets/textures/objects/coin.png";
 	constexpr const char* GemSheet = "assets/textures/objects/gem.png";
 	constexpr const char* SpeedPotion = "assets/textures/objects/speed_potion.png";
+
+	constexpr const char* HealIconTexture = "assets/textures/ui/heal_icon.png";
+	constexpr const char* DashIconTexture = "assets/textures/ui/dash_icon.png";
 
 	constexpr const char* ParallaxLayer1 = "assets/textures/backgrounds/hyperborea/layer1.png";
 	constexpr const char* ParallaxLayer2 = "assets/textures/backgrounds/hyperborea/layer2.png";

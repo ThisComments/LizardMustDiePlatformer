@@ -1,9 +1,9 @@
 import sys
 from pathlib import Path
 
-SOLID_TILES = {'G', 'S', 'P', 'I', 'N', 'R', 'T'}
+SOLID_TILES = {'G', 'S', 'P', 'I', 'N', 'R', 'T', 'X'}
 LIQUID_TILES = {'W', 'L'}
-BG_TILES = {'b', 'r'}
+BG_TILES = {'b', 'r', 'w'}
 ALL_TILES = SOLID_TILES | LIQUID_TILES | BG_TILES | {'.'}
 
 ANSI_COLORS = {
@@ -16,6 +16,7 @@ ANSI_COLORS = {
     'I': '\033[36m',
     'b': '\033[90m',
     'r': '\033[90m',
+    'w': '\033[90m',
 }
 RESET = '\033[0m'
 

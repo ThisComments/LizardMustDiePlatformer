@@ -38,7 +38,27 @@ MapRenderer::MapRenderer(ResourceManager& resources)
 	}
 }
 
-void MapRenderer::Draw(sf::RenderTarget& target, const Map& map, const sf::View& view) const
+void MapRenderer::DrawBackground(sf::RenderTarget& target, const Map& map, const sf::View& view) const
+{
+	DrawPass(target, map, view, PASS_BACKGROUND);
+}
+
+void MapRenderer::DrawSolids(sf::RenderTarget& target, const Map& map, const sf::View& view) const
+{
+	DrawPass(target, map, view, PASS_SOLIDS);
+}
+
+void MapRenderer::DrawLiquids(sf::RenderTarget& target, const Map& map, const sf::View& view) const
+{
+	DrawPass(target, map, view, PASS_LIQUIDS);
+}
+
+void MapRenderer::DrawPass(
+	sf::RenderTarget& target,
+	const Map& map,
+	const sf::View& view,
+	const MapTilePass pass
+) const
 {
 	const float tileSize = static_cast<float>(TILE_SIZE);
 	const sf::Vector2f topLeft = view.getCenter() - view.getSize() / 2.f;
@@ -53,15 +73,33 @@ void MapRenderer::Draw(sf::RenderTarget& target, const Map& map, const sf::View&
 	{
 		for (int col = firstCol; col <= lastCol; ++col)
 		{
-			const std::optional<sf::Sprite>& prototype =
-				m_tileSprites[static_cast<std::size_t>(map.GetTileAtCell(col, row))];
+			const TileType tile = (pass == PASS_BACKGROUND)
+				? map.GetBackgroundTileAtCell(col, row)
+				: map.GetTileAtCell(col, row);
+
+			if (tile == TileType::Empty)
+			{
+				continue;
+			}
+
+			const TileProperties& properties = GetTileProperties(tile);
+			if (pass == PASS_SOLIDS && properties.isLiquid)
+			{
+				continue;
+			}
+			if (pass == PASS_LIQUIDS && !properties.isLiquid)
+			{
+				continue;
+			}
+
+			const std::optional<sf::Sprite>& prototype = m_tileSprites[static_cast<std::size_t>(tile)];
 			if (!prototype)
 			{
 				continue;
 			}
 
 			sf::Sprite sprite = *prototype;
-			sprite.setPosition({static_cast<float>(col) * tileSize, static_cast<float>(row) * tileSize});
+			sprite.setPosition({ static_cast<float>(col) * tileSize, static_cast<float>(row) * tileSize });
 			target.draw(sprite);
 		}
 	}

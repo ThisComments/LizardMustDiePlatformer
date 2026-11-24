@@ -170,10 +170,13 @@ void WorldRenderer::Render(sf::RenderTarget& target) const
 	target.setView(m_camera.GetView());
 
 	m_background.Draw(target, m_camera.GetView());
-	m_mapRenderer.Draw(target, m_world.GetMap(), m_camera.GetView());
+	m_mapRenderer.DrawBackground(target, m_world.GetMap(), m_camera.GetView());
+	m_mapRenderer.DrawSolids(target, m_world.GetMap(), m_camera.GetView());
 
 	const std::vector<const EntityVisualState*> ordered = SortVisualStates();
 	RenderVisualStates(target, ordered);
+
+	m_mapRenderer.DrawLiquids(target, m_world.GetMap(), m_camera.GetView());
 }
 
 bool WorldRenderer::IsEntityAliveInWorld(const Entity* targetEntity) const

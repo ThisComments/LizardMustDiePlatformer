@@ -28,6 +28,7 @@ public:
 	ResourceManager& operator=(const ResourceManager&) = delete;
 
 	const sf::Texture& GetTexture(const std::filesystem::path& relativePath);
+	const sf::Texture* TryGetTexture(const std::filesystem::path& relativePath);
 
 	const SpriteSheetAsset& GetSpriteSheet(const std::filesystem::path& relativePath);
 

@@ -7,6 +7,8 @@
 #include <system_error>
 #include <vector>
 
+#include "Model/Map/TileProperties.h"
+
 namespace
 {
 	struct TileSymbol
@@ -27,7 +29,9 @@ namespace
 		{ 'R', TileType::SnowBrick },
 		{ 'T', TileType::LizardTech },
 		{ 'b', TileType::WoodWallBg },
-		{ 'r', TileType::StoneWallBg }
+		{ 'r', TileType::StoneWallBg },
+		{ 'X', TileType::Barrier },
+		{ 'w', TileType::WoodWindow }
 	};
 
 	constexpr const char* OBJECTS_SECTION = "[objects]";
@@ -96,7 +100,8 @@ namespace
 		const int mapWidth,
 		const int mapHeight,
 		const std::string& sourceName,
-		const int lineNumber
+		const int lineNumber,
+		const std::string& formatHint
 	)
 	{
 		int col = 0;
@@ -105,19 +110,32 @@ namespace
 		int height = 0;
 		if (!(lineStream >> col >> row >> width >> height))
 		{
-			throw std::runtime_error(
-				Location(sourceName, lineNumber) +
-				"expected 'finish <col> <row> <width> <height>'"
-			);
+			throw std::runtime_error(Location(sourceName, lineNumber) + formatHint);
 		}
 		if (col < 0 || row < 0 || width <= 0 || height <= 0 ||
 			col + width > mapWidth || row + height > mapHeight)
 		{
 			throw std::runtime_error(
-				Location(sourceName, lineNumber) + "finish zone is outside the map"
+				Location(sourceName, lineNumber) + "zone is outside the map"
 			);
 		}
 		return { col, row, width, height };
+	}
+
+	void FillTileRect(
+		std::vector<TileType>& layerTiles,
+		const int mapWidth,
+		const TileZone& zone,
+		const TileType tileType
+	)
+	{
+		for (int row = zone.row; row < zone.row + zone.height; ++row)
+		{
+			for (int col = zone.col; col < zone.col + zone.width; ++col)
+			{
+				layerTiles[static_cast<std::size_t>(row) * mapWidth + col] = tileType;
+			}
+		}
 	}
 }
 
@@ -146,6 +164,7 @@ LevelData LevelRepository::Load(const std::filesystem::path& levelFile) const
 LevelData LevelRepository::Parse(std::istream& stream, const std::string& sourceName) const
 {
 	std::vector<TileType> tiles;
+	std::vector<TileType> backgroundTiles;
 	std::vector<std::string> objectLines;
 	std::vector<int> objectLineNumbers;
 	int width = 0;
@@ -200,7 +219,17 @@ LevelData LevelRepository::Parse(std::istream& stream, const std::string& source
 					"invalid tile character '" + std::string(1, symbol) + "'"
 				);
 			}
-			tiles.push_back(*type);
+
+			if (GetTileProperties(*type).isBackground)
+			{
+				tiles.push_back(TileType::Empty);
+				backgroundTiles.push_back(*type);
+			}
+			else
+			{
+				tiles.push_back(*type);
+				backgroundTiles.push_back(TileType::Empty);
+			}
 		}
 		++height;
 	}
@@ -210,7 +239,9 @@ LevelData LevelRepository::Parse(std::istream& stream, const std::string& source
 		throw std::runtime_error("Level file is empty: " + sourceName);
 	}
 
-	LevelData level{ Map(width, height, std::move(tiles)), {}, {}, {} };
+	CellCoordinates playerSpawn = { 0, 0 };
+	TileZone finishZone;
+	std::vector<CollectibleSpawn> collectibles;
 	bool hasPlayerSpawn = false;
 	bool hasFinishZone = false;
 
@@ -225,7 +256,7 @@ LevelData LevelRepository::Parse(std::istream& stream, const std::string& source
 
 		if (typeName == "player")
 		{
-			level.playerSpawn = ParseCellCoordinates(
+			playerSpawn = ParseCellCoordinates(
 				lineStream,
 				width,
 				height,
@@ -238,14 +269,47 @@ LevelData LevelRepository::Parse(std::istream& stream, const std::string& source
 
 		if (typeName == "finish")
 		{
-			level.finishZone = ParseTileZone(
+			finishZone = ParseTileZone(
 				lineStream,
 				width,
 				height,
 				sourceName,
-				objectLineNumbers[i]
+				objectLineNumbers[i],
+				"expected 'finish <col> <row> <width> <height>'"
 			);
 			hasFinishZone = true;
+			continue;
+		}
+
+		if (typeName == "bg")
+		{
+			std::string symbolToken;
+			if (!(lineStream >> symbolToken) || symbolToken.size() != 1)
+			{
+				throw std::runtime_error(
+					Location(sourceName, objectLineNumbers[i]) +
+					"expected 'bg <symbol> <col> <row> <width> <height>'"
+				);
+			}
+
+			const std::optional<TileType> bgType = FindTileType(symbolToken[0]);
+			if (!bgType || (*bgType != TileType::Empty && !GetTileProperties(*bgType).isBackground))
+			{
+				throw std::runtime_error(
+					Location(sourceName, objectLineNumbers[i]) +
+					"invalid background tile '" + symbolToken + "'"
+				);
+			}
+
+			const TileZone zone = ParseTileZone(
+				lineStream,
+				width,
+				height,
+				sourceName,
+				objectLineNumbers[i],
+				"expected 'bg <symbol> <col> <row> <width> <height>'"
+			);
+			FillTileRect(backgroundTiles, width, zone, *bgType);
 			continue;
 		}
 
@@ -265,7 +329,7 @@ LevelData LevelRepository::Parse(std::istream& stream, const std::string& source
 			sourceName,
 			objectLineNumbers[i]
 		);
-		level.collectibles.push_back({ *type, cell.col, cell.row });
+		collectibles.push_back({ *type, cell.col, cell.row });
 	}
 
 	if (!hasPlayerSpawn)
@@ -280,5 +344,10 @@ LevelData LevelRepository::Parse(std::istream& stream, const std::string& source
 		);
 	}
 
-	return level;
+	return LevelData{
+		Map(width, height, std::move(tiles), std::move(backgroundTiles)),
+		playerSpawn,
+		finishZone,
+		std::move(collectibles)
+	};
 }

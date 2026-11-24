@@ -4,6 +4,7 @@
 #include <iomanip>
 #include <sstream>
 
+#include "Resources/AssetPaths.h"
 #include "UI/ScreenLayout.h"
 #include "UI/TextUtils/TextUtils.h"
 #include "UI/UiStyle.h"
@@ -16,17 +17,88 @@ namespace
 	constexpr float ROW_TWO_OFFSET_Y = 60.f;
 	constexpr float HEALTH_HIGHLIGHT_HEIGHT = 6.f;
 	constexpr float SLOT_INSET = 6.f;
+	constexpr float GOLD_ICON_OFFSET_X = 9.f;
+	constexpr float GOLD_VALUE_OFFSET_X = 42.f;
+	constexpr const char* COIN_IDLE_CLIP = "idle";
+
+	void FitSpriteToBounds(
+		sf::Sprite& sprite,
+		const sf::IntRect& textureRect,
+		const sf::FloatRect& targetBounds
+	)
+	{
+		const float rectWidth = static_cast<float>(textureRect.size.x);
+		const float rectHeight = static_cast<float>(textureRect.size.y);
+		if (rectWidth <= 0.f || rectHeight <= 0.f)
+		{
+			return;
+		}
+
+		const float scale = std::min(
+			targetBounds.size.x / rectWidth,
+			targetBounds.size.y / rectHeight
+		);
+
+		sprite.setTextureRect(textureRect);
+		sprite.setOrigin({ rectWidth / 2.f, rectHeight / 2.f });
+		sprite.setScale({ scale, scale });
+		sprite.setPosition(targetBounds.position + targetBounds.size / 2.f);
+	}
+}
+
+void HUD::HudIcon::SetFromTexture(
+	const sf::Texture* texture,
+	const sf::FloatRect& targetBounds
+)
+{
+	if (texture == nullptr)
+	{
+		sprite.reset();
+		return;
+	}
+
+	const sf::Vector2i textureSize(texture->getSize());
+	const sf::IntRect fullRect({ 0, 0 }, textureSize);
+	sprite.emplace(*texture);
+	FitSpriteToBounds(*sprite, fullRect, targetBounds);
+}
+
+void HUD::HudIcon::SetFromSpriteSheet(
+	const SpriteSheetAsset& sheet,
+	const std::string_view clipName,
+	const int frameOffset,
+	const sf::FloatRect& targetBounds
+)
+{
+	const sf::IntRect frameRect = sheet.GetClipFrameRect(clipName, frameOffset);
+	sprite.emplace(sheet.GetTexture());
+	FitSpriteToBounds(*sprite, frameRect, targetBounds);
+}
+
+void HUD::HudIcon::SetColor(const sf::Color color)
+{
+	if (sprite)
+	{
+		sprite->setColor(color);
+	}
+}
+
+void HUD::HudIcon::Render(sf::RenderTarget& target) const
+{
+	if (sprite)
+	{
+		target.draw(*sprite);
+	}
 }
 
 HUD::AbilitySlotWidget::AbilitySlotWidget(
 	const sf::Font& font,
-	const std::string& keyLabel,
+	const sf::Texture* iconTexture,
 	const std::string& titleLabel,
 	const sf::Vector2f position
 )
 	: 	box(UiStyle::HUD_ABILITY_BOX_SIZE),
-		keySlot(UiStyle::HUD_SLOT_SIZE),
-		keyText(font, ToSfString(keyLabel), UiStyle::SLOT_KEY_FONT_SIZE),
+		iconSlot(UiStyle::HUD_SLOT_SIZE),
 		titleText(font, ToSfString(titleLabel), UiStyle::SLOT_KEY_FONT_SIZE),
 		statusText(font, "", UiStyle::HUD_SMALL_FONT_SIZE)
 {
@@ -35,11 +107,19 @@ HUD::AbilitySlotWidget::AbilitySlotWidget(
 	box.setOutlineThickness(-2.f);
 	box.setOutlineColor(UiStyle::PANEL_OUTLINE_COLOR);
 
-	keySlot.setPosition({ position.x + SLOT_INSET, position.y + SLOT_INSET });
-	keySlot.setOutlineThickness(-2.f);
+	const sf::Vector2f slotPos = { position.x + SLOT_INSET, position.y + SLOT_INSET };
+	iconSlot.setPosition(slotPos);
+	iconSlot.setOutlineThickness(-2.f);
 
-	keyText.setFillColor(UiStyle::GOLD_TEXT_COLOR);
-	CenterTextAt(keyText, keySlot.getPosition() + keySlot.getSize() / 2.f);
+	const float padding = UiStyle::HUD_SLOT_ICON_PADDING;
+	const sf::FloatRect iconBounds(
+		{ slotPos.x + padding, slotPos.y + padding },
+		{
+			UiStyle::HUD_SLOT_SIZE.x - padding * 2.f,
+			UiStyle::HUD_SLOT_SIZE.y - padding * 2.f
+		}
+	);
+	icon.SetFromTexture(iconTexture, iconBounds);
 
 	titleText.setFillColor(UiStyle::MUTED_TEXT_COLOR);
 	AlignTextLeftCenter(
@@ -58,8 +138,9 @@ void HUD::AbilitySlotWidget::UpdateCooldown(const float cooldown)
 
 	if (cooldown <= 0.f)
 	{
-		keySlot.setFillColor(UiStyle::HUD_SLOT_ACTIVE_FILL_COLOR);
-		keySlot.setOutlineColor(UiStyle::HUD_SLOT_ACTIVE_OUTLINE_COLOR);
+		iconSlot.setFillColor(UiStyle::HUD_SLOT_ACTIVE_FILL_COLOR);
+		iconSlot.setOutlineColor(UiStyle::HUD_SLOT_ACTIVE_OUTLINE_COLOR);
+		icon.SetColor(UiStyle::HUD_ICON_READY_COLOR);
 		statusText.setString(ToSfString("ГОТОВО"));
 		statusText.setFillColor(UiStyle::ABILITY_READY_COLOR);
 	}
@@ -67,8 +148,9 @@ void HUD::AbilitySlotWidget::UpdateCooldown(const float cooldown)
 	{
 		std::ostringstream stream;
 		stream << std::fixed << std::setprecision(1) << cooldown << " с";
-		keySlot.setFillColor(UiStyle::HUD_SLOT_FILL_COLOR);
-		keySlot.setOutlineColor(UiStyle::HUD_SLOT_OUTLINE_COLOR);
+		iconSlot.setFillColor(UiStyle::HUD_SLOT_FILL_COLOR);
+		iconSlot.setOutlineColor(UiStyle::HUD_SLOT_OUTLINE_COLOR);
+		icon.SetColor(UiStyle::HUD_ICON_COOLDOWN_COLOR);
 		statusText.setString(ToSfString(stream.str()));
 		statusText.setFillColor(UiStyle::ABILITY_COOLDOWN_COLOR);
 	}
@@ -79,31 +161,29 @@ void HUD::AbilitySlotWidget::UpdateCooldown(const float cooldown)
 void HUD::AbilitySlotWidget::Render(sf::RenderTarget& target) const
 {
 	target.draw(box);
-	target.draw(keySlot);
-	DrawTextWithShadow(target, keyText, UiStyle::TEXT_SHADOW_COLOR, { 1.f, 1.f });
+	target.draw(iconSlot);
+	icon.Render(target);
 	DrawTextWithShadow(target, titleText, UiStyle::TEXT_SHADOW_COLOR, { 1.f, 1.f });
 	DrawTextWithShadow(target, statusText, UiStyle::TEXT_SHADOW_COLOR, { 1.f, 1.f });
 }
 
-HUD::HUD(const sf::Font& font)
+HUD::HUD(ResourceManager& resources)
 	: 	m_panelPosition(ScreenLayout::HudPosition()),
 		m_healthBarBackground(UiStyle::HEALTH_BAR_SIZE),
 		m_healthBarFill(UiStyle::HEALTH_BAR_SIZE),
 		m_healthBarHighlight({ UiStyle::HEALTH_BAR_SIZE.x, HEALTH_HIGHLIGHT_HEIGHT }),
 		m_goldBox(UiStyle::HUD_GOLD_BOX_SIZE),
-		m_coinOuter(UiStyle::COIN_ICON_RADIUS),
-		m_coinInner(UiStyle::COIN_ICON_RADIUS - 3.f),
-		m_healthText(font, "", UiStyle::HUD_SMALL_FONT_SIZE),
-		m_goldValueText(font, "0", UiStyle::HUD_FONT_SIZE),
+		m_healthText(resources.GetFont(AssetPaths::UiFont), "", UiStyle::HUD_SMALL_FONT_SIZE),
+		m_goldValueText(resources.GetFont(AssetPaths::UiFont), "0", UiStyle::HUD_FONT_SIZE),
 		m_healWidget(
-			font,
-			"Q",
+			resources.GetFont(AssetPaths::UiFont),
+			resources.TryGetTexture(AssetPaths::HealIconTexture),
 			"ВОДИЦА",
 			{ m_panelPosition.x + PANEL_INNER_PADDING, m_panelPosition.y + ROW_TWO_OFFSET_Y }
 		),
 		m_dashWidget(
-			font,
-			"SHF",
+			resources.GetFont(AssetPaths::UiFont),
+			resources.TryGetTexture(AssetPaths::DashIconTexture),
 			"РЫВОК",
 			{
 				m_panelPosition.x + PANEL_INNER_PADDING + UiStyle::HUD_ABILITY_BOX_SIZE.x + ELEMENT_GAP,
@@ -138,19 +218,19 @@ HUD::HUD(const sf::Font& font)
 	m_goldBox.setOutlineThickness(-2.f);
 	m_goldBox.setOutlineColor(UiStyle::PANEL_OUTLINE_COLOR);
 
-	const sf::Vector2f coinCenter = {
-		goldBoxPos.x + 22.f,
-		goldBoxPos.y + UiStyle::HUD_GOLD_BOX_SIZE.y / 2.f
-	};
-	m_coinOuter.setOrigin({ UiStyle::COIN_ICON_RADIUS, UiStyle::COIN_ICON_RADIUS });
-	m_coinOuter.setPosition(coinCenter);
-	m_coinOuter.setFillColor(UiStyle::GOLD_TEXT_COLOR);
-	m_coinOuter.setOutlineThickness(-2.f);
-	m_coinOuter.setOutlineColor(UiStyle::CARD_OUTLINE_COLOR);
-
-	m_coinInner.setOrigin({ UiStyle::COIN_ICON_RADIUS - 3.f, UiStyle::COIN_ICON_RADIUS - 3.f });
-	m_coinInner.setPosition(coinCenter);
-	m_coinInner.setFillColor(UiStyle::SELECTED_TEXT_COLOR);
+	const sf::FloatRect coinBounds(
+		{
+			goldBoxPos.x + GOLD_ICON_OFFSET_X,
+			goldBoxPos.y + (UiStyle::HUD_GOLD_BOX_SIZE.y - UiStyle::HUD_COIN_ICON_SIZE.y) / 2.f
+		},
+		UiStyle::HUD_COIN_ICON_SIZE
+	);
+	m_coinIcon.SetFromSpriteSheet(
+		resources.GetSpriteSheet(AssetPaths::CoinSheet),
+		COIN_IDLE_CLIP,
+		0,
+		coinBounds
+	);
 
 	m_goldValueText.setFillColor(UiStyle::GOLD_TEXT_COLOR);
 
@@ -176,7 +256,7 @@ void HUD::Update(const WorldStats& stats)
 	AlignTextLeftCenter(
 		m_goldValueText,
 		{
-			m_goldBox.getPosition().x + 42.f,
+			m_goldBox.getPosition().x + GOLD_VALUE_OFFSET_X,
 			m_goldBox.getPosition().y + UiStyle::HUD_GOLD_BOX_SIZE.y / 2.f
 		}
 	);
@@ -195,8 +275,7 @@ void HUD::Render(sf::RenderTarget& target) const
 	DrawTextWithShadow(target, m_healthText, UiStyle::TEXT_SHADOW_COLOR, { 2.f, 2.f });
 
 	target.draw(m_goldBox);
-	target.draw(m_coinOuter);
-	target.draw(m_coinInner);
+	m_coinIcon.Render(target);
 	DrawTextWithShadow(target, m_goldValueText, UiStyle::TEXT_SHADOW_COLOR, { 2.f, 2.f });
 
 	m_healWidget.Render(target);

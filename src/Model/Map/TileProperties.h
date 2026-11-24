@@ -40,7 +40,9 @@ const std::array<TileProperties, TILE_TYPE_COUNT> TILE_PROPERTIES = {{
 	{ true, STONE_FRICTION, false, DEFAULT_MOVEMENT_MODIFIERS, AssetPaths::SnowBrickTexture, 0, false },
 	{ true, STONE_FRICTION, false, DEFAULT_MOVEMENT_MODIFIERS, AssetPaths::LizardTechTexture, 0, false },
 	{ false, 0.f, false, DEFAULT_MOVEMENT_MODIFIERS, AssetPaths::WoodWallBgTexture, 0, true },
-	{ false, 0.f, false, DEFAULT_MOVEMENT_MODIFIERS, AssetPaths::StoneWallBgTexture, 0, true }
+	{ false, 0.f, false, DEFAULT_MOVEMENT_MODIFIERS, AssetPaths::StoneWallBgTexture, 0, true },
+	{ true, 0.f, false, DEFAULT_MOVEMENT_MODIFIERS, nullptr, 0, false },
+	{ false, 0.f, false, DEFAULT_MOVEMENT_MODIFIERS, AssetPaths::WoodWindowTexture, 0, true },
 }};
 
 inline const TileProperties& GetTileProperties(const TileType tileType)
