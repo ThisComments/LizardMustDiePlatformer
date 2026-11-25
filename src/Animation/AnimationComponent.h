@@ -26,7 +26,7 @@ private:
 public:
 	AnimationComponent(const SpriteSheetAsset& sheetAsset, std::string_view initialClip);
 
-	void Play(std::string_view clipName);
+	void Play(std::string_view clipName, bool forceRestart = false);
 	void Update(float dt);
 
 	void SetPosition(sf::Vector2f position);

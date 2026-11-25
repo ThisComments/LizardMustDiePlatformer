@@ -22,8 +22,11 @@ namespace
 
 	constexpr const char* IDLE_CLIP = "idle";
 	constexpr const char* RUN_CLIP = "run";
+	constexpr const char* WALK_CLIP = "walk";
 	constexpr const char* JUMP_CLIP = "jump";
 	constexpr const char* FALL_CLIP = "fall";
+	constexpr const char* ATTACK_CLIP = "attack";
+	constexpr const char* DEATH_CLIP = "death";
 	constexpr const char* COLLECT_CLIP = "collect";
 
 	struct VisualDescriptor
@@ -46,6 +49,32 @@ namespace
 				return { AssetPaths::HeroSheet, JUMP_CLIP, nullptr, LAYER_CHARACTERS };
 			case VISUAL_HERO_FALL:
 				return { AssetPaths::HeroSheet, FALL_CLIP, nullptr, LAYER_CHARACTERS };
+			case VISUAL_HERO_WEAPON_IDLE:
+				return { AssetPaths::HeroWeaponSheet, IDLE_CLIP, nullptr, LAYER_CHARACTERS };
+			case VISUAL_HERO_WEAPON_ATTACK:
+				return { AssetPaths::HeroWeaponSheet, ATTACK_CLIP, nullptr, LAYER_CHARACTERS };
+			case VISUAL_SPEARMAN_IDLE:
+				return { AssetPaths::SpearmanSheet, IDLE_CLIP, nullptr, LAYER_CHARACTERS };
+			case VISUAL_SPEARMAN_WALK:
+				return { AssetPaths::SpearmanSheet, WALK_CLIP, nullptr, LAYER_CHARACTERS };
+			case VISUAL_SPEARMAN_DEATH:
+				return { AssetPaths::SpearmanSheet, DEATH_CLIP, nullptr, LAYER_CHARACTERS };
+			case VISUAL_SPEAR_IDLE:
+				return { AssetPaths::SpearWeaponSheet, IDLE_CLIP, nullptr, LAYER_CHARACTERS };
+			case VISUAL_SPEAR_ATTACK:
+				return { AssetPaths::SpearWeaponSheet, ATTACK_CLIP, nullptr, LAYER_CHARACTERS };
+			case VISUAL_SPITTER_IDLE:
+				return { AssetPaths::SpitterSheet, IDLE_CLIP, nullptr, LAYER_CHARACTERS };
+			case VISUAL_SPITTER_WALK:
+				return { AssetPaths::SpitterSheet, WALK_CLIP, nullptr, LAYER_CHARACTERS };
+			case VISUAL_SPITTER_DEATH:
+				return { AssetPaths::SpitterSheet, DEATH_CLIP, nullptr, LAYER_CHARACTERS };
+			case VISUAL_SPITTER_WEAPON_IDLE:
+				return { AssetPaths::SpitterWeaponSheet, IDLE_CLIP, nullptr, LAYER_CHARACTERS };
+			case VISUAL_SPITTER_WEAPON_ATTACK:
+				return { AssetPaths::SpitterWeaponSheet, ATTACK_CLIP, nullptr, LAYER_CHARACTERS };
+			case VISUAL_ACID_PROJECTILE:
+				return { AssetPaths::AcidProjectileSheet, IDLE_CLIP, nullptr, LAYER_FOREGROUND };
 			case VISUAL_COIN:
 				return { AssetPaths::CoinSheet, IDLE_CLIP, COLLECT_CLIP, LAYER_PICKUPS };
 			case VISUAL_GEM:
@@ -133,7 +162,8 @@ void WorldRenderer::Update(const float dt)
 					currentVisualId,
 					descriptor.layer,
 					entity->GetRenderDepth(),
-					AnimationComponent(sheet, descriptor.clipName)
+					AnimationComponent(sheet, descriptor.clipName),
+					std::nullopt
 				}
 			);
 
@@ -154,11 +184,14 @@ void WorldRenderer::Update(const float dt)
 			it->second.animation.Play(descriptor.clipName);
 		}
 
+		const sf::Color entityColor = ResolveEntityColor(*entity);
 		it->second.renderDepth = entity->GetRenderDepth();
 		it->second.animation.SetFacingRight(entity->IsFacingRight());
 		it->second.animation.SetPosition(entity->GetVisualPosition());
-		it->second.animation.SetColor(ResolveEntityColor(*entity));
+		it->second.animation.SetColor(entityColor);
 		it->second.animation.Update(dt);
+
+		UpdateWeaponVisual(*entity, it->second, entityColor, dt);
 	}
 
 	UpdateFinishingVisuals(dt);
@@ -191,6 +224,49 @@ bool WorldRenderer::IsEntityAliveInWorld(const Entity* targetEntity) const
 	return false;
 }
 
+void WorldRenderer::UpdateWeaponVisual(
+	const Entity& entity,
+	EntityVisualState& state,
+	const sf::Color entityColor,
+	const float dt
+)
+{
+	const VisualId weaponVisualId = entity.GetWeaponVisualId();
+	if (weaponVisualId == VISUAL_NONE)
+	{
+		state.weapon.reset();
+		return;
+	}
+
+	const VisualDescriptor descriptor = ResolveVisualDescriptor(weaponVisualId);
+	const std::uint64_t currentAttackId = entity.GetWeaponAttackId();
+
+	if (!state.weapon)
+	{
+		const SpriteSheetAsset& sheet = m_resources.GetSpriteSheet(descriptor.spriteSheetPath);
+		sheet.RequireClips({ descriptor.clipName });
+		state.weapon.emplace(
+			WeaponVisualState{
+				weaponVisualId,
+				currentAttackId,
+				AnimationComponent(sheet, descriptor.clipName)
+			}
+		);
+	}
+	else if (state.weapon->visualId != weaponVisualId || state.weapon->attackId != currentAttackId)
+	{
+		const bool forceRestart = state.weapon->attackId != currentAttackId;
+		state.weapon->visualId = weaponVisualId;
+		state.weapon->attackId = currentAttackId;
+		state.weapon->animation.Play(descriptor.clipName, forceRestart);
+	}
+
+	state.weapon->animation.SetFacingRight(entity.IsFacingRight());
+	state.weapon->animation.SetPosition(entity.GetWeaponVisualPosition());
+	state.weapon->animation.SetColor(entityColor);
+	state.weapon->animation.Update(dt);
+}
+
 void WorldRenderer::TransitionRemovedEntities()
 {
 	for (auto it = m_entityVisuals.begin(); it != m_entityVisuals.end();)
@@ -200,6 +276,7 @@ void WorldRenderer::TransitionRemovedEntities()
 			const VisualDescriptor descriptor = ResolveVisualDescriptor(it->second.visualId);
 			if (descriptor.finishClipName != nullptr)
 			{
+				it->second.weapon.reset();
 				it->second.animation.SetColor(NORMAL_SPRITE_COLOR);
 				it->second.animation.Play(descriptor.finishClipName);
 				m_finishingVisuals.push_back(std::move(it->second));
@@ -272,5 +349,9 @@ void WorldRenderer::RenderVisualStates(
 	for (const EntityVisualState* state : ordered)
 	{
 		state->animation.Draw(target);
+		if (state->weapon)
+		{
+			state->weapon->animation.Draw(target);
+		}
 	}
 }

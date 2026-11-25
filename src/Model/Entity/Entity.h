@@ -1,5 +1,7 @@
 #pragma once
 
+#include <cstdint>
+
 #include <SFML/Graphics/Rect.hpp>
 #include <SFML/System/Vector2.hpp>
 
@@ -43,6 +45,21 @@ public:
 	virtual float GetHealTimer() const
 	{
 		return 0.f;
+	}
+
+	virtual VisualId GetWeaponVisualId() const
+	{
+		return VISUAL_NONE;
+	}
+
+	virtual sf::Vector2f GetWeaponVisualPosition() const
+	{
+		return GetVisualPosition();
+	}
+
+	virtual std::uint64_t GetWeaponAttackId() const
+	{
+		return 0;
 	}
 
 	virtual bool IsPendingRemoval() const = 0;

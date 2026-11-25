@@ -2,6 +2,8 @@
 
 #include <utility>
 
+#include <SFML/Window/Mouse.hpp>
+
 const std::array<KeyboardHandler::Binding, KeyboardHandler::BINDING_COUNT>
 	KeyboardHandler::BINDINGS = {{
 		{ sf::Keyboard::Key::A, ACTION_MOVE_LEFT },
@@ -29,6 +31,13 @@ void KeyboardHandler::HandleEvent(const sf::Event& event)
 	else if (const auto* keyReleased = event.getIf<sf::Event::KeyReleased>())
 	{
 		OnKeyReleased(keyReleased->code);
+	}
+	else if (const auto* mousePressed = event.getIf<sf::Event::MouseButtonPressed>())
+	{
+		if (mousePressed->button == sf::Mouse::Button::Left)
+		{
+			m_events.push_back({ INPUT_ATTACK_PRESSED });
+		}
 	}
 	else if (event.is<sf::Event::FocusLost>())
 	{

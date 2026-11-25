@@ -41,11 +41,12 @@ namespace UiStyle
 	constexpr float GRID_CELL_HEIGHT = 48.f;
 	constexpr float GRID_LINE_THICKNESS = 2.f;
 
-	constexpr sf::Vector2f HUD_PANEL_SIZE = { 416.f, 128.f };
+	constexpr sf::Vector2f HUD_PANEL_SIZE = { 416.f, 168.f };
 	constexpr sf::Vector2f HEALTH_BAR_SIZE = { 236.f, 36.f };
 	constexpr float HEALTH_BAR_OUTLINE_THICKNESS = 3.f;
 	constexpr sf::Vector2f HUD_GOLD_BOX_SIZE = { 138.f, 36.f };
 	constexpr sf::Vector2f HUD_ABILITY_BOX_SIZE = { 186.f, 54.f };
+	constexpr sf::Vector2f HUD_ENEMY_BOX_SIZE = { 384.f, 30.f };
 	constexpr sf::Vector2f HUD_SLOT_SIZE = { 42.f, 42.f };
 	constexpr sf::Vector2f HUD_COIN_ICON_SIZE = { 26.f, 26.f };
 	constexpr float HUD_SLOT_ICON_PADDING = 5.f;

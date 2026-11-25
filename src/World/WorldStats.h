@@ -7,4 +7,7 @@ struct WorldStats
 	int playerMaxHealth = 100;
 	float healCooldown = 0.f;
 	float dashCooldown = 0.f;
+	int enemiesRemaining = 0;
+	int enemiesTotal = 0;
+	float elapsedTime = 0.f;
 };

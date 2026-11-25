@@ -6,16 +6,39 @@
 #include "Model/Player/PlayerConstants.h"
 #include "World/EntityContext.h"
 
+namespace
+{
+	WeaponSpec CreateHeroWeaponSpec()
+	{
+		WeaponSpec spec;
+		spec.damage = PlayerConstants::WEAPON_DAMAGE;
+		spec.attackRange = PlayerConstants::WEAPON_RANGE;
+		spec.hitboxSize = PlayerConstants::WEAPON_HITBOX_SIZE;
+		spec.anchorOffset = PlayerConstants::WEAPON_ANCHOR_OFFSET;
+		spec.knockback = PlayerConstants::WEAPON_KNOCKBACK;
+		spec.cooldown = PlayerConstants::WEAPON_COOLDOWN;
+		spec.attackDuration = PlayerConstants::WEAPON_ATTACK_DURATION;
+		spec.activeStartTime = PlayerConstants::WEAPON_ACTIVE_START;
+		spec.activeEndTime = PlayerConstants::WEAPON_ACTIVE_END;
+		spec.idleVisualId = VISUAL_HERO_WEAPON_IDLE;
+		spec.attackVisualId = VISUAL_HERO_WEAPON_ATTACK;
+		return spec;
+	}
+}
+
 Player::Player(const sf::Vector2f startPosition)
 	: 	Actor(
 			startPosition,
 			PlayerConstants::COLLISION_SIZE,
 			PlayerConstants::MAX_HEALTH,
-			VISUAL_HERO_IDLE
+			AT_PLAYER,
+			VISUAL_HERO_IDLE,
+			PlayerConstants::INVULNERABILITY_DURATION
 		),
 		m_speedMultiplier(PlayerConstants::DEFAULT_SPEED_MULTIPLIER),
 		m_speedBoostTimer(0.f)
 {
+	weapon = Weapon(CreateHeroWeaponSpec());
 }
 
 void Player::PushInput(const PlayerInputEvent& event)
@@ -27,12 +50,21 @@ void Player::Update(const float dt, EntityContext& context)
 {
 	UpdateStatusTimers(dt);
 	UpdateSpeedBoost(dt);
+	weapon.Update(dt);
 	environment.gravity = context.gravity;
 
 	const PlayerStateActions actions = UpdateVelocity(dt);
 	if (actions.jumpStarted)
 	{
 		context.events.push_back({ EVENT_PLAYER_JUMPED, 0 });
+	}
+	if (actions.dashStarted)
+	{
+		weapon.CancelAttack();
+	}
+	if (actions.attackStarted && IsAlive() && weapon.TryStartAttack())
+	{
+		context.events.push_back({ EVENT_PLAYER_ATTACK, 0 });
 	}
 	if (actions.healStarted && Heal(PlayerConstants::BAIKAL_WATER_HEAL_AMOUNT))
 	{
@@ -97,11 +129,18 @@ PlayerStateActions Player::UpdateVelocity(const float dt)
 	{
 		velocity.x = state.dashDirection * PlayerConstants::DASH_SPEED;
 		velocity.y = 0.f;
+		facingDirection = state.dashDirection;
 	}
 	else
 	{
+		const float moveDirection = state.MoveDirection();
+		if (moveDirection != 0.f)
+		{
+			facingDirection = moveDirection;
+		}
+
 		ApplyHorizontalMovement(
-			state.MoveDirection(),
+			moveDirection,
 			environment.movementModifiers.movementSpeedScale * m_speedMultiplier,
 			PlayerConstants::MAX_SPEED,
 			PlayerConstants::ACCELERATION,
@@ -123,8 +162,6 @@ PlayerStateActions Player::UpdateVelocity(const float dt)
 			velocity.y = PlayerConstants::JUMP_SPEED;
 		}
 	}
-
-	UpdateFacingFromVelocity();
 
 	const bool wasDashing = state.IsDashing();
 	m_stateManager.UpdateTimers(dt, actions.dashStarted);

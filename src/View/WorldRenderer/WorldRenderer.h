@@ -1,8 +1,11 @@
 #pragma once
 
+#include <cstdint>
+#include <optional>
 #include <unordered_map>
 #include <vector>
 
+#include <SFML/Graphics/Color.hpp>
 #include <SFML/Graphics/RenderTarget.hpp>
 
 #include "Animation/AnimationComponent.h"
@@ -17,12 +20,20 @@
 class WorldRenderer
 {
 private:
+	struct WeaponVisualState
+	{
+		VisualId visualId;
+		std::uint64_t attackId;
+		AnimationComponent animation;
+	};
+
 	struct EntityVisualState
 	{
 		VisualId visualId;
 		RenderLayer layer;
 		float renderDepth;
 		AnimationComponent animation;
+		std::optional<WeaponVisualState> weapon;
 	};
 
 	const World& m_world;
@@ -35,6 +46,12 @@ private:
 	float m_nextPickupPhase;
 
 	bool IsEntityAliveInWorld(const Entity* targetEntity) const;
+	void UpdateWeaponVisual(
+		const Entity& entity,
+		EntityVisualState& state,
+		sf::Color entityColor,
+		float dt
+	);
 	void TransitionRemovedEntities();
 	void UpdateFinishingVisuals(float dt);
 	std::vector<const EntityVisualState*> SortVisualStates() const;

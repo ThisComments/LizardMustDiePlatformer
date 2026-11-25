@@ -17,6 +17,13 @@ namespace AssetPaths
 	constexpr const char* StoneWallBgTexture = StoneTexture;
 
 	constexpr const char* HeroSheet = "assets/textures/characters/bogatyr_sheet.png";
+	constexpr const char* HeroWeaponSheet = "assets/textures/weapons/bardiche_sheet.png";
+	constexpr const char* SpearmanSheet = "assets/textures/characters/lizard_spearman_sheet.png";
+	constexpr const char* SpearWeaponSheet = "assets/textures/weapons/spear_sheet.png";
+	constexpr const char* SpitterSheet = "assets/textures/characters/lizard_spitter_sheet.png";
+	constexpr const char* SpitterWeaponSheet = "assets/textures/weapons/spitter_gland_sheet.png";
+	constexpr const char* AcidProjectileSheet = "assets/textures/objects/acid_spit_sheet.png";
+
 	constexpr const char* CoinSheet = "assets/textures/objects/coin.png";
 	constexpr const char* GemSheet = "assets/textures/objects/gem.png";
 	constexpr const char* SpeedPotion = "assets/textures/objects/speed_potion.png";

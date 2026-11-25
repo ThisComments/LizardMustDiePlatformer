@@ -5,12 +5,20 @@
 
 namespace
 {
-	constexpr const char* DEFAULT_LEVEL_FILE = "test_level.txt";
+	constexpr const char* DEFAULT_LEVEL_FILE = "level1_hyperborea.txt";
 
-	constexpr const char* JUMP_SOUND = "jump";
+	constexpr const char* HERO_JUMP_SOUND = "hero_jump";
+	constexpr const char* HERO_ATTACK_SOUND = "hero_attack";
+	constexpr const char* HERO_DAMAGED_SOUND = "hero_damage";
 	constexpr const char* COLLECT_SOUND = "collect";
-	constexpr const char* DAMAGE_SOUND = "damage";
-	constexpr const char* HEAL_SOUND = "heal";
+	constexpr const char* HERO_HEAL_SOUND = "hero_heal";
+	constexpr const char* ENEMY_DAMAGED_SOUND = "enemy_damage";
+	constexpr const char* SPEARMAN_ALERT_SOUND = "spearman_alert";
+	constexpr const char* SPEARMAN_ATTACK_SOUND = "spearman_attack";
+	constexpr const char* SPEARMAN_DEATH_SOUND = "spearman_death";
+	constexpr const char* SPITTER_ALERT_SOUND = "spitter_alert";
+	constexpr const char* SPITTER_ATTACK_SOUND = "spitter_attack";
+	constexpr const char* SPITTER_DEATH_SOUND = "spitter_death";
 	constexpr const char* VICTORY_SOUND = "victory";
 	constexpr const char* DEFEAT_SOUND = "defeat";
 }
@@ -97,7 +105,15 @@ ScreenCommand GameplayScreen::ProcessWorldEvents()
 		switch (event.type)
 		{
 			case EVENT_PLAYER_JUMPED:
-				m_audio.PlaySfx(JUMP_SOUND);
+				m_audio.PlaySfx(HERO_JUMP_SOUND);
+				break;
+
+			case EVENT_PLAYER_ATTACK:
+				m_audio.PlaySfx(HERO_ATTACK_SOUND);
+				break;
+
+			case EVENT_ENEMY_DAMAGED:
+				m_audio.PlaySfx(ENEMY_DAMAGED_SOUND);
 				break;
 
 			case EVENT_COLLECTIBLE_COLLECTED:
@@ -105,11 +121,35 @@ ScreenCommand GameplayScreen::ProcessWorldEvents()
 				break;
 
 			case EVENT_PLAYER_DAMAGED:
-				m_audio.PlaySfx(DAMAGE_SOUND);
+				m_audio.PlaySfx(HERO_DAMAGED_SOUND);
 				break;
 
 			case EVENT_PLAYER_HEALED:
-				m_audio.PlaySfx(HEAL_SOUND);
+				m_audio.PlaySfx(HERO_HEAL_SOUND);
+				break;
+
+			case EVENT_SPEARMAN_ALERT:
+				m_audio.PlaySfx(SPEARMAN_ALERT_SOUND);
+				break;
+
+			case EVENT_SPEARMAN_ATTACK:
+				m_audio.PlaySfx(SPEARMAN_ATTACK_SOUND);
+				break;
+
+			case EVENT_SPEARMAN_DIED:
+				m_audio.PlaySfx(SPEARMAN_DEATH_SOUND);
+				break;
+
+			case EVENT_SPITTER_ALERT:
+				m_audio.PlaySfx(SPITTER_ALERT_SOUND);
+				break;
+
+			case EVENT_SPITTER_ATTACK:
+				m_audio.PlaySfx(SPITTER_ATTACK_SOUND);
+				break;
+
+			case EVENT_SPITTER_DIED:
+				m_audio.PlaySfx(SPITTER_DEATH_SOUND);
 				break;
 
 			case EVENT_VICTORY_REACHED:

@@ -15,6 +15,7 @@ namespace
 	constexpr float ELEMENT_GAP = 12.f;
 	constexpr float ROW_ONE_OFFSET_Y = 16.f;
 	constexpr float ROW_TWO_OFFSET_Y = 60.f;
+	constexpr float ROW_THREE_OFFSET_Y = 122.f;
 	constexpr float HEALTH_HIGHLIGHT_HEIGHT = 6.f;
 	constexpr float SLOT_INSET = 6.f;
 	constexpr float GOLD_ICON_OFFSET_X = 9.f;
@@ -172,15 +173,17 @@ HUD::HUD(ResourceManager& resources)
 		m_healthBarBackground(UiStyle::HEALTH_BAR_SIZE),
 		m_healthBarFill(UiStyle::HEALTH_BAR_SIZE),
 		m_healthBarHighlight({ UiStyle::HEALTH_BAR_SIZE.x, HEALTH_HIGHLIGHT_HEIGHT }),
-		m_goldBox(UiStyle::HUD_GOLD_BOX_SIZE),
+		m_goldBox(UiStyle::HUD_GOLD_BOX_SIZE), 
+		m_enemyBox(UiStyle::HUD_ENEMY_BOX_SIZE), 
 		m_healthText(resources.GetFont(AssetPaths::UiFont), "", UiStyle::HUD_SMALL_FONT_SIZE),
 		m_goldValueText(resources.GetFont(AssetPaths::UiFont), "0", UiStyle::HUD_FONT_SIZE),
+		m_enemyCountText(resources.GetFont(AssetPaths::UiFont), "", UiStyle::SLOT_KEY_FONT_SIZE), 
 		m_healWidget(
 			resources.GetFont(AssetPaths::UiFont),
 			resources.TryGetTexture(AssetPaths::HealIconTexture),
 			"ВОДИЦА",
 			{ m_panelPosition.x + PANEL_INNER_PADDING, m_panelPosition.y + ROW_TWO_OFFSET_Y }
-		),
+		), 
 		m_dashWidget(
 			resources.GetFont(AssetPaths::UiFont),
 			resources.TryGetTexture(AssetPaths::DashIconTexture),
@@ -234,6 +237,17 @@ HUD::HUD(ResourceManager& resources)
 
 	m_goldValueText.setFillColor(UiStyle::GOLD_TEXT_COLOR);
 
+	const sf::Vector2f enemyBoxPos = {
+		m_panelPosition.x + PANEL_INNER_PADDING,
+		m_panelPosition.y + ROW_THREE_OFFSET_Y
+	};
+	m_enemyBox.setPosition(enemyBoxPos);
+	m_enemyBox.setFillColor(UiStyle::PANEL_FILL_COLOR);
+	m_enemyBox.setOutlineThickness(-2.f);
+	m_enemyBox.setOutlineColor(UiStyle::PANEL_OUTLINE_COLOR);
+
+	m_enemyCountText.setFillColor(UiStyle::TEXT_COLOR);
+
 	Update(WorldStats{});
 }
 
@@ -263,6 +277,23 @@ void HUD::Update(const WorldStats& stats)
 
 	m_healWidget.UpdateCooldown(stats.healCooldown);
 	m_dashWidget.UpdateCooldown(stats.dashCooldown);
+
+	if (stats.enemiesRemaining == 0 && stats.enemiesTotal > 0)
+	{
+		m_enemyCountText.setString(ToSfString("ВСЕ ЯЩЕРЫ ПОВЕРЖЕНЫ — ИДИ К ФИНИШУ!"));
+		m_enemyCountText.setFillColor(UiStyle::ABILITY_READY_COLOR);
+	}
+	else
+	{
+		m_enemyCountText.setString(
+			ToSfString(
+				"ЯЩЕРОВ ОСТАЛОСЬ: " + std::to_string(stats.enemiesRemaining) +
+				" / " + std::to_string(stats.enemiesTotal)
+			)
+		);
+		m_enemyCountText.setFillColor(UiStyle::TEXT_COLOR);
+	}
+	CenterTextAt(m_enemyCountText, m_enemyBox.getPosition() + UiStyle::HUD_ENEMY_BOX_SIZE / 2.f);
 }
 
 void HUD::Render(sf::RenderTarget& target) const
@@ -280,4 +311,7 @@ void HUD::Render(sf::RenderTarget& target) const
 
 	m_healWidget.Render(target);
 	m_dashWidget.Render(target);
+
+	target.draw(m_enemyBox);
+	DrawTextWithShadow(target, m_enemyCountText, UiStyle::TEXT_SHADOW_COLOR, { 1.f, 1.f });
 }

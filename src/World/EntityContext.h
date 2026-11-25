@@ -3,6 +3,8 @@
 #include <memory>
 #include <vector>
 
+#include <SFML/System/Vector2.hpp>
+
 #include "Model/Map/Map.h"
 #include "Systems/CollisionSystem/CollisionSystem.h"
 #include "Systems/LiquidSystem/LiquidSystem.h"
@@ -16,6 +18,9 @@ struct EntityContext
 	const CollisionSystem& collisionSystem;
 	const LiquidSystem& liquidSystem;
 	float gravity;
+	sf::Vector2f playerPosition;
+	float worldBottom;
+	bool isPlayerAlive;
 	std::vector<WorldEvent>& events;
 	std::vector<std::unique_ptr<Entity>>& spawnQueue;
 };

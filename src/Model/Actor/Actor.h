@@ -1,13 +1,23 @@
 #pragma once
 
+#include <cstdint>
+#include <optional>
+
 #include <SFML/Graphics/Rect.hpp>
 #include <SFML/System/Vector2.hpp>
 
 #include "Model/Entity/Entity.h"
 #include "Model/Player/EnvironmentState.h"
+#include "Model/Weapon/Weapon.h"
 
 struct AxisCollisionResult;
 struct LiquidResult;
+
+enum ActorTeam
+{
+	AT_PLAYER,
+	AT_ENEMY,
+};
 
 class Actor : public Entity
 {
@@ -48,23 +58,30 @@ protected:
 
 	virtual void OnHorizontalCollision(float surfaceNormalX);
 	virtual void OnVerticalCollision(float surfaceNormalY);
+	virtual void OnLiquidDamage(int amount, EntityContext& context);
 
 	sf::Vector2f position;
 	sf::Vector2f collisionSize;
 	sf::Vector2f velocity;
 	float facingDirection;
 	EnvironmentState environment;
+	ActorTeam team;
+	Weapon weapon;
 	int health;
 	int maxHealth;
+	float invulnerabilityDuration;
 	float invulnerabilityTimer;
 	float healFlashTimer;
+	bool hitWallThisStep;
 
 public:
 	Actor(
 		sf::Vector2f startPosition,
 		sf::Vector2f hitboxSize,
 		int initialMaxHealth,
-		VisualId initialVisualId = VISUAL_NONE
+		ActorTeam initialTeam,
+		VisualId initialVisualId = VISUAL_NONE,
+		float initialInvulnerabilityDuration = 1.f
 	);
 
 	sf::Vector2f GetPosition() const override;
@@ -74,10 +91,24 @@ public:
 	bool IsFacingRight() const override;
 	float GetDamageTimer() const override;
 	float GetHealTimer() const override;
+	VisualId GetWeaponVisualId() const override;
+	sf::Vector2f GetWeaponVisualPosition() const override;
+	std::uint64_t GetWeaponAttackId() const override;
 	bool IsPendingRemoval() const override;
 
+	virtual sf::FloatRect GetHurtbox() const;
+	virtual bool IsHurtboxActive() const;
+
+	ActorTeam GetTeam() const;
+	float GetFacingDirection() const;
+	Weapon& GetWeapon();
+	const Weapon& GetWeapon() const;
+	std::optional<sf::FloatRect> GetAttackHitbox() const;
+
 	bool TakeDamage(int amount);
+	void Kill();
 	bool Heal(int amount);
+	void ApplyKnockback(sf::Vector2f impulse);
 
 	int GetHealth() const;
 	int GetMaxHealth() const;

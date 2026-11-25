@@ -1,0 +1,2231 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TileForge — Редактор ASCII-карт и объектов</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            surface: {
+              950: '#0b0e14',
+              900: '#111620',
+              850: '#161c28',
+              800: '#1c2433',
+              700: '#273247',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      overflow: hidden;
+      background-color: #0b0e14;
+      color: #e2e8f0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    /* Custom thin scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #111620; }
+    ::-webkit-scrollbar-thumb { background: #2d3a52; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3e5070; }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+    .tool-btn.active {
+      background-color: #2563eb;
+      color: #ffffff;
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.4);
+    }
+    .palette-item.active {
+      background-color: rgba(37, 99, 235, 0.25);
+      border-color: #3b82f6;
+      box-shadow: inset 0 0 0 1px #3b82f6;
+    }
+    .layer-toggle.active {
+      background-color: rgba(59, 130, 246, 0.2);
+      color: #93c5fd;
+      border-color: rgba(59, 130, 246, 0.5);
+    }
+    input[type="number"]::-webkit-inner-spin-button {
+      opacity: 0.6;
+    }
+  </style>
+</head>
+<body class="flex flex-col h-screen w-screen bg-surface-950 text-slate-200 font-sans text-xs">
+
+  <!-- ==================== ВЕРХНЯЯ ПАНЕЛЬ ==================== -->
+  <header class="flex items-center justify-between gap-2 px-3 py-1.5 bg-surface-900 border-b border-slate-800 shrink-0 flex-wrap">
+    <!-- Логотип и основные действия -->
+    <div class="flex items-center gap-2">
+      <div class="flex items-center gap-2 pr-2 border-r border-slate-800">
+        <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-blue-500 to-teal-400 flex items-center justify-center shadow-md">
+          <svg class="w-4 h-4 text-slate-950" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <rect x="3" y="3" width="7" height="7" rx="1"/>
+            <rect x="14" y="3" width="7" height="7" rx="1"/>
+            <rect x="3" y="14" width="7" height="7" rx="1"/>
+            <path d="M14 17.5h7M17.5 14v7"/>
+          </svg>
+        </div>
+        <div class="leading-tight hidden sm:block">
+          <div class="font-bold text-slate-100 text-sm tracking-tight">TileForge</div>
+          <div class="text-[10px] text-slate-400">ASCII Map Editor</div>
+        </div>
+      </div>
+
+      <button id="btnImportExport" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-medium transition shadow-sm" title="Импорт и Экспорт карты">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M8 7h12M8 12h12M8 17h12M4 7h.01M4 12h.01M4 17h.01"/></svg>
+        <span>Импорт / Экспорт</span>
+      </button>
+
+      <button id="btnResize" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-surface-800 hover:bg-surface-700 border border-slate-700 text-slate-200 transition" title="Изменить размер карты">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+        <span class="hidden md:inline">Размер</span>
+      </button>
+
+      <div class="flex items-center bg-surface-800 rounded-lg border border-slate-700 p-0.5">
+        <button id="btnUndo" class="px-2 py-1 rounded-md hover:bg-surface-700 text-slate-300 disabled:opacity-35 transition" title="Отменить (Ctrl+Z)">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+        </button>
+        <button id="btnRedo" class="px-2 py-1 rounded-md hover:bg-surface-700 text-slate-300 disabled:opacity-35 transition" title="Повторить (Ctrl+Y)">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Живые счетчики статистики -->
+    <div class="flex items-center gap-2 px-2.5 py-1 rounded-lg bg-surface-950/70 border border-slate-800 text-[11px] font-mono">
+      <span class="text-slate-400" title="Размер карты">Карта: <strong id="statSize" class="text-slate-100">0×0</strong></span>
+      <span class="text-slate-700">|</span>
+      <span class="text-red-400" title="Всего врагов (Копейщики + Плеватели)">
+        Враги: <strong id="statEnemies" class="text-red-300">0</strong>
+        <span class="text-slate-500">(<span id="statSpearmen" class="text-rose-400">0</span>к/<span id="statSpitters" class="text-lime-400">0</span>п)</span>
+      </span>
+      <span class="text-slate-700 hidden sm:inline">|</span>
+      <span class="text-amber-400 hidden sm:inline" title="Монеты">Монеты: <strong id="statCoins" class="text-amber-300">0</strong></span>
+      <span class="text-purple-400 hidden sm:inline" title="Самоцветы">Гемы: <strong id="statGems" class="text-purple-300">0</strong></span>
+    </div>
+
+    <!-- Переключатели видимости слоев -->
+    <div class="flex items-center gap-1 flex-wrap">
+      <button data-layer="grid" class="layer-toggle active px-2 py-1 rounded-md border border-slate-700 bg-surface-800 text-[11px] transition" title="Показать/скрыть сетку">Сетка</button>
+      <button data-layer="chars" class="layer-toggle px-2 py-1 rounded-md border border-slate-700 bg-surface-800 text-[11px] transition" title="Показать/скрыть символы ASCII на тайлах">ASCII</button>
+      <button data-layer="patrols" class="layer-toggle active px-2 py-1 rounded-md border border-slate-700 bg-surface-800 text-[11px] transition" title="Показать/скрыть зоны патрулей">Патрули</button>
+      <button data-layer="bg" class="layer-toggle active px-2 py-1 rounded-md border border-slate-700 bg-surface-800 text-[11px] transition" title="Показать/скрыть BG-прямоугольники">BG</button>
+      <button data-layer="objects" class="layer-toggle active px-2 py-1 rounded-md border border-slate-700 bg-surface-800 text-[11px] transition" title="Показать/скрыть объекты">Объекты</button>
+    </div>
+  </header>
+
+  <!-- ==================== ОСНОВНАЯ РАБОЧАЯ ОБЛАСТЬ ==================== -->
+  <div class="flex flex-1 min-h-0 overflow-hidden">
+
+    <!-- ЛЕВАЯ ПАНЕЛЬ: Инструменты и Палитры -->
+    <aside class="w-60 lg:w-64 bg-surface-900 border-r border-slate-800 flex flex-col shrink-0 overflow-hidden">
+      <!-- Инструменты -->
+      <div class="p-2.5 border-b border-slate-800">
+        <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-2">Инструменты</div>
+        <div class="grid grid-cols-5 gap-1">
+          <button data-tool="brush" class="tool-btn active flex flex-col items-center justify-center py-1.5 rounded-lg border border-slate-700 bg-surface-800 hover:bg-surface-700 transition" title="Кисть (B) — ЛКМ рисует, ПКМ стирает">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18.37 2.63 14 7l-1.59-1.59a2 2 0 0 0-2.82 0L8 7l9 9 1.59-1.59a2 2 0 0 0 0-2.82L17 10l4.37-4.37a2.12 2.12 0 1 0-3-3Z"/><path d="M9 8c-2 3-4 3.5-7 4l8 10c2-1 6-5 6-7"/></svg>
+            <span class="text-[9px] mt-0.5 font-mono">B</span>
+          </button>
+          <button data-tool="rect" class="tool-btn flex flex-col items-center justify-center py-1.5 rounded-lg border border-slate-700 bg-surface-800 hover:bg-surface-700 transition" title="Прямоугольник (R) — заливка области">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>
+            <span class="text-[9px] mt-0.5 font-mono">R</span>
+          </button>
+          <button data-tool="fill" class="tool-btn flex flex-col items-center justify-center py-1.5 rounded-lg border border-slate-700 bg-surface-800 hover:bg-surface-700 transition" title="Заливка (G) — Flood Fill">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m19 11-8-8-8.6 8.6a2 2 0 0 0 0 2.8l5.2 5.2c.8.8 2 .8 2.8 0L19 11Z"/><path d="m5 2 5 5"/><path d="M2 13h15"/><path d="M22 20a2 2 0 1 1-4 0c0-1.6 1.7-2.4 2-4 .3 1.6 2 2.4 2 4Z"/></svg>
+            <span class="text-[9px] mt-0.5 font-mono">G</span>
+          </button>
+          <button data-tool="eyedropper" class="tool-btn flex flex-col items-center justify-center py-1.5 rounded-lg border border-slate-700 bg-surface-800 hover:bg-surface-700 transition" title="Пипетка (I) — взять тайл с карты">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m2 22 1-1h3l9-9"/><path d="M3 21v-3l9-9"/><path d="m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3l.4.4Z"/></svg>
+            <span class="text-[9px] mt-0.5 font-mono">I</span>
+          </button>
+          <button data-tool="select" class="tool-btn flex flex-col items-center justify-center py-1.5 rounded-lg border border-slate-700 bg-surface-800 hover:bg-surface-700 transition" title="Выбор и перемещение объектов (V)">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m3 3 7.07 16.97 2.51-7.39 7.39-2.51L3 3z"/><path d="m13 13 6 6"/></svg>
+            <span class="text-[9px] mt-0.5 font-mono">V</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Прокручиваемая палитра тайлов и объектов -->
+      <div class="flex-1 overflow-y-auto p-2.5 space-y-3">
+        <!-- Палитра тайлов -->
+        <div>
+          <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Тайлы: Твердые</div>
+          <div id="paletteSolid" class="grid grid-cols-2 gap-1"></div>
+        </div>
+        <div>
+          <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Тайлы: Жидкости</div>
+          <div id="paletteLiquid" class="grid grid-cols-2 gap-1"></div>
+        </div>
+        <div>
+          <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Тайлы: Фоновые / Воздух</div>
+          <div id="paletteBg" class="grid grid-cols-2 gap-1"></div>
+        </div>
+
+        <!-- Палитра объектов -->
+        <div class="pt-2 border-t border-slate-800">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Объекты</span>
+            <span class="text-[10px] text-slate-500">Клик / Тянуть</span>
+          </div>
+          <div id="paletteObjects" class="grid grid-cols-2 gap-1"></div>
+
+          <!-- Настройка символа для нового BG-прямоугольника -->
+          <div id="bgCharPicker" class="hidden mt-2 p-2 rounded-lg bg-surface-850 border border-slate-700/80">
+            <div class="text-[10px] text-slate-400 mb-1">Символ для нового <code class="text-blue-300">bg</code>:</div>
+            <div class="flex items-center gap-1">
+              <button data-bgchar="b" class="bgchar-btn px-2 py-0.5 rounded bg-blue-600 text-white font-mono text-xs">b</button>
+              <button data-bgchar="r" class="bgchar-btn px-2 py-0.5 rounded bg-surface-700 text-slate-300 font-mono text-xs">r</button>
+              <button data-bgchar="w" class="bgchar-btn px-2 py-0.5 rounded bg-surface-700 text-slate-300 font-mono text-xs">w</button>
+              <input id="customBgChar" type="text" maxlength="1" value="b" class="w-8 px-1.5 py-0.5 rounded bg-surface-950 border border-slate-700 text-center font-mono text-xs text-slate-100 focus:outline-none focus:border-blue-500" title="Произвольный символ">
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ЦЕНТРАЛЬНЫЙ CANVAS -->
+    <main class="flex-1 flex flex-col min-w-0 bg-surface-950 relative">
+      <div id="canvasContainer" class="flex-1 relative overflow-hidden">
+        <canvas id="mapCanvas"></canvas>
+
+        <!-- Плавающие кнопки масштаба -->
+        <div class="absolute bottom-3 right-3 flex items-center gap-1 bg-surface-900/90 backdrop-blur border border-slate-700/80 rounded-lg p-1 shadow-lg">
+          <button id="btnZoomOut" class="w-7 h-7 flex items-center justify-center rounded hover:bg-surface-700 text-slate-200 font-bold" title="Уменьшить">−</button>
+          <button id="btnZoomReset" class="px-2 h-7 flex items-center justify-center rounded hover:bg-surface-700 text-slate-300 font-mono text-[11px]" title="Сбросить масштаб">100%</button>
+          <button id="btnZoomIn" class="w-7 h-7 flex items-center justify-center rounded hover:bg-surface-700 text-slate-200 font-bold" title="Увеличить">+</button>
+          <div class="w-px h-4 bg-slate-700 mx-0.5"></div>
+          <button id="btnZoomFit" class="px-2 h-7 flex items-center justify-center rounded hover:bg-surface-700 text-slate-300 text-[11px]" title="Вместить всю карту">Вместить</button>
+        </div>
+      </div>
+
+      <!-- Нижний статус-бар -->
+      <footer class="h-7 px-3 bg-surface-900 border-t border-slate-800 flex items-center justify-between text-[11px] text-slate-400 shrink-0">
+        <div class="flex items-center gap-3 font-mono">
+          <span>Курсор: <strong id="statusCoords" class="text-slate-100">X: —, Y: —</strong></span>
+          <span class="text-slate-700">|</span>
+          <span>Тайл: <strong id="statusTile" class="text-blue-300">—</strong></span>
+        </div>
+        <div id="statusHint" class="text-slate-400 truncate max-w-md hidden sm:block">
+          ЛКМ: рисовать • ПКМ: стереть • Колесо: зум • Space + ЛКМ / СКМ: панорама
+        </div>
+      </footer>
+    </main>
+
+    <!-- ПРАВАЯ ПАНЕЛЬ: Инспектор и Список объектов -->
+    <aside class="w-64 lg:w-72 bg-surface-900 border-l border-slate-800 flex flex-col shrink-0 overflow-hidden">
+      <!-- Инспектор выделенного объекта -->
+      <div class="p-3 border-b border-slate-800 bg-surface-850/50">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Инспектор объекта</span>
+          <span id="inspectorTypeBadge" class="hidden px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold bg-blue-500/20 text-blue-300"></span>
+        </div>
+        <div id="inspectorEmpty" class="text-slate-500 text-[11px] py-3 text-center border border-dashed border-slate-800 rounded-lg">
+          Выберите объект на карте (<code class="text-slate-400">V</code>) или из списка ниже
+        </div>
+        <div id="inspectorForm" class="hidden space-y-2">
+          <div class="grid grid-cols-2 gap-2">
+            <label class="block">
+              <span class="text-[10px] text-slate-400">X</span>
+              <input id="inpX" type="number" class="w-full mt-0.5 px-2 py-1 rounded bg-surface-950 border border-slate-700 font-mono text-xs text-slate-100 focus:outline-none focus:border-blue-500">
+            </label>
+            <label class="block">
+              <span class="text-[10px] text-slate-400">Y</span>
+              <input id="inpY" type="number" class="w-full mt-0.5 px-2 py-1 rounded bg-surface-950 border border-slate-700 font-mono text-xs text-slate-100 focus:outline-none focus:border-blue-500">
+            </label>
+          </div>
+
+          <!-- Поля патруля (для spearman / spitter) -->
+          <div id="inspectorPatrol" class="hidden grid grid-cols-2 gap-2">
+            <label class="block">
+              <span class="text-[10px] text-slate-400">Патруль minX</span>
+              <input id="inpMinX" type="number" class="w-full mt-0.5 px-2 py-1 rounded bg-surface-950 border border-slate-700 font-mono text-xs text-slate-100 focus:outline-none focus:border-blue-500">
+            </label>
+            <label class="block">
+              <span class="text-[10px] text-slate-400">Патруль maxX</span>
+              <input id="inpMaxX" type="number" class="w-full mt-0.5 px-2 py-1 rounded bg-surface-950 border border-slate-700 font-mono text-xs text-slate-100 focus:outline-none focus:border-blue-500">
+            </label>
+          </div>
+
+          <!-- Поля прямоугольника (для finish / bg) -->
+          <div id="inspectorSize" class="hidden grid grid-cols-2 gap-2">
+            <label class="block">
+              <span class="text-[10px] text-slate-400">Ширина (W)</span>
+              <input id="inpW" type="number" min="1" class="w-full mt-0.5 px-2 py-1 rounded bg-surface-950 border border-slate-700 font-mono text-xs text-slate-100 focus:outline-none focus:border-blue-500">
+            </label>
+            <label class="block">
+              <span class="text-[10px] text-slate-400">Высота (H)</span>
+              <input id="inpH" type="number" min="1" class="w-full mt-0.5 px-2 py-1 rounded bg-surface-950 border border-slate-700 font-mono text-xs text-slate-100 focus:outline-none focus:border-blue-500">
+            </label>
+          </div>
+
+          <!-- Символ для bg -->
+          <div id="inspectorBgChar" class="hidden">
+            <label class="block">
+              <span class="text-[10px] text-slate-400">Символ фона (char)</span>
+              <input id="inpChar" type="text" maxlength="1" class="w-full mt-0.5 px-2 py-1 rounded bg-surface-950 border border-slate-700 font-mono text-xs text-slate-100 focus:outline-none focus:border-blue-500">
+            </label>
+          </div>
+
+          <div class="flex items-center gap-1.5 pt-1">
+            <button id="btnCenterObj" class="flex-1 py-1.5 rounded-lg bg-surface-800 hover:bg-surface-700 border border-slate-700 text-slate-200 text-[11px] transition">Найти</button>
+            <button id="btnDeleteObj" class="flex-1 py-1.5 rounded-lg bg-red-950/70 hover:bg-red-900/80 border border-red-800/70 text-red-200 text-[11px] transition">Удалить (Del)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Список объектов с фильтром -->
+      <div class="flex-1 flex flex-col min-h-0 p-2.5">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Объекты на карте</span>
+          <span id="objListCount" class="text-[10px] font-mono text-slate-500">0</span>
+        </div>
+        <div class="flex gap-1 mb-2">
+          <button data-filter="all" class="obj-filter flex-1 py-1 rounded bg-blue-600 text-white text-[10px] font-medium">Все</button>
+          <button data-filter="enemies" class="obj-filter flex-1 py-1 rounded bg-surface-800 text-slate-400 hover:text-slate-200 text-[10px]">Враги</button>
+          <button data-filter="loot" class="obj-filter flex-1 py-1 rounded bg-surface-800 text-slate-400 hover:text-slate-200 text-[10px]">Лут</button>
+          <button data-filter="zones" class="obj-filter flex-1 py-1 rounded bg-surface-800 text-slate-400 hover:text-slate-200 text-[10px]">Зоны</button>
+        </div>
+        <div id="objectList" class="flex-1 overflow-y-auto space-y-1 pr-0.5"></div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ==================== МОДАЛЬНОЕ ОКНО: ИМПОРТ / ЭКСПОРТ ==================== -->
+  <div id="modalImportExport" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-surface-900 border border-slate-700 rounded-xl shadow-2xl w-full max-w-4xl flex flex-col max-h-[90vh]">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-slate-800">
+        <div>
+          <h2 class="text-sm font-bold text-slate-100">Импорт / Экспорт карты</h2>
+          <p class="text-[11px] text-slate-400">Вставьте свой текстовый уровень с секцией <code class="text-blue-300">[objects]</code> и нажмите «Применить», либо скопируйте результат.</p>
+        </div>
+        <button id="btnCloseIE" class="p-1.5 rounded-lg hover:bg-surface-800 text-slate-400 hover:text-white">✕</button>
+      </div>
+      <div class="p-4 flex-1 min-h-0 flex flex-col">
+        <textarea id="ieTextarea" spellcheck="false" class="w-full h-96 flex-1 p-3 rounded-lg bg-surface-950 border border-slate-700 font-mono text-[11px] leading-tight text-slate-200 whitespace-pre overflow-auto focus:outline-none focus:border-blue-500"></textarea>
+      </div>
+      <div class="flex items-center justify-between gap-2 px-4 py-3 border-t border-slate-800 flex-wrap">
+        <div class="flex items-center gap-2">
+          <label class="cursor-pointer px-3 py-1.5 rounded-lg bg-surface-800 hover:bg-surface-700 border border-slate-700 text-slate-200 text-xs transition">
+            Загрузить .txt
+            <input id="fileInput" type="file" accept=".txt,.map,.lvl,text/plain" class="hidden">
+          </label>
+          <button id="btnDownloadTxt" class="px-3 py-1.5 rounded-lg bg-surface-800 hover:bg-surface-700 border border-slate-700 text-slate-200 text-xs transition">Скачать .txt</button>
+          <button id="btnCopyTxt" class="px-3 py-1.5 rounded-lg bg-surface-800 hover:bg-surface-700 border border-slate-700 text-slate-200 text-xs transition">Скопировать</button>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btnCancelIE" class="px-3 py-1.5 rounded-lg bg-surface-800 hover:bg-surface-700 text-slate-300 text-xs transition">Закрыть</button>
+          <button id="btnApplyImport" class="px-4 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs transition">Применить (Импорт)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== МОДАЛЬНОЕ ОКНО: ИЗМЕНЕНИЕ РАЗМЕРА ==================== -->
+  <div id="modalResize" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-surface-900 border border-slate-700 rounded-xl shadow-2xl w-full max-w-md">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-slate-800">
+        <h2 class="text-sm font-bold text-slate-100">Изменить размер карты</h2>
+        <button id="btnCloseResize" class="p-1.5 rounded-lg hover:bg-surface-800 text-slate-400 hover:text-white">✕</button>
+      </div>
+      <div class="p-4 space-y-4">
+        <div class="text-[11px] text-slate-400">
+          Текущий размер: <strong id="resizeCurrentSize" class="text-slate-100 font-mono">0 × 0</strong>.
+          Укажите, сколько столбцов/строк добавить (положительное число) или обрезать (отрицательное). Координаты объектов и патрулей сдвинутся автоматически.
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <label class="block">
+            <span class="text-[11px] text-slate-300">Слева (сдвиг X)</span>
+            <input id="resLeft" type="number" value="0" class="w-full mt-1 px-2.5 py-1.5 rounded-lg bg-surface-950 border border-slate-700 font-mono text-xs text-slate-100 focus:outline-none focus:border-blue-500">
+          </label>
+          <label class="block">
+            <span class="text-[11px] text-slate-300">Справа</span>
+            <input id="resRight" type="number" value="0" class="w-full mt-1 px-2.5 py-1.5 rounded-lg bg-surface-950 border border-slate-700 font-mono text-xs text-slate-100 focus:outline-none focus:border-blue-500">
+          </label>
+          <label class="block">
+            <span class="text-[11px] text-slate-300">Сверху (сдвиг Y)</span>
+            <input id="resTop" type="number" value="0" class="w-full mt-1 px-2.5 py-1.5 rounded-lg bg-surface-950 border border-slate-700 font-mono text-xs text-slate-100 focus:outline-none focus:border-blue-500">
+          </label>
+          <label class="block">
+            <span class="text-[11px] text-slate-300">Снизу</span>
+            <input id="resBottom" type="number" value="0" class="w-full mt-1 px-2.5 py-1.5 rounded-lg bg-surface-950 border border-slate-700 font-mono text-xs text-slate-100 focus:outline-none focus:border-blue-500">
+          </label>
+        </div>
+        <div class="p-2.5 rounded-lg bg-surface-950 border border-slate-800 flex items-center justify-between text-xs">
+          <span class="text-slate-400">Новый размер:</span>
+          <strong id="resizePreviewSize" class="font-mono text-blue-400">0 × 0</strong>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2 px-4 py-3 border-t border-slate-800">
+        <button id="btnCancelResize" class="px-3 py-1.5 rounded-lg bg-surface-800 hover:bg-surface-700 text-slate-300 text-xs">Отмена</button>
+        <button id="btnApplyResize" class="px-4 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs">Применить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Всплывающее уведомление (Toast) -->
+  <div id="toast" class="fixed bottom-10 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-lg bg-slate-800 border border-slate-600 text-slate-100 text-xs font-medium shadow-xl opacity-0 pointer-events-none transition-opacity duration-200"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =========================================================================
+   * 1. КОНФИГУРАЦИЯ ТАЙЛОВ И ОБЪЕКТОВ
+   * ========================================================================= */
+  const TILE_DEFS = {
+    'X': { name: 'Граница',      group: 'solid',  color: '#7f1d1d', accent: '#ef4444' },
+    'S': { name: 'Земля/Камень', group: 'solid',  color: '#5c5248', accent: '#786b5e' },
+    'G': { name: 'Трава',        group: 'solid',  color: '#5c5248', accent: '#22c55e' },
+    'N': { name: 'Снег/Крыша',   group: 'solid',  color: '#cbd5e1', accent: '#f0f9ff' },
+    'P': { name: 'Доски',        group: 'solid',  color: '#b45309', accent: '#f59e0b' },
+    'R': { name: 'Кирпич',       group: 'solid',  color: '#475569', accent: '#64748b' },
+    'T': { name: 'Корабль',      group: 'solid',  color: '#0f766e', accent: '#2dd4bf' },
+    'I': { name: 'Лед',          group: 'solid',  color: '#0284c7', accent: '#7dd3fc' },
+    'W': { name: 'Вода',         group: 'liquid', color: '#0369a1', accent: '#38bdf8' },
+    'L': { name: 'Лава',         group: 'liquid', color: '#dc2626', accent: '#fb923c' },
+    'b': { name: 'Фон: изба',    group: 'bg',     color: '#3f291c', accent: '#63412d' },
+    'r': { name: 'Фон: камень',  group: 'bg',     color: '#2b3445', accent: '#475569' },
+    'w': { name: 'Фон: окно',    group: 'bg',     color: '#38bdf8', accent: '#e0f2fe' },
+    '.': { name: 'Воздух',       group: 'bg',     color: '#0d1321', accent: '#1e293b' },
+  };
+
+  const OBJECT_DEFS = {
+    player:       { name: 'Игрок',      color: '#38bdf8', category: 'zones',   badge: 'P' },
+    finish:       { name: 'Финиш',      color: '#22c55e', category: 'zones',   badge: 'F' },
+    bg:           { name: 'Фон (bg)',   color: '#94a3b8', category: 'zones',   badge: 'BG' },
+    coin:         { name: 'Монета',     color: '#facc15', category: 'loot',    badge: '●' },
+    gem:          { name: 'Самоцвет',   color: '#c084fc', category: 'loot',    badge: '◆' },
+    speed_potion: { name: 'Зелье',      color: '#4ade80', category: 'loot',    badge: '⚗' },
+    spearman:     { name: 'Копейщик',   color: '#f43f5e', category: 'enemies', badge: '⚔' },
+    spitter:      { name: 'Плеватель',  color: '#a3e635', category: 'enemies', badge: '☣' },
+  };
+
+  /* Стартовая демонстрационная карта в зимнем стиле */
+  const DEMO_MAP = `X..............................................X
+X............................TTTTTTTTTTTTTT....X
+X..............................TTTTTTTTTT......X
+X..............................................X
+X..........NNNNNNNN............................X
+X.........NPPPPPPPPN...........................X
+X........NPbbbbbbbbPN..........................X
+X........PbbbbbbbbbbP...........IIIIII.........X
+X........PbbPPwwPPbbP..........................X
+X........PbbbbbbbbbbP..........................X
+X........PbbbbbbbbbbP....IIII..................X
+X...NNN..PPPPwwwwPPPP............NNNNNNNN......X
+X...GGN..PbbbbbbbbbbP...........NPPPPPPPPN.....X
+X...SGN..PbbbbbbbbbbP...........PbbbbbbbbP.....X
+X...SGN..PbbPPPPPPbbP...........PbbwwwwbbP.....X
+X..SSGN..bbbbbbbbbbbb...........PbbbbbbbbP.....X
+X..SSGNNNPbbbbbbbbbbPNNNNN......bbbbbbbbbb.....X
+X..SSGGGGGGGGGGGGGGGGGGGGN......GGGGGGGGGGNNNNNX
+X..SSSSSSSSSSSSSSSSSSSSSSN......SSSSSSSSSSSSSSSX
+X..SbbbbbbbbbbbbbbbbbbbbSN......SrrrrrrrrrrrrrrX
+X..SbbbbbbPPPPPPPPbbbbbbSN......SrrPPPPPPPPrrrrX
+X..SWWWWWWWWWWWWWWWWWWWWSN.WWWW.SrrrrrrrrrrrrrrX
+X..SSSSSSSSSSSSSSSSSSSSSSSSSSSS.SLLLLLLLLLrrrrrX
+XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+[objects]
+player 4 10
+finish 43 13 3 4
+bg b 4 21 20 1
+bg r 33 22 9 1
+coin 12 10
+coin 16 10
+gem 14 6
+coin 27 8
+coin 35 6
+coin 37 15
+speed_potion 7 15
+spearman 14 16 10 21
+spearman 37 16 32 42
+spitter 34 7 32 37`;
+
+  /* =========================================================================
+   * 2. СОСТОЯНИЕ РЕДАКТОРА
+   * ========================================================================= */
+  const state = {
+    width: 0,
+    height: 0,
+    grid: [],
+    objects: [],
+    unknownObjectLines: [],
+    nextObjId: 1,
+
+    tool: 'brush', // 'brush' | 'rect' | 'fill' | 'eyedropper' | 'select' | 'place_object'
+    selectedTile: 'S',
+    selectedObjectType: 'spearman',
+    defaultBgChar: 'b',
+    selectedObjectId: null,
+    objectFilter: 'all',
+
+    layers: {
+      grid: true,
+      chars: false,
+      patrols: true,
+      bg: true,
+      objects: true,
+    },
+
+    camera: {
+      x: 24,
+      y: 24,
+      tileSize: 28,
+    },
+
+    hover: { x: -1, y: -1, inside: false },
+
+    // Интерактивные состояния мыши
+    isSpaceDown: false,
+    isPanning: false,
+    panStart: { x: 0, y: 0, camX: 0, camY: 0 },
+
+    isPainting: false,
+    paintTile: '.',
+    paintChanged: false,
+
+    rectDrag: null, // { startX, startY, endX, endY, tile }
+    placeDrag: null, // { type, startX, startY, endX, endY }
+    objDrag: null, // { objId, mode: 'move'|'patrolMin'|'patrolMax'|'resizeBR', offsetX, offsetY, changed }
+
+    // Undo / Redo
+    history: [],
+    historyIndex: -1,
+    maxHistory: 60,
+  };
+
+  /* =========================================================================
+   * 3. DOM-ЭЛЕМЕНТЫ
+   * ========================================================================= */
+  const canvas = document.getElementById('mapCanvas');
+  const ctx = canvas.getContext('2d');
+  const canvasContainer = document.getElementById('canvasContainer');
+
+  const elStatSize = document.getElementById('statSize');
+  const elStatEnemies = document.getElementById('statEnemies');
+  const elStatSpearmen = document.getElementById('statSpearmen');
+  const elStatSpitters = document.getElementById('statSpitters');
+  const elStatCoins = document.getElementById('statCoins');
+  const elStatGems = document.getElementById('statGems');
+
+  const elStatusCoords = document.getElementById('statusCoords');
+  const elStatusTile = document.getElementById('statusTile');
+  const elStatusHint = document.getElementById('statusHint');
+  const elZoomReset = document.getElementById('btnZoomReset');
+
+  const btnUndo = document.getElementById('btnUndo');
+  const btnRedo = document.getElementById('btnRedo');
+
+  // Инспектор
+  const elInspectorEmpty = document.getElementById('inspectorEmpty');
+  const elInspectorForm = document.getElementById('inspectorForm');
+  const elInspectorTypeBadge = document.getElementById('inspectorTypeBadge');
+  const elInspectorPatrol = document.getElementById('inspectorPatrol');
+  const elInspectorSize = document.getElementById('inspectorSize');
+  const elInspectorBgChar = document.getElementById('inspectorBgChar');
+  const inpX = document.getElementById('inpX');
+  const inpY = document.getElementById('inpY');
+  const inpMinX = document.getElementById('inpMinX');
+  const inpMaxX = document.getElementById('inpMaxX');
+  const inpW = document.getElementById('inpW');
+  const inpH = document.getElementById('inpH');
+  const inpChar = document.getElementById('inpChar');
+  const elObjectList = document.getElementById('objectList');
+  const elObjListCount = document.getElementById('objListCount');
+
+  // Модалки
+  const modalIE = document.getElementById('modalImportExport');
+  const ieTextarea = document.getElementById('ieTextarea');
+  const modalResize = document.getElementById('modalResize');
+  const toastEl = document.getElementById('toast');
+
+  /* =========================================================================
+   * 4. УВЕДОМЛЕНИЯ (TOAST) И УТИЛИТЫ
+   * ========================================================================= */
+  let toastTimer = null;
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.remove('opacity-0');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.add('opacity-0'), 2200);
+  }
+
+  function clamp(v, min, max) {
+    return Math.max(min, Math.min(max, v));
+  }
+
+  function getSelectedObject() {
+    if (state.selectedObjectId == null) return null;
+    return state.objects.find(o => o.id === state.selectedObjectId) || null;
+  }
+
+  /* =========================================================================
+   * 5. ИСТОРИЯ (UNDO / REDO)
+   * ========================================================================= */
+  function createSnapshot() {
+    return {
+      width: state.width,
+      height: state.height,
+      gridRows: state.grid.map(row => row.join('')),
+      objects: state.objects.map(o => ({ ...o })),
+      unknownObjectLines: [...state.unknownObjectLines],
+    };
+  }
+
+  function pushHistory() {
+    const snap = createSnapshot();
+    if (state.historyIndex < state.history.length - 1) {
+      state.history = state.history.slice(0, state.historyIndex + 1);
+    }
+    state.history.push(snap);
+    if (state.history.length > state.maxHistory) {
+      state.history.shift();
+    }
+    state.historyIndex = state.history.length - 1;
+    updateHistoryButtons();
+  }
+
+  function restoreSnapshot(snap) {
+    state.width = snap.width;
+    state.height = snap.height;
+    state.grid = snap.gridRows.map(r => r.split(''));
+    state.objects = snap.objects.map(o => ({ ...o }));
+    state.unknownObjectLines = [...snap.unknownObjectLines];
+    if (!getSelectedObject()) state.selectedObjectId = null;
+    updateAllUI();
+    render();
+  }
+
+  function undo() {
+    if (state.historyIndex <= 0) return;
+    state.historyIndex--;
+    restoreSnapshot(state.history[state.historyIndex]);
+    updateHistoryButtons();
+    showToast('Отменено');
+  }
+
+  function redo() {
+    if (state.historyIndex >= state.history.length - 1) return;
+    state.historyIndex++;
+    restoreSnapshot(state.history[state.historyIndex]);
+    updateHistoryButtons();
+    showToast('Повторено');
+  }
+
+  function updateHistoryButtons() {
+    btnUndo.disabled = state.historyIndex <= 0;
+    btnRedo.disabled = state.historyIndex >= state.history.length - 1;
+  }
+
+  /* =========================================================================
+   * 6. ПАРСИНГ И ЭКСПОРТ ФОРМАТА
+   * ========================================================================= */
+  function parseMapText(text) {
+    const rawLines = text.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n');
+    const objMarkerIdx = rawLines.findIndex(l => l.trim().toLowerCase() === '[objects]');
+
+    const gridRaw = (objMarkerIdx === -1 ? rawLines : rawLines.slice(0, objMarkerIdx))
+      .filter(l => l.length > 0);
+    const objRaw = objMarkerIdx === -1 ? [] : rawLines.slice(objMarkerIdx + 1);
+
+    if (gridRaw.length === 0) {
+      throw new Error('ASCII-сетка карты пуста');
+    }
+
+    const maxW = Math.max(...gridRaw.map(r => r.length));
+    const h = gridRaw.length;
+    const grid = gridRaw.map(r => {
+      const padded = r.length < maxW ? r + '.'.repeat(maxW - r.length) : r;
+      return padded.split('');
+    });
+
+    const objects = [];
+    const unknownObjectLines = [];
+    let nextId = 1;
+
+    for (const line of objRaw) {
+      const trimmed = line.trim();
+      if (!trimmed) continue;
+      const parts = trimmed.split(/\s+/);
+      const type = parts[0];
+
+      if (type === 'player' && parts.length >= 3) {
+        objects.push({ id: nextId++, type: 'player', x: parseInt(parts[1], 10) || 0, y: parseInt(parts[2], 10) || 0 });
+      } else if (type === 'finish' && parts.length >= 5) {
+        objects.push({
+          id: nextId++, type: 'finish',
+          x: parseInt(parts[1], 10) || 0, y: parseInt(parts[2], 10) || 0,
+          w: Math.max(1, parseInt(parts[3], 10) || 1), h: Math.max(1, parseInt(parts[4], 10) || 1),
+        });
+      } else if (type === 'bg' && parts.length >= 6) {
+        objects.push({
+          id: nextId++, type: 'bg',
+          char: (parts[1] || 'b')[0],
+          x: parseInt(parts[2], 10) || 0, y: parseInt(parts[3], 10) || 0,
+          w: Math.max(1, parseInt(parts[4], 10) || 1), h: Math.max(1, parseInt(parts[5], 10) || 1),
+        });
+      } else if ((type === 'coin' || type === 'gem' || type === 'speed_potion') && parts.length >= 3) {
+        objects.push({ id: nextId++, type, x: parseInt(parts[1], 10) || 0, y: parseInt(parts[2], 10) || 0 });
+      } else if ((type === 'spearman' || type === 'spitter') && parts.length >= 5) {
+        const x = parseInt(parts[1], 10) || 0;
+        const y = parseInt(parts[2], 10) || 0;
+        let minX = parseInt(parts[3], 10);
+        let maxX = parseInt(parts[4], 10);
+        if (isNaN(minX)) minX = x - 4;
+        if (isNaN(maxX)) maxX = x + 4;
+        if (minX > maxX) [minX, maxX] = [maxX, minX];
+        objects.push({ id: nextId++, type, x, y, minX, maxX });
+      } else {
+        unknownObjectLines.push(trimmed);
+      }
+    }
+
+    state.width = maxW;
+    state.height = h;
+    state.grid = grid;
+    state.objects = objects;
+    state.unknownObjectLines = unknownObjectLines;
+    state.nextObjId = nextId;
+    state.selectedObjectId = null;
+  }
+
+  function exportMapText() {
+    const gridStr = state.grid.map(r => r.join('')).join('\n');
+    const objLines = [];
+
+    // Аккуратная группировка при экспорте: player, finish, bg, loot, spearman, spitter, unknown
+    const order = ['player', 'finish', 'bg', 'coin', 'gem', 'speed_potion', 'spearman', 'spitter'];
+    const sorted = [...state.objects].sort((a, b) => order.indexOf(a.type) - order.indexOf(b.type));
+
+    for (const o of sorted) {
+      if (o.type === 'player' || o.type === 'coin' || o.type === 'gem' || o.type === 'speed_potion') {
+        objLines.push(`${o.type} ${o.x} ${o.y}`);
+      } else if (o.type === 'finish') {
+        objLines.push(`finish ${o.x} ${o.y} ${o.w} ${o.h}`);
+      } else if (o.type === 'bg') {
+        objLines.push(`bg ${o.char || 'b'} ${o.x} ${o.y} ${o.w} ${o.h}`);
+      } else if (o.type === 'spearman' || o.type === 'spitter') {
+        objLines.push(`${o.type} ${o.x} ${o.y} ${o.minX} ${o.maxX}`);
+      }
+    }
+
+    for (const u of state.unknownObjectLines) {
+      objLines.push(u);
+    }
+
+    return `${gridStr}\n[objects]\n${objLines.join('\n')}`;
+  }
+
+  /* =========================================================================
+   * 7. ПОСТРОЕНИЕ ПАЛИТР И UI
+   * ========================================================================= */
+  function createTilePreviewCanvas(ch) {
+    const c = document.createElement('canvas');
+    c.width = 20;
+    c.height = 20;
+    c.className = 'w-5 h-5 rounded shrink-0 border border-slate-700/80';
+    const cctx = c.getContext('2d');
+    drawTile(cctx, ch, 0, 0, 20);
+    return c;
+  }
+
+  function buildPalettes() {
+    const containers = {
+      solid: document.getElementById('paletteSolid'),
+      liquid: document.getElementById('paletteLiquid'),
+      bg: document.getElementById('paletteBg'),
+    };
+    Object.values(containers).forEach(el => el.innerHTML = '');
+
+    for (const [ch, def] of Object.entries(TILE_DEFS)) {
+      const btn = document.createElement('button');
+      btn.dataset.tile = ch;
+      btn.className = 'palette-item flex items-center gap-1.5 px-1.5 py-1 rounded-lg border border-slate-800 bg-surface-850 hover:bg-surface-800 text-left transition';
+      btn.title = `${def.name} (${ch})`;
+
+      const preview = createTilePreviewCanvas(ch);
+      const info = document.createElement('div');
+      info.className = 'min-w-0 leading-tight';
+      info.innerHTML = `<div class="text-[11px] text-slate-200 truncate">${def.name}</div><div class="text-[10px] font-mono text-slate-500">${ch === '.' ? '. (пусто)' : ch}</div>`;
+
+      btn.appendChild(preview);
+      btn.appendChild(info);
+      btn.addEventListener('click', () => {
+        state.selectedTile = ch;
+        if (state.tool === 'select' || state.tool === 'place_object' || state.tool === 'eyedropper') {
+          setTool('brush');
+        } else {
+          updatePaletteHighlights();
+        }
+      });
+      containers[def.group].appendChild(btn);
+    }
+
+    const objContainer = document.getElementById('paletteObjects');
+    objContainer.innerHTML = '';
+    for (const [type, def] of Object.entries(OBJECT_DEFS)) {
+      const btn = document.createElement('button');
+      btn.dataset.objtype = type;
+      btn.className = 'palette-item flex items-center gap-1.5 px-1.5 py-1.5 rounded-lg border border-slate-800 bg-surface-850 hover:bg-surface-800 text-left transition';
+      btn.innerHTML = `
+        <span class="w-5 h-5 rounded flex items-center justify-center text-[11px] font-bold shrink-0" style="background:${def.color}25; color:${def.color}; border:1px solid ${def.color}66">${def.badge}</span>
+        <span class="text-[11px] text-slate-200 truncate">${def.name}</span>
+      `;
+      btn.addEventListener('click', () => {
+        state.selectedObjectType = type;
+        setTool('place_object');
+      });
+      objContainer.appendChild(btn);
+    }
+
+    updatePaletteHighlights();
+  }
+
+  function setTool(toolName) {
+    state.tool = toolName;
+    document.querySelectorAll('.tool-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.tool === toolName);
+    });
+    updatePaletteHighlights();
+    updateHintText();
+    render();
+  }
+
+  function updatePaletteHighlights() {
+    const isTileTool = ['brush', 'rect', 'fill'].includes(state.tool);
+    document.querySelectorAll('[data-tile]').forEach(el => {
+      el.classList.toggle('active', isTileTool && el.dataset.tile === state.selectedTile);
+    });
+    document.querySelectorAll('[data-objtype]').forEach(el => {
+      el.classList.toggle('active', state.tool === 'place_object' && el.dataset.objtype === state.selectedObjectType);
+    });
+    const bgPicker = document.getElementById('bgCharPicker');
+    bgPicker.classList.toggle('hidden', !(state.tool === 'place_object' && state.selectedObjectType === 'bg'));
+  }
+
+  function updateHintText() {
+    const hints = {
+      brush: 'Кисть: ЛКМ рисует тайл • ПКМ стирает в «.» • Space+ЛКМ / СКМ: панорама',
+      rect: 'Прямоугольник: зажмите ЛКМ и тяните для заливки • ПКМ стирает прямоугольник',
+      fill: 'Заливка: кликните ЛКМ для заполнения замкнутой области',
+      eyedropper: 'Пипетка: кликните по любому тайлу на карте, чтобы выбрать его',
+      select: 'Выбор: клик по объекту • Тяните врага или ручки патруля • Del: удалить',
+      place_object: `Объект (${OBJECT_DEFS[state.selectedObjectType]?.name}): клик или перетаскивание на карте`,
+    };
+    elStatusHint.textContent = hints[state.tool] || '';
+  }
+
+  /* =========================================================================
+   * 8. ОБНОВЛЕНИЕ СТАТИСТИКИ, ИНСПЕКТОРА И СПИСКА ОБЪЕКТОВ
+   * ========================================================================= */
+  function updateStats() {
+    elStatSize.textContent = `${state.width}×${state.height}`;
+    let spearmen = 0, spitters = 0, coins = 0, gems = 0;
+    for (const o of state.objects) {
+      if (o.type === 'spearman') spearmen++;
+      else if (o.type === 'spitter') spitters++;
+      else if (o.type === 'coin') coins++;
+      else if (o.type === 'gem') gems++;
+    }
+    elStatEnemies.textContent = spearmen + spitters;
+    elStatSpearmen.textContent = spearmen;
+    elStatSpitters.textContent = spitters;
+    elStatCoins.textContent = coins;
+    elStatGems.textContent = gems;
+  }
+
+  function updateInspector() {
+    const obj = getSelectedObject();
+    if (!obj) {
+      elInspectorEmpty.classList.remove('hidden');
+      elInspectorForm.classList.add('hidden');
+      elInspectorTypeBadge.classList.add('hidden');
+      return;
+    }
+
+    const def = OBJECT_DEFS[obj.type];
+    elInspectorEmpty.classList.add('hidden');
+    elInspectorForm.classList.remove('hidden');
+    elInspectorTypeBadge.classList.remove('hidden');
+    elInspectorTypeBadge.textContent = obj.type;
+    elInspectorTypeBadge.style.color = def.color;
+    elInspectorTypeBadge.style.backgroundColor = def.color + '22';
+
+    inpX.value = obj.x;
+    inpY.value = obj.y;
+
+    const isEnemy = obj.type === 'spearman' || obj.type === 'spitter';
+    const isRect = obj.type === 'finish' || obj.type === 'bg';
+
+    elInspectorPatrol.classList.toggle('hidden', !isEnemy);
+    elInspectorSize.classList.toggle('hidden', !isRect);
+    elInspectorBgChar.classList.toggle('hidden', obj.type !== 'bg');
+
+    if (isEnemy) {
+      inpMinX.value = obj.minX;
+      inpMaxX.value = obj.maxX;
+    }
+    if (isRect) {
+      inpW.value = obj.w;
+      inpH.value = obj.h;
+    }
+    if (obj.type === 'bg') {
+      inpChar.value = obj.char || 'b';
+    }
+  }
+
+  function updateObjectList() {
+    const filtered = state.objects.filter(o => {
+      if (state.objectFilter === 'all') return true;
+      return OBJECT_DEFS[o.type]?.category === state.objectFilter;
+    });
+    elObjListCount.textContent = filtered.length;
+    elObjectList.innerHTML = '';
+
+    for (const o of filtered) {
+      const def = OBJECT_DEFS[o.type];
+      const item = document.createElement('button');
+      const isSelected = o.id === state.selectedObjectId;
+      item.className = `w-full flex items-center justify-between px-2 py-1.5 rounded-lg border text-left transition ${
+        isSelected
+          ? 'bg-blue-600/25 border-blue-500 text-white'
+          : 'bg-surface-850 border-slate-800/90 hover:bg-surface-800 text-slate-300'
+      }`;
+
+      let extra = `${o.x}, ${o.y}`;
+      if (o.type === 'spearman' || o.type === 'spitter') extra = `${o.x},${o.y} [${o.minX}..${o.maxX}]`;
+      else if (o.type === 'finish') extra = `${o.x},${o.y} (${o.w}×${o.h})`;
+      else if (o.type === 'bg') extra = `'${o.char}' ${o.x},${o.y} (${o.w}×${o.h})`;
+
+      item.innerHTML = `
+        <div class="flex items-center gap-1.5 min-w-0">
+          <span class="w-4 h-4 rounded flex items-center justify-center text-[10px] font-bold shrink-0" style="background:${def.color}25; color:${def.color}">${def.badge}</span>
+          <span class="text-[11px] truncate">${def.name}</span>
+        </div>
+        <span class="text-[10px] font-mono text-slate-400 shrink-0 ml-1">${extra}</span>
+      `;
+      item.addEventListener('click', () => {
+        state.selectedObjectId = o.id;
+        setTool('select');
+        centerCameraOnObject(o);
+        updateInspector();
+        updateObjectList();
+        render();
+      });
+      elObjectList.appendChild(item);
+    }
+  }
+
+  function updateAllUI() {
+    updateStats();
+    updateInspector();
+    updateObjectList();
+    elZoomReset.textContent = `${Math.round((state.camera.tileSize / 28) * 100)}%`;
+  }
+
+  /* =========================================================================
+   * 9. КАМЕРА И КООРДИНАТЫ
+   * ========================================================================= */
+  function resizeCanvas() {
+    const rect = canvasContainer.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+    canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    render();
+  }
+
+  function screenToWorld(sx, sy) {
+    const ts = state.camera.tileSize;
+    return {
+      x: Math.floor((sx - state.camera.x) / ts),
+      y: Math.floor((sy - state.camera.y) / ts),
+      fx: (sx - state.camera.x) / ts,
+      fy: (sy - state.camera.y) / ts,
+    };
+  }
+
+  function worldToScreen(wx, wy) {
+    const ts = state.camera.tileSize;
+    return {
+      x: state.camera.x + wx * ts,
+      y: state.camera.y + wy * ts,
+    };
+  }
+
+  function fitMapToView() {
+    const rect = canvasContainer.getBoundingClientRect();
+    if (!state.width || !state.height || rect.width <= 0) return;
+    const pad = 28;
+    const tsX = (rect.width - pad * 2) / state.width;
+    const tsY = (rect.height - pad * 2) / state.height;
+    state.camera.tileSize = clamp(Math.floor(Math.min(tsX, tsY)), 8, 48);
+    state.camera.x = Math.floor((rect.width - state.width * state.camera.tileSize) / 2);
+    state.camera.y = Math.floor((rect.height - state.height * state.camera.tileSize) / 2);
+    updateAllUI();
+    render();
+  }
+
+  function centerCameraOnObject(o) {
+    const rect = canvasContainer.getBoundingClientRect();
+    const cx = o.w ? o.x + o.w / 2 : o.x + 0.5;
+    const cy = o.h ? o.y + o.h / 2 : o.y + 0.5;
+    state.camera.x = Math.floor(rect.width / 2 - cx * state.camera.tileSize);
+    state.camera.y = Math.floor(rect.height / 2 - cy * state.camera.tileSize);
+    render();
+  }
+
+  function zoomAt(factor, pivotX, pivotY) {
+    const oldTs = state.camera.tileSize;
+    const newTs = clamp(Math.round(oldTs * factor * 10) / 10, 6, 72);
+    if (Math.abs(newTs - oldTs) < 0.05) return;
+    const wx = (pivotX - state.camera.x) / oldTs;
+    const wy = (pivotY - state.camera.y) / oldTs;
+    state.camera.tileSize = newTs;
+    state.camera.x = pivotX - wx * newTs;
+    state.camera.y = pivotY - wy * newTs;
+    elZoomReset.textContent = `${Math.round((newTs / 28) * 100)}%`;
+    render();
+  }
+
+  /* =========================================================================
+   * 10. ОТРИСОВКА ТАЙЛОВ И ОБЪЕКТОВ НА CANVAS
+   * ========================================================================= */
+  function drawTile(c, ch, px, py, s) {
+    if (ch === '.') {
+      c.fillStyle = '#0d1321';
+      c.fillRect(px, py, s, s);
+      return;
+    }
+
+    const def = TILE_DEFS[ch];
+    if (!def) {
+      // Неизвестный символ — сохраняем и ярко выделяем
+      c.fillStyle = '#581c87';
+      c.fillRect(px, py, s, s);
+      c.strokeStyle = '#c084fc';
+      c.lineWidth = 1;
+      c.strokeRect(px + 0.5, py + 0.5, s - 1, s - 1);
+      if (s >= 10) {
+        c.fillStyle = '#f3e8ff';
+        c.font = `bold ${Math.max(8, Math.floor(s * 0.6))}px "JetBrains Mono", monospace`;
+        c.textAlign = 'center';
+        c.textBaseline = 'middle';
+        c.fillText(ch, px + s / 2, py + s / 2 + 0.5);
+      }
+      return;
+    }
+
+    c.fillStyle = def.color;
+    c.fillRect(px, py, s, s);
+
+    if (s < 6) return;
+
+    switch (ch) {
+      case 'X': // Граница мира
+        c.strokeStyle = '#ef4444';
+        c.lineWidth = Math.max(1, s * 0.08);
+        c.strokeRect(px + 1, py + 1, s - 2, s - 2);
+        c.beginPath();
+        c.moveTo(px + 2, py + 2);
+        c.lineTo(px + s - 2, py + s - 2);
+        c.strokeStyle = 'rgba(239,68,68,0.45)';
+        c.stroke();
+        break;
+
+      case 'S': // Земля / Камень
+        c.fillStyle = 'rgba(255,255,255,0.06)';
+        c.fillRect(px + s * 0.15, py + s * 0.2, s * 0.25, s * 0.2);
+        c.fillStyle = 'rgba(0,0,0,0.18)';
+        c.fillRect(px + s * 0.55, py + s * 0.55, s * 0.3, s * 0.25);
+        break;
+
+      case 'G': // Трава
+        c.fillStyle = '#22c55e';
+        c.fillRect(px, py, s, Math.max(2, s * 0.3));
+        c.fillStyle = '#4ade80';
+        c.fillRect(px, py, s, Math.max(1, s * 0.1));
+        break;
+
+      case 'N': // Снег
+        c.fillStyle = '#f0f9ff';
+        c.fillRect(px, py, s, Math.max(2, s * 0.55));
+        c.fillStyle = '#bae6fd';
+        c.fillRect(px, py + s * 0.55, s, s * 0.45);
+        break;
+
+      case 'P': // Доски
+        c.strokeStyle = 'rgba(0,0,0,0.35)';
+        c.lineWidth = 1;
+        c.beginPath();
+        c.moveTo(px, py + s * 0.33); c.lineTo(px + s, py + s * 0.33);
+        c.moveTo(px, py + s * 0.66); c.lineTo(px + s, py + s * 0.66);
+        c.stroke();
+        c.fillStyle = 'rgba(255,220,150,0.16)';
+        c.fillRect(px, py, s, Math.max(1, s * 0.12));
+        break;
+
+      case 'R': // Каменная стена (кирпич)
+        c.strokeStyle = 'rgba(15,23,42,0.55)';
+        c.lineWidth = 1;
+        c.beginPath();
+        c.moveTo(px, py + s * 0.5); c.lineTo(px + s, py + s * 0.5);
+        c.moveTo(px + s * 0.5, py); c.lineTo(px + s * 0.5, py + s * 0.5);
+        c.moveTo(px + s * 0.2, py + s * 0.5); c.lineTo(px + s * 0.2, py + s);
+        c.stroke();
+        break;
+
+      case 'T': // Корабль ящеров (техно)
+        c.strokeStyle = '#14b8a6';
+        c.lineWidth = 1;
+        c.strokeRect(px + 1, py + 1, s - 2, s - 2);
+        c.fillStyle = 'rgba(45, 212, 191, 0.35)';
+        c.fillRect(px + s * 0.25, py + s * 0.25, s * 0.5, s * 0.18);
+        break;
+
+      case 'I': // Лед
+        c.fillStyle = '#38bdf8';
+        c.fillRect(px, py, s, s);
+        c.strokeStyle = 'rgba(224, 242, 254, 0.75)';
+        c.lineWidth = Math.max(1, s * 0.1);
+        c.beginPath();
+        c.moveTo(px + s * 0.2, py + s * 0.8);
+        c.lineTo(px + s * 0.8, py + s * 0.2);
+        c.stroke();
+        break;
+
+      case 'W': // Вода
+        c.fillStyle = 'rgba(14, 165, 233, 0.55)';
+        c.fillRect(px, py, s, s);
+        c.fillStyle = 'rgba(186, 230, 253, 0.45)';
+        c.fillRect(px + s * 0.1, py + s * 0.25, s * 0.5, Math.max(1, s * 0.1));
+        break;
+
+      case 'L': // Лава
+        c.fillStyle = '#ea580c';
+        c.fillRect(px, py, s, s);
+        c.fillStyle = '#fde047';
+        c.fillRect(px + s * 0.15, py + s * 0.2, s * 0.35, Math.max(1, s * 0.15));
+        c.fillStyle = '#fb923c';
+        c.fillRect(px + s * 0.5, py + s * 0.6, s * 0.35, Math.max(1, s * 0.18));
+        break;
+
+      case 'b': // Фон: деревянная стена (диагональная штриховка)
+        c.strokeStyle = 'rgba(180, 120, 75, 0.25)';
+        c.lineWidth = 1;
+        c.beginPath();
+        c.moveTo(px, py + s); c.lineTo(px + s, py);
+        c.moveTo(px, py + s * 0.5); c.lineTo(px + s * 0.5, py);
+        c.moveTo(px + s * 0.5, py + s); c.lineTo(px + s, py + s * 0.5);
+        c.stroke();
+        break;
+
+      case 'r': // Фон: каменная кладка (точки)
+        c.fillStyle = 'rgba(148, 163, 184, 0.28)';
+        const dot = Math.max(1, s * 0.1);
+        c.fillRect(px + s * 0.25, py + s * 0.25, dot, dot);
+        c.fillRect(px + s * 0.65, py + s * 0.65, dot, dot);
+        break;
+
+      case 'w': // Фон: окно
+        c.fillStyle = 'rgba(125, 211, 252, 0.45)';
+        c.fillRect(px, py, s, s);
+        c.strokeStyle = '#78350f';
+        c.lineWidth = Math.max(1, s * 0.1);
+        c.strokeRect(px + 0.5, py + 0.5, s - 1, s - 1);
+        c.beginPath();
+        c.moveTo(px + s / 2, py); c.lineTo(px + s / 2, py + s);
+        c.moveTo(px, py + s / 2); c.lineTo(px + s, py + s / 2);
+        c.stroke();
+        break;
+    }
+  }
+
+  function render() {
+    const rect = canvasContainer.getBoundingClientRect();
+    const cw = rect.width;
+    const ch = rect.height;
+
+    ctx.clearRect(0, 0, cw, ch);
+    ctx.fillStyle = '#070a10';
+    ctx.fillRect(0, 0, cw, ch);
+
+    const ts = state.camera.tileSize;
+    const camX = state.camera.x;
+    const camY = state.camera.y;
+
+    // Видимый диапазон тайлов (culling для высокой производительности на больших картах)
+    const startX = Math.max(0, Math.floor(-camX / ts));
+    const endX = Math.min(state.width - 1, Math.ceil((cw - camX) / ts));
+    const startY = Math.max(0, Math.floor(-camY / ts));
+    const endY = Math.min(state.height - 1, Math.ceil((ch - camY) / ts));
+
+    // Фон области карты
+    ctx.fillStyle = '#0d1321';
+    ctx.fillRect(camX, camY, state.width * ts, state.height * ts);
+
+    // 1. Отрисовка тайлов
+    for (let y = startY; y <= endY; y++) {
+      const row = state.grid[y];
+      const py = camY + y * ts;
+      for (let x = startX; x <= endX; x++) {
+        const tile = row[x];
+        if (tile !== '.') {
+          drawTile(ctx, tile, camX + x * ts, py, ts);
+        }
+      }
+    }
+
+    // 2. Сетка
+    if (state.layers.grid && ts >= 10) {
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.12)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let x = startX; x <= endX + 1; x++) {
+        const px = Math.floor(camX + x * ts) + 0.5;
+        ctx.moveTo(px, camY + startY * ts);
+        ctx.lineTo(px, camY + (endY + 1) * ts);
+      }
+      for (let y = startY; y <= endY + 1; y++) {
+        const py = Math.floor(camY + y * ts) + 0.5;
+        ctx.moveTo(camX + startX * ts, py);
+        ctx.lineTo(camX + (endX + 1) * ts, py);
+      }
+      ctx.stroke();
+    }
+
+    // Рамка всей карты
+    ctx.strokeStyle = 'rgba(59, 130, 246, 0.45)';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(camX, camY, state.width * ts, state.height * ts);
+
+    // 3. Символы ASCII поверх тайлов
+    if (state.layers.chars && ts >= 12) {
+      ctx.font = `600 ${Math.max(9, Math.floor(ts * 0.48))}px "JetBrains Mono", monospace`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      for (let y = startY; y <= endY; y++) {
+        const row = state.grid[y];
+        const py = camY + y * ts + ts / 2;
+        for (let x = startX; x <= endX; x++) {
+          const tile = row[x];
+          if (tile === '.') continue;
+          ctx.fillStyle = (tile === 'N' || tile === 'I' || tile === 'w') ? 'rgba(15,23,42,0.85)' : 'rgba(255,255,255,0.82)';
+          ctx.fillText(tile, camX + x * ts + ts / 2, py + 0.5);
+        }
+      }
+    }
+
+    // 4. BG-прямоугольники
+    if (state.layers.bg) {
+      for (const o of state.objects) {
+        if (o.type !== 'bg') continue;
+        drawBgObject(o, o.id === state.selectedObjectId);
+      }
+    }
+
+    // 5. Зоны патрулей врагов (под иконками)
+    if (state.layers.patrols && state.layers.objects) {
+      for (const o of state.objects) {
+        if (o.type === 'spearman' || o.type === 'spitter') {
+          drawPatrolLine(o, o.id === state.selectedObjectId);
+        }
+      }
+    }
+
+    // 6. Остальные объекты
+    if (state.layers.objects) {
+      for (const o of state.objects) {
+        if (o.type === 'bg') continue;
+        drawObject(o, o.id === state.selectedObjectId);
+      }
+    }
+
+    // 7. Превью прямоугольника (инструмент Rect)
+    if (state.rectDrag) {
+      const x1 = Math.min(state.rectDrag.startX, state.rectDrag.endX);
+      const y1 = Math.min(state.rectDrag.startY, state.rectDrag.endY);
+      const x2 = Math.max(state.rectDrag.startX, state.rectDrag.endX);
+      const y2 = Math.max(state.rectDrag.startY, state.rectDrag.endY);
+      ctx.fillStyle = 'rgba(59, 130, 246, 0.25)';
+      ctx.strokeStyle = '#60a5fa';
+      ctx.lineWidth = 2;
+      ctx.fillRect(camX + x1 * ts, camY + y1 * ts, (x2 - x1 + 1) * ts, (y2 - y1 + 1) * ts);
+      ctx.strokeRect(camX + x1 * ts, camY + y1 * ts, (x2 - x1 + 1) * ts, (y2 - y1 + 1) * ts);
+    }
+
+    // 8. Превью перетаскивания нового объекта (finish / bg / враг)
+    if (state.placeDrag) {
+      const pd = state.placeDrag;
+      if (pd.type === 'finish' || pd.type === 'bg') {
+        const x1 = Math.min(pd.startX, pd.endX);
+        const y1 = Math.min(pd.startY, pd.endY);
+        const w = Math.abs(pd.endX - pd.startX) + 1;
+        const h = Math.abs(pd.endY - pd.startY) + 1;
+        ctx.fillStyle = pd.type === 'finish' ? 'rgba(34,197,94,0.28)' : 'rgba(148,163,184,0.25)';
+        ctx.strokeStyle = pd.type === 'finish' ? '#4ade80' : '#cbd5e1';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([5, 3]);
+        ctx.fillRect(camX + x1 * ts, camY + y1 * ts, w * ts, h * ts);
+        ctx.strokeRect(camX + x1 * ts, camY + y1 * ts, w * ts, h * ts);
+        ctx.setLineDash([]);
+      } else if (pd.type === 'spearman' || pd.type === 'spitter') {
+        const minX = Math.min(pd.startX, pd.endX);
+        const maxX = Math.max(pd.startX, pd.endX);
+        const py = camY + (pd.startY + 0.5) * ts;
+        const col = OBJECT_DEFS[pd.type].color;
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(camX + (minX + 0.5) * ts, py);
+        ctx.lineTo(camX + (maxX + 0.5) * ts, py);
+        ctx.stroke();
+      }
+    }
+
+    // 9. Подсветка клетки под курсором
+    if (state.hover.inside && !state.isPanning) {
+      const hx = camX + state.hover.x * ts;
+      const hy = camY + state.hover.y * ts;
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(hx + 0.75, hy + 0.75, ts - 1.5, ts - 1.5);
+    }
+  }
+
+  function drawBgObject(o, isSelected) {
+    const ts = state.camera.tileSize;
+    const px = state.camera.x + o.x * ts;
+    const py = state.camera.y + o.y * ts;
+    const pw = o.w * ts;
+    const ph = o.h * ts;
+
+    ctx.save();
+    ctx.fillStyle = isSelected ? 'rgba(59, 130, 246, 0.22)' : 'rgba(148, 163, 184, 0.14)';
+    ctx.fillRect(px, py, pw, ph);
+
+    ctx.strokeStyle = isSelected ? '#60a5fa' : 'rgba(203, 213, 225, 0.65)';
+    ctx.lineWidth = isSelected ? 2 : 1.25;
+    ctx.setLineDash([4, 3]);
+    ctx.strokeRect(px + 1, py + 1, pw - 2, ph - 2);
+    ctx.setLineDash([]);
+
+    if (ts >= 12) {
+      ctx.fillStyle = isSelected ? '#93c5fd' : '#e2e8f0';
+      ctx.font = `700 ${Math.min(12, Math.max(9, ts * 0.4))}px "JetBrains Mono", monospace`;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      ctx.fillText(`bg:${o.char}`, px + 4, py + 3);
+    }
+
+    // Ручка изменения размера в правом нижнем углу
+    if (isSelected) {
+      drawResizeHandle(px + pw, py + ph);
+    }
+    ctx.restore();
+  }
+
+  function drawPatrolLine(o, isSelected) {
+    const ts = state.camera.tileSize;
+    const col = OBJECT_DEFS[o.type].color;
+    const yMid = state.camera.y + (o.y + 0.5) * ts;
+    const x1 = state.camera.x + (o.minX + 0.5) * ts;
+    const x2 = state.camera.x + (o.maxX + 0.5) * ts;
+
+    ctx.save();
+    ctx.strokeStyle = isSelected ? col : col + '99';
+    ctx.lineWidth = isSelected ? 3 : 2;
+    ctx.setLineDash(isSelected ? [] : [5, 4]);
+    ctx.beginPath();
+    ctx.moveTo(x1, yMid);
+    ctx.lineTo(x2, yMid);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Граничные засечки
+    const capH = Math.max(5, ts * 0.35);
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(x1, yMid - capH); ctx.lineTo(x1, yMid + capH);
+    ctx.moveTo(x2, yMid - capH); ctx.lineTo(x2, yMid + capH);
+    ctx.stroke();
+
+    // Интерактивные ручки для выделенного врага
+    if (isSelected) {
+      const r = Math.max(5, Math.min(8, ts * 0.28));
+      for (const hx of [x1, x2]) {
+        ctx.fillStyle = '#0f172a';
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(hx, yMid, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = col;
+        ctx.beginPath();
+        ctx.arc(hx, yMid, r * 0.55, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawResizeHandle(x, y) {
+    ctx.fillStyle = '#3b82f6';
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 1.5;
+    ctx.fillRect(x - 5, y - 5, 10, 10);
+    ctx.strokeRect(x - 5, y - 5, 10, 10);
+  }
+
+  function drawObject(o, isSelected) {
+    const ts = state.camera.tileSize;
+    const px = state.camera.x + o.x * ts;
+    const py = state.camera.y + o.y * ts;
+    const cx = px + ts / 2;
+    const cy = py + ts / 2;
+
+    ctx.save();
+
+    if (o.type === 'finish') {
+      const pw = o.w * ts;
+      const ph = o.h * ts;
+      ctx.fillStyle = isSelected ? 'rgba(34, 197, 94, 0.32)' : 'rgba(34, 197, 94, 0.2)';
+      ctx.fillRect(px, py, pw, ph);
+      ctx.strokeStyle = isSelected ? '#86efac' : '#22c55e';
+      ctx.lineWidth = isSelected ? 2.5 : 1.75;
+      ctx.strokeRect(px + 1, py + 1, pw - 2, ph - 2);
+
+      // Флаг внутри зоны финиша
+      const fx = px + pw / 2;
+      const fy = py + ph / 2;
+      const flagSize = Math.min(pw, ph, ts * 1.4) * 0.45;
+      if (flagSize >= 5) {
+        ctx.strokeStyle = '#f8fafc';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(fx - flagSize * 0.4, fy + flagSize * 0.7);
+        ctx.lineTo(fx - flagSize * 0.4, fy - flagSize * 0.7);
+        ctx.stroke();
+
+        ctx.fillStyle = '#22c55e';
+        ctx.beginPath();
+        ctx.moveTo(fx - flagSize * 0.4, fy - flagSize * 0.7);
+        ctx.lineTo(fx + flagSize * 0.7, fy - flagSize * 0.35);
+        ctx.lineTo(fx - flagSize * 0.4, fy);
+        ctx.closePath();
+        ctx.fill();
+      }
+      if (isSelected) drawResizeHandle(px + pw, py + ph);
+      ctx.restore();
+      return;
+    }
+
+    // Подсветка выделения для точечных объектов
+    if (isSelected) {
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(px - 1, py - 1, ts + 2, ts + 2);
+    }
+
+    const r = Math.max(4, ts * 0.34);
+
+    if (o.type === 'player') {
+      ctx.fillStyle = '#0284c7';
+      ctx.strokeStyle = '#e0f2fe';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r * 1.15, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      if (ts >= 14) {
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `bold ${Math.floor(ts * 0.42)}px Inter, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('P', cx, cy + 0.5);
+      }
+    } else if (o.type === 'coin') {
+      ctx.fillStyle = '#facc15';
+      ctx.strokeStyle = '#a16207';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r * 0.85, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    } else if (o.type === 'gem') {
+      ctx.fillStyle = '#c084fc';
+      ctx.strokeStyle = '#f3e8ff';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - r);
+      ctx.lineTo(cx + r * 0.85, cy);
+      ctx.lineTo(cx, cy + r);
+      ctx.lineTo(cx - r * 0.85, cy);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    } else if (o.type === 'speed_potion') {
+      ctx.fillStyle = '#4ade80';
+      ctx.strokeStyle = '#14532d';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(cx, cy + r * 0.15, r * 0.78, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#bbf7d0';
+      ctx.fillRect(cx - r * 0.28, cy - r * 0.9, r * 0.56, r * 0.45);
+    } else if (o.type === 'spearman') {
+      ctx.fillStyle = '#e11d48';
+      ctx.strokeStyle = '#ffe4e6';
+      ctx.lineWidth = 1.75;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - r * 1.1);
+      ctx.lineTo(cx + r, cy + r * 0.85);
+      ctx.lineTo(cx - r, cy + r * 0.85);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    } else if (o.type === 'spitter') {
+      ctx.fillStyle = '#84cc16';
+      ctx.strokeStyle = '#4c1d95';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r * 0.95, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#a855f7';
+      ctx.beginPath();
+      ctx.arc(cx, cy, r * 0.35, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.restore();
+  }
+
+  /* =========================================================================
+   * 11. ИНСТРУМЕНТЫ РЕДАКТИРОВАНИЯ (ЗАЛИВКА, ХИТ-ТЕСТ ОБЪЕКТОВ)
+   * ========================================================================= */
+  function floodFill(startX, startY, replacement) {
+    if (startX < 0 || startY < 0 || startX >= state.width || startY >= state.height) return false;
+    const target = state.grid[startY][startX];
+    if (target === replacement) return false;
+
+    const stack = [[startX, startY]];
+    while (stack.length > 0) {
+      const [x, y] = stack.pop();
+      if (x < 0 || y < 0 || x >= state.width || y >= state.height) continue;
+      if (state.grid[y][x] !== target) continue;
+      state.grid[y][x] = replacement;
+      stack.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
+    }
+    return true;
+  }
+
+  function hitTestSelectedHandles(sx, sy) {
+    const sel = getSelectedObject();
+    if (!sel) return null;
+    const ts = state.camera.tileSize;
+
+    // Ручки патруля врага
+    if ((sel.type === 'spearman' || sel.type === 'spitter') && state.layers.patrols) {
+      const yMid = state.camera.y + (sel.y + 0.5) * ts;
+      const x1 = state.camera.x + (sel.minX + 0.5) * ts;
+      const x2 = state.camera.x + (sel.maxX + 0.5) * ts;
+      if (Math.hypot(sx - x1, sy - yMid) <= 11) return { objId: sel.id, mode: 'patrolMin' };
+      if (Math.hypot(sx - x2, sy - yMid) <= 11) return { objId: sel.id, mode: 'patrolMax' };
+    }
+
+    // Ручка ресайза для finish / bg
+    if (sel.type === 'finish' || sel.type === 'bg') {
+      const rx = state.camera.x + (sel.x + sel.w) * ts;
+      const ry = state.camera.y + (sel.y + sel.h) * ts;
+      if (Math.abs(sx - rx) <= 9 && Math.abs(sy - ry) <= 9) {
+        return { objId: sel.id, mode: 'resizeBR' };
+      }
+    }
+    return null;
+  }
+
+  function hitTestObjects(wx, wy) {
+    // Сначала точечные объекты (приоритет выше прямоугольников)
+    if (state.layers.objects) {
+      for (let i = state.objects.length - 1; i >= 0; i--) {
+        const o = state.objects[i];
+        if (o.type === 'bg' || o.type === 'finish') continue;
+        if (o.x === wx && o.y === wy) return o;
+      }
+      for (let i = state.objects.length - 1; i >= 0; i--) {
+        const o = state.objects[i];
+        if (o.type !== 'finish') continue;
+        if (wx >= o.x && wx < o.x + o.w && wy >= o.y && wy < o.y + o.h) return o;
+      }
+    }
+    if (state.layers.bg) {
+      for (let i = state.objects.length - 1; i >= 0; i--) {
+        const o = state.objects[i];
+        if (o.type !== 'bg') continue;
+        if (wx >= o.x && wx < o.x + o.w && wy >= o.y && wy < o.y + o.h) return o;
+      }
+    }
+    return null;
+  }
+
+  function deleteSelectedObject() {
+    if (state.selectedObjectId == null) return;
+    state.objects = state.objects.filter(o => o.id !== state.selectedObjectId);
+    state.selectedObjectId = null;
+    pushHistory();
+    updateAllUI();
+    render();
+    showToast('Объект удален');
+  }
+
+  /* =========================================================================
+   * 12. ОБРАБОТЧИКИ СОБЫТИЙ МЫШИ И КЛАВИАТУРЫ НА CANVAS
+   * ========================================================================= */
+  function getCanvasPos(e) {
+    const rect = canvas.getBoundingClientRect();
+    return { sx: e.clientX - rect.left, sy: e.clientY - rect.top };
+  }
+
+  canvas.addEventListener('contextmenu', e => e.preventDefault());
+
+  canvas.addEventListener('mousedown', e => {
+    const { sx, sy } = getCanvasPos(e);
+    const { x: wx, y: wy } = screenToWorld(sx, sy);
+    const inside = wx >= 0 && wy >= 0 && wx < state.width && wy < state.height;
+
+    // Панорамирование: СКМ или Space + ЛКМ
+    if (e.button === 1 || (e.button === 0 && state.isSpaceDown)) {
+      state.isPanning = true;
+      state.panStart = { x: sx, y: sy, camX: state.camera.x, camY: state.camera.y };
+      canvas.style.cursor = 'grabbing';
+      return;
+    }
+
+    // Инструмент Выбор / Редактирование объектов
+    if (state.tool === 'select') {
+      if (e.button === 0) {
+        const handle = hitTestSelectedHandles(sx, sy);
+        if (handle) {
+          state.objDrag = { ...handle, changed: false };
+          return;
+        }
+        const hit = hitTestObjects(wx, wy);
+        if (hit) {
+          state.selectedObjectId = hit.id;
+          state.objDrag = {
+            objId: hit.id,
+            mode: 'move',
+            offsetX: wx - hit.x,
+            offsetY: wy - hit.y,
+            changed: false,
+          };
+          updateInspector();
+          updateObjectList();
+          render();
+          return;
+        } else {
+          state.selectedObjectId = null;
+          updateInspector();
+          updateObjectList();
+          render();
+        }
+      }
+      return;
+    }
+
+    if (!inside) return;
+
+    // Пипетка
+    if (state.tool === 'eyedropper' && e.button === 0) {
+      state.selectedTile = state.grid[wy][wx];
+      setTool('brush');
+      showToast(`Выбран тайл: ${state.selectedTile}`);
+      return;
+    }
+
+    // Кисть
+    if (state.tool === 'brush') {
+      if (e.button === 0 || e.button === 2) {
+        state.isPainting = true;
+        state.paintTile = e.button === 2 ? '.' : state.selectedTile;
+        state.paintChanged = false;
+        if (state.grid[wy][wx] !== state.paintTile) {
+          state.grid[wy][wx] = state.paintTile;
+          state.paintChanged = true;
+          render();
+        }
+      }
+      return;
+    }
+
+    // Прямоугольник
+    if (state.tool === 'rect') {
+      if (e.button === 0 || e.button === 2) {
+        state.rectDrag = {
+          startX: wx, startY: wy, endX: wx, endY: wy,
+          tile: e.button === 2 ? '.' : state.selectedTile,
+        };
+        render();
+      }
+      return;
+    }
+
+    // Заливка
+    if (state.tool === 'fill' && (e.button === 0 || e.button === 2)) {
+      const tile = e.button === 2 ? '.' : state.selectedTile;
+      if (floodFill(wx, wy, tile)) {
+        pushHistory();
+        render();
+      }
+      return;
+    }
+
+    // Размещение объектов
+    if (state.tool === 'place_object' && e.button === 0) {
+      const type = state.selectedObjectType;
+      if (type === 'finish' || type === 'bg' || type === 'spearman' || type === 'spitter') {
+        state.placeDrag = { type, startX: wx, startY: wy, endX: wx, endY: wy };
+        render();
+      } else {
+        // Точечный объект (player, coin, gem, speed_potion)
+        if (type === 'player') {
+          const existing = state.objects.find(o => o.type === 'player');
+          if (existing) {
+            existing.x = wx;
+            existing.y = wy;
+            state.selectedObjectId = existing.id;
+          } else {
+            const obj = { id: state.nextObjId++, type: 'player', x: wx, y: wy };
+            state.objects.push(obj);
+            state.selectedObjectId = obj.id;
+          }
+        } else {
+          const obj = { id: state.nextObjId++, type, x: wx, y: wy };
+          state.objects.push(obj);
+          state.selectedObjectId = obj.id;
+        }
+        pushHistory();
+        updateAllUI();
+        render();
+      }
+    }
+  });
+
+  window.addEventListener('mousemove', e => {
+    const { sx, sy } = getCanvasPos(e);
+    const { x: wx, y: wy } = screenToWorld(sx, sy);
+    const inside = wx >= 0 && wy >= 0 && wx < state.width && wy < state.height;
+
+    state.hover = { x: wx, y: wy, inside };
+    if (inside) {
+      elStatusCoords.textContent = `X: ${wx}, Y: ${wy}`;
+      const ch = state.grid[wy][wx];
+      const def = TILE_DEFS[ch];
+      elStatusTile.textContent = def ? `${ch} (${def.name})` : `${ch} (неизвест.)`;
+    } else {
+      elStatusCoords.textContent = 'X: —, Y: —';
+      elStatusTile.textContent = '—';
+    }
+
+    if (state.isPanning) {
+      state.camera.x = state.panStart.camX + (sx - state.panStart.x);
+      state.camera.y = state.panStart.camY + (sy - state.panStart.y);
+      render();
+      return;
+    }
+
+    // Перетаскивание выделенного объекта / ручек
+    if (state.objDrag) {
+      const obj = state.objects.find(o => o.id === state.objDrag.objId);
+      if (!obj) return;
+      const clampedX = clamp(wx, 0, state.width - 1);
+      const clampedY = clamp(wy, 0, state.height - 1);
+
+      if (state.objDrag.mode === 'move') {
+        const nx = clamp(wx - state.objDrag.offsetX, 0, state.width - 1);
+        const ny = clamp(wy - state.objDrag.offsetY, 0, state.height - 1);
+        if (nx !== obj.x || ny !== obj.y) {
+          const dx = nx - obj.x;
+          obj.x = nx;
+          obj.y = ny;
+          if (obj.type === 'spearman' || obj.type === 'spitter') {
+            obj.minX = clamp(obj.minX + dx, 0, state.width - 1);
+            obj.maxX = clamp(obj.maxX + dx, 0, state.width - 1);
+          }
+          state.objDrag.changed = true;
+          updateInspector();
+          updateObjectList();
+        }
+      } else if (state.objDrag.mode === 'patrolMin') {
+        const nMin = clamp(clampedX, 0, obj.maxX);
+        if (nMin !== obj.minX) {
+          obj.minX = nMin;
+          if (obj.x < obj.minX) obj.x = obj.minX;
+          state.objDrag.changed = true;
+          updateInspector();
+          updateObjectList();
+        }
+      } else if (state.objDrag.mode === 'patrolMax') {
+        const nMax = clamp(clampedX, obj.minX, state.width - 1);
+        if (nMax !== obj.maxX) {
+          obj.maxX = nMax;
+          if (obj.x > obj.maxX) obj.x = obj.maxX;
+          state.objDrag.changed = true;
+          updateInspector();
+          updateObjectList();
+        }
+      } else if (state.objDrag.mode === 'resizeBR') {
+        const nw = Math.max(1, clampedX - obj.x + 1);
+        const nh = Math.max(1, clampedY - obj.y + 1);
+        if (nw !== obj.w || nh !== obj.h) {
+          obj.w = nw;
+          obj.h = nh;
+          state.objDrag.changed = true;
+          updateInspector();
+          updateObjectList();
+        }
+      }
+      render();
+      return;
+    }
+
+    if (state.isPainting && inside) {
+      if (state.grid[wy][wx] !== state.paintTile) {
+        state.grid[wy][wx] = state.paintTile;
+        state.paintChanged = true;
+      }
+      render();
+      return;
+    }
+
+    if (state.rectDrag) {
+      state.rectDrag.endX = clamp(wx, 0, state.width - 1);
+      state.rectDrag.endY = clamp(wy, 0, state.height - 1);
+      render();
+      return;
+    }
+
+    if (state.placeDrag) {
+      state.placeDrag.endX = clamp(wx, 0, state.width - 1);
+      state.placeDrag.endY = clamp(wy, 0, state.height - 1);
+      render();
+      return;
+    }
+
+    // Курсор для ручек в режиме выбора
+    if (state.tool === 'select' && !state.isSpaceDown) {
+      const h = hitTestSelectedHandles(sx, sy);
+      if (h) {
+        canvas.style.cursor = h.mode === 'resizeBR' ? 'nwse-resize' : 'ew-resize';
+      } else {
+        canvas.style.cursor = 'default';
+      }
+    } else if (!state.isSpaceDown) {
+      canvas.style.cursor = 'crosshair';
+    }
+
+    render();
+  });
+
+  window.addEventListener('mouseup', () => {
+    if (state.isPanning) {
+      state.isPanning = false;
+      canvas.style.cursor = state.isSpaceDown ? 'grab' : 'default';
+      return;
+    }
+
+    if (state.objDrag) {
+      if (state.objDrag.changed) pushHistory();
+      state.objDrag = null;
+      return;
+    }
+
+    if (state.isPainting) {
+      if (state.paintChanged) pushHistory();
+      state.isPainting = false;
+      return;
+    }
+
+    if (state.rectDrag) {
+      const { startX, startY, endX, endY, tile } = state.rectDrag;
+      const x1 = Math.min(startX, endX), x2 = Math.max(startX, endX);
+      const y1 = Math.min(startY, endY), y2 = Math.max(startY, endY);
+      let changed = false;
+      for (let y = y1; y <= y2; y++) {
+        for (let x = x1; x <= x2; x++) {
+          if (state.grid[y][x] !== tile) {
+            state.grid[y][x] = tile;
+            changed = true;
+          }
+        }
+      }
+      state.rectDrag = null;
+      if (changed) pushHistory();
+      render();
+      return;
+    }
+
+    if (state.placeDrag) {
+      const pd = state.placeDrag;
+      let newObj = null;
+      if (pd.type === 'finish') {
+        const x1 = Math.min(pd.startX, pd.endX);
+        const y1 = Math.min(pd.startY, pd.endY);
+        const w = Math.abs(pd.endX - pd.startX) + 1;
+        const h = Math.abs(pd.endY - pd.startY) + 1;
+        newObj = { id: state.nextObjId++, type: 'finish', x: x1, y: y1, w, h };
+      } else if (pd.type === 'bg') {
+        const x1 = Math.min(pd.startX, pd.endX);
+        const y1 = Math.min(pd.startY, pd.endY);
+        const w = Math.abs(pd.endX - pd.startX) + 1;
+        const h = Math.abs(pd.endY - pd.startY) + 1;
+        newObj = { id: state.nextObjId++, type: 'bg', char: state.defaultBgChar || 'b', x: x1, y: y1, w, h };
+      } else if (pd.type === 'spearman' || pd.type === 'spitter') {
+        const dragged = Math.abs(pd.endX - pd.startX) >= 1;
+        const minX = dragged ? Math.min(pd.startX, pd.endX) : clamp(pd.startX - 4, 0, state.width - 1);
+        const maxX = dragged ? Math.max(pd.startX, pd.endX) : clamp(pd.startX + 4, 0, state.width - 1);
+        newObj = { id: state.nextObjId++, type: pd.type, x: pd.startX, y: pd.startY, minX, maxX };
+      }
+      state.placeDrag = null;
+      if (newObj) {
+        state.objects.push(newObj);
+        state.selectedObjectId = newObj.id;
+        pushHistory();
+        updateAllUI();
+        render();
+      }
+    }
+  });
+
+  // Зум колесиком мыши
+  canvas.addEventListener('wheel', e => {
+    e.preventDefault();
+    const { sx, sy } = getCanvasPos(e);
+    const factor = e.deltaY < 0 ? 1.14 : 0.88;
+    zoomAt(factor, sx, sy);
+  }, { passive: false });
+
+  // Горячие клавиши
+  window.addEventListener('keydown', e => {
+    const tag = document.activeElement?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+
+    if (e.code === 'Space') {
+      e.preventDefault();
+      if (!state.isSpaceDown) {
+        state.isSpaceDown = true;
+        canvas.style.cursor = 'grab';
+      }
+      return;
+    }
+
+    if ((e.ctrlKey || e.metaKey) && e.code === 'KeyZ') {
+      e.preventDefault();
+      if (e.shiftKey) redo(); else undo();
+      return;
+    }
+    if ((e.ctrlKey || e.metaKey) && e.code === 'KeyY') {
+      e.preventDefault();
+      redo();
+      return;
+    }
+
+    if (e.code === 'KeyB') setTool('brush');
+    else if (e.code === 'KeyR') setTool('rect');
+    else if (e.code === 'KeyG') setTool('fill');
+    else if (e.code === 'KeyI') setTool('eyedropper');
+    else if (e.code === 'KeyV') setTool('select');
+    else if (e.code === 'Delete' || e.code === 'Backspace') {
+      if (state.selectedObjectId != null) {
+        e.preventDefault();
+        deleteSelectedObject();
+      }
+    } else if (e.code === 'Escape') {
+      modalIE.classList.add('hidden');
+      modalResize.classList.add('hidden');
+      state.selectedObjectId = null;
+      updateInspector();
+      updateObjectList();
+      render();
+    }
+  });
+
+  window.addEventListener('keyup', e => {
+    if (e.code === 'Space') {
+      state.isSpaceDown = false;
+      if (!state.isPanning) canvas.style.cursor = 'default';
+    }
+  });
+
+  /* =========================================================================
+   * 13. ПРИВЯЗКА КНОПОК ИНТЕРФЕЙСА И МОДАЛЬНЫХ ОКОН
+   * ========================================================================= */
+  document.querySelectorAll('.tool-btn').forEach(btn => {
+    btn.addEventListener('click', () => setTool(btn.dataset.tool));
+  });
+
+  document.querySelectorAll('.layer-toggle').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const layer = btn.dataset.layer;
+      state.layers[layer] = !state.layers[layer];
+      btn.classList.toggle('active', state.layers[layer]);
+      render();
+    });
+  });
+
+  // Выбор символа для нового BG
+  const customBgCharInput = document.getElementById('customBgChar');
+  document.querySelectorAll('.bgchar-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.defaultBgChar = btn.dataset.bgchar;
+      customBgCharInput.value = state.defaultBgChar;
+      document.querySelectorAll('.bgchar-btn').forEach(b => {
+        b.className = b === btn
+          ? 'bgchar-btn px-2 py-0.5 rounded bg-blue-600 text-white font-mono text-xs'
+          : 'bgchar-btn px-2 py-0.5 rounded bg-surface-700 text-slate-300 font-mono text-xs';
+      });
+    });
+  });
+  customBgCharInput.addEventListener('input', e => {
+    if (e.target.value.length > 0) state.defaultBgChar = e.target.value[0];
+  });
+
+  // Фильтры списка объектов
+  document.querySelectorAll('.obj-filter').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.objectFilter = btn.dataset.filter;
+      document.querySelectorAll('.obj-filter').forEach(b => {
+        b.className = b === btn
+          ? 'obj-filter flex-1 py-1 rounded bg-blue-600 text-white text-[10px] font-medium'
+          : 'obj-filter flex-1 py-1 rounded bg-surface-800 text-slate-400 hover:text-slate-200 text-[10px]';
+      });
+      updateObjectList();
+    });
+  });
+
+  // Поля инспектора
+  function onInspectorChange() {
+    const obj = getSelectedObject();
+    if (!obj) return;
+    obj.x = clamp(parseInt(inpX.value, 10) || 0, 0, state.width - 1);
+    obj.y = clamp(parseInt(inpY.value, 10) || 0, 0, state.height - 1);
+    if (obj.type === 'spearman' || obj.type === 'spitter') {
+      let minX = clamp(parseInt(inpMinX.value, 10) || 0, 0, state.width - 1);
+      let maxX = clamp(parseInt(inpMaxX.value, 10) || 0, 0, state.width - 1);
+      if (minX > maxX) [minX, maxX] = [maxX, minX];
+      obj.minX = minX;
+      obj.maxX = maxX;
+    }
+    if (obj.type === 'finish' || obj.type === 'bg') {
+      obj.w = Math.max(1, parseInt(inpW.value, 10) || 1);
+      obj.h = Math.max(1, parseInt(inpH.value, 10) || 1);
+    }
+    if (obj.type === 'bg') {
+      obj.char = (inpChar.value || 'b')[0];
+    }
+    pushHistory();
+    updateObjectList();
+    render();
+  }
+  [inpX, inpY, inpMinX, inpMaxX, inpW, inpH, inpChar].forEach(el => {
+    el.addEventListener('change', onInspectorChange);
+  });
+
+  document.getElementById('btnCenterObj').addEventListener('click', () => {
+    const obj = getSelectedObject();
+    if (obj) centerCameraOnObject(obj);
+  });
+  document.getElementById('btnDeleteObj').addEventListener('click', deleteSelectedObject);
+
+  // Undo / Redo / Zoom
+  btnUndo.addEventListener('click', undo);
+  btnRedo.addEventListener('click', redo);
+
+  document.getElementById('btnZoomIn').addEventListener('click', () => {
+    const r = canvasContainer.getBoundingClientRect();
+    zoomAt(1.25, r.width / 2, r.height / 2);
+  });
+  document.getElementById('btnZoomOut').addEventListener('click', () => {
+    const r = canvasContainer.getBoundingClientRect();
+    zoomAt(0.8, r.width / 2, r.height / 2);
+  });
+  document.getElementById('btnZoomReset').addEventListener('click', () => {
+    const r = canvasContainer.getBoundingClientRect();
+    zoomAt(28 / state.camera.tileSize, r.width / 2, r.height / 2);
+  });
+  document.getElementById('btnZoomFit').addEventListener('click', fitMapToView);
+
+  // Модалка Импорт / Экспорт
+  document.getElementById('btnImportExport').addEventListener('click', () => {
+    ieTextarea.value = exportMapText();
+    modalIE.classList.remove('hidden');
+  });
+  const closeIE = () => modalIE.classList.add('hidden');
+  document.getElementById('btnCloseIE').addEventListener('click', closeIE);
+  document.getElementById('btnCancelIE').addEventListener('click', closeIE);
+
+  document.getElementById('btnApplyImport').addEventListener('click', () => {
+    try {
+      parseMapText(ieTextarea.value);
+      pushHistory();
+      fitMapToView();
+      closeIE();
+      showToast(`Карта загружена (${state.width}×${state.height})`);
+    } catch (err) {
+      showToast(`Ошибка импорта: ${err.message}`);
+    }
+  });
+
+  document.getElementById('btnCopyTxt').addEventListener('click', () => {
+    ieTextarea.select();
+    try {
+      document.execCommand('copy');
+      showToast('Текст карты скопирован в буфер обмена');
+    } catch {
+      showToast('Не удалось скопировать автоматически — нажмите Ctrl+C');
+    }
+  });
+
+  document.getElementById('btnDownloadTxt').addEventListener('click', () => {
+    const blob = new Blob([ieTextarea.value], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `level_${state.width}x${state.height}.txt`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    showToast('Файл сохранен');
+  });
+
+  document.getElementById('fileInput').addEventListener('change', e => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      ieTextarea.value = String(ev.target.result || '');
+      showToast(`Файл «${file.name}» загружен в поле`);
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  });
+
+  // Модалка Изменения размера
+  const resLeft = document.getElementById('resLeft');
+  const resRight = document.getElementById('resRight');
+  const resTop = document.getElementById('resTop');
+  const resBottom = document.getElementById('resBottom');
+  const resizePreviewSize = document.getElementById('resizePreviewSize');
+
+  function updateResizePreview() {
+    const nw = state.width + (parseInt(resLeft.value, 10) || 0) + (parseInt(resRight.value, 10) || 0);
+    const nh = state.height + (parseInt(resTop.value, 10) || 0) + (parseInt(resBottom.value, 10) || 0);
+    resizePreviewSize.textContent = nw >= 4 && nh >= 4 ? `${nw} × ${nh}` : 'Слишком мало (мин. 4×4)';
+    resizePreviewSize.className = nw >= 4 && nh >= 4 ? 'font-mono text-blue-400' : 'font-mono text-red-400';
+  }
+
+  document.getElementById('btnResize').addEventListener('click', () => {
+    document.getElementById('resizeCurrentSize').textContent = `${state.width} × ${state.height}`;
+    resLeft.value = 0; resRight.value = 0; resTop.value = 0; resBottom.value = 0;
+    updateResizePreview();
+    modalResize.classList.remove('hidden');
+  });
+  [resLeft, resRight, resTop, resBottom].forEach(el => el.addEventListener('input', updateResizePreview));
+
+  const closeResize = () => modalResize.classList.add('hidden');
+  document.getElementById('btnCloseResize').addEventListener('click', closeResize);
+  document.getElementById('btnCancelResize').addEventListener('click', closeResize);
+
+  document.getElementById('btnApplyResize').addEventListener('click', () => {
+    const dl = parseInt(resLeft.value, 10) || 0;
+    const dr = parseInt(resRight.value, 10) || 0;
+    const dt = parseInt(resTop.value, 10) || 0;
+    const db = parseInt(resBottom.value, 10) || 0;
+    const nw = state.width + dl + dr;
+    const nh = state.height + dt + db;
+    if (nw < 4 || nh < 4) {
+      showToast('Минимальный размер карты: 4×4');
+      return;
+    }
+
+    const newGrid = Array.from({ length: nh }, () => Array(nw).fill('.'));
+    for (let y = 0; y < state.height; y++) {
+      const ny = y + dt;
+      if (ny < 0 || ny >= nh) continue;
+      for (let x = 0; x < state.width; x++) {
+        const nx = x + dl;
+        if (nx < 0 || nx >= nw) continue;
+        newGrid[ny][nx] = state.grid[y][x];
+      }
+    }
+
+    // Сдвиг координат всех объектов
+    for (const o of state.objects) {
+      o.x = clamp(o.x + dl, 0, nw - 1);
+      o.y = clamp(o.y + dt, 0, nh - 1);
+      if (o.type === 'spearman' || o.type === 'spitter') {
+        o.minX = clamp(o.minX + dl, 0, nw - 1);
+        o.maxX = clamp(o.maxX + dl, 0, nw - 1);
+        if (o.minX > o.maxX) [o.minX, o.maxX] = [o.maxX, o.minX];
+      }
+    }
+
+    state.width = nw;
+    state.height = nh;
+    state.grid = newGrid;
+    pushHistory();
+    updateAllUI();
+    closeResize();
+    render();
+    showToast(`Размер изменен: ${nw}×${nh}`);
+  });
+
+  /* =========================================================================
+   * 14. ИНИЦИАЛИЗАЦИЯ
+   * ========================================================================= */
+  window.addEventListener('resize', resizeCanvas);
+  new ResizeObserver(resizeCanvas).observe(canvasContainer);
+
+  window.onload = () => {
+    buildPalettes();
+    parseMapText(DEMO_MAP);
+    pushHistory();
+    resizeCanvas();
+    fitMapToView();
+    updateHintText();
+  };
+})();
+</script>
+</body>
+</html>

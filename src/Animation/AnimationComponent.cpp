@@ -40,10 +40,10 @@ AnimationComponent::AnimationComponent(
 	ApplyFrame();
 }
 
-void AnimationComponent::Play(const std::string_view clipName)
+void AnimationComponent::Play(const std::string_view clipName, const bool forceRestart)
 {
 	const SpriteSheetAsset::Clip& nextClip = FindClipOrThrow(*m_sheet, clipName);
-	if (&nextClip == m_clip)
+	if (!forceRestart && &nextClip == m_clip)
 	{
 		return;
 	}

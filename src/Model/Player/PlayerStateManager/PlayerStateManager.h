@@ -11,6 +11,7 @@ struct PlayerStateActions
 	bool airJumpStarted = false;
 	bool dashStarted = false;
 	bool healStarted = false;
+	bool attackStarted = false;
 
 	float dashDirection = 0.f;
 

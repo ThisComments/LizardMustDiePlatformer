@@ -10,7 +10,7 @@ namespace
 	constexpr std::size_t ITEM_MENU = 1;
 
 	constexpr const char* VICTORY_TITLE = "ЯЩЕРЫ РАЗБИТЫ!";
-	constexpr const char* VICTORY_MESSAGE = "Земли русов очищеныn\nот скверны!";
+	constexpr const char* VICTORY_MESSAGE = "Земли Гипербореи очищены\nот окаянной скверны!";
 	constexpr const char* DEFEAT_TITLE = "БОГАТЫРЬ ПАЛ";
 	constexpr const char* DEFEAT_MESSAGE = "Ящеры одолели дружину\nв этом бою...";
 	constexpr const char* HINT = "R — новый поход    Esc — вернуться в избу";

@@ -59,9 +59,11 @@ private:
 	sf::RectangleShape m_healthBarFill;
 	sf::RectangleShape m_healthBarHighlight;
 	sf::RectangleShape m_goldBox;
+	sf::RectangleShape m_enemyBox;
 	HudIcon m_coinIcon;
 	sf::Text m_healthText;
 	sf::Text m_goldValueText;
+	sf::Text m_enemyCountText;
 	AbilitySlotWidget m_healWidget;
 	AbilitySlotWidget m_dashWidget;
 

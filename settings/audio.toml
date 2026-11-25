@@ -8,23 +8,28 @@ repeat_playlist = true
 shuffle = false
 
 [[music.playlist]]
-id = "main_theme"
+id = "hyperborea_march-1"
 file = "assets/audio/music/Lastfragment_-РУСЫ-ПРОТИВ-ЯЩЕРОВ-GOIDA.ogg"
 
 [[music.playlist]]
-id = "second_theme"
+id = "hyperborea_march-2"
 file = "assets/audio/music/SKWLKR_-РУСЫ-ПРОТИВ-ЯЩЕРОВ-FAB.ogg"
 
 [[music.playlist]]
-id = "third_theme"
+id = "hyperborea_march-3"
 file = "assets/audio/music/SKWLKR_-Lastfragment_-РУСЫ-ПРОТИВ-ЯЩЕРОВ-BOYARE.ogg"
 
 [[music.playlist]]
-id = "fourthly_theme"
+id = "hyperborea_march-4"
 file = "assets/audio/music/Lastfragment_-РУСЫ-ПРОТИВ-ЯЩЕРОВ-SLAVIC.ogg"
 
-[sounds.jump]
-file = "assets/audio/effects/jump.wav"
+[sounds.hero_jump]
+file = "assets/audio/effects/hero_jump.wav"
+volume = 100
+voices = 2
+
+[sounds.hero_attack]
+file = "assets/audio/effects/hero_attack.wav"
 volume = 100
 voices = 2
 
@@ -33,15 +38,50 @@ file = "assets/audio/effects/collect.wav"
 volume = 100
 voices = 4
 
-[sounds.damage]
-file = "assets/audio/effects/damage.wav"
+[sounds.hero_damage]
+file = "assets/audio/effects/hero_damage.wav"
 volume = 100
 voices = 2
 
-[sounds.heal]
-file = "assets/audio/effects/heal.wav"
+[sounds.hero_heal]
+file = "assets/audio/effects/baikal_heal.wav"
 volume = 100
 voices = 1
+
+[sounds.enemy_damage]
+file = "assets/audio/effects/lizard_damage.wav"
+volume = 100
+voices = 2
+
+[sounds.spearman_alert]
+file = "assets/audio/effects/spearman_growl.wav"
+volume = 100
+voices = 3
+
+[sounds.spearman_attack]
+file = "assets/audio/effects/spear_thrust.wav"
+volume = 100
+voices = 4
+
+[sounds.spearman_death]
+file = "assets/audio/effects/spearman_death.wav"
+volume = 100
+voices = 4
+
+[sounds.spitter_alert]
+file = "assets/audio/effects/spitter_hiss.wav"
+volume = 100
+voices = 3
+
+[sounds.spitter_attack]
+file = "assets/audio/effects/acid_spit.wav"
+volume = 100
+voices = 4
+
+[sounds.spitter_death]
+file = "assets/audio/effects/spitter_death.wav"
+volume = 100
+voices = 4
 
 [sounds.victory]
 file = "assets/audio/effects/victory.wav"

@@ -10,6 +10,7 @@ enum PlayerInputEventType
 	INPUT_JUMP_RELEASED,
 	INPUT_DASH_PRESSED,
 	INPUT_HEAL_PRESSED,
+	INPUT_ATTACK_PRESSED,
 };
 
 struct PlayerInputEvent

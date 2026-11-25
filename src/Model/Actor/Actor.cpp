@@ -6,27 +6,32 @@
 
 namespace
 {
-	constexpr float DEFAULT_INVULNERABILITY_DURATION = 1.0f;
 	constexpr float DEFAULT_HEAL_FLASH_DURATION = 0.45f;
 	constexpr float MAX_FALL_SPEED = 1500.f;
 	constexpr float DIRECTION_SPEED_THRESHOLD = 10.f;
+	constexpr float PIT_KILL_MARGIN = 100.f;
 }
 
 Actor::Actor(
 	const sf::Vector2f startPosition,
 	const sf::Vector2f hitboxSize,
 	const int initialMaxHealth,
-	const VisualId initialVisualId
+	const ActorTeam initialTeam,
+	const VisualId initialVisualId,
+	const float initialInvulnerabilityDuration
 )
 	: 	Entity(initialVisualId),
 		position(startPosition),
 		collisionSize(hitboxSize),
-		velocity({ 0.f, 0.f }), 
+		velocity({ 0.f, 0.f }),
 		facingDirection(1.f),
+		team(initialTeam),
 		health(std::max(1, initialMaxHealth)),
 		maxHealth(std::max(1, initialMaxHealth)),
+		invulnerabilityDuration(std::max(0.f, initialInvulnerabilityDuration)),
 		invulnerabilityTimer(0.f),
-		healFlashTimer(0.f)
+		healFlashTimer(0.f),
+		hitWallThisStep(false)
 {
 }
 
@@ -68,9 +73,69 @@ float Actor::GetHealTimer() const
 	return healFlashTimer;
 }
 
+VisualId Actor::GetWeaponVisualId() const
+{
+	if (!IsAlive())
+	{
+		return VISUAL_NONE;
+	}
+
+	return weapon.GetCurrentVisualId();
+}
+
+sf::Vector2f Actor::GetWeaponVisualPosition() const
+{
+	return weapon.GetVisualPosition(position, facingDirection);
+}
+
+std::uint64_t Actor::GetWeaponAttackId() const
+{
+	return weapon.GetAttackId();
+}
+
 bool Actor::IsPendingRemoval() const
 {
 	return !IsAlive();
+}
+
+sf::FloatRect Actor::GetHurtbox() const
+{
+	return GetBounds();
+}
+
+bool Actor::IsHurtboxActive() const
+{
+	return IsAlive();
+}
+
+ActorTeam Actor::GetTeam() const
+{
+	return team;
+}
+
+float Actor::GetFacingDirection() const
+{
+	return facingDirection;
+}
+
+Weapon& Actor::GetWeapon()
+{
+	return weapon;
+}
+
+const Weapon& Actor::GetWeapon() const
+{
+	return weapon;
+}
+
+std::optional<sf::FloatRect> Actor::GetAttackHitbox() const
+{
+	if (!IsAlive())
+	{
+		return std::nullopt;
+	}
+
+	return weapon.GetAttackHitbox(position, facingDirection);
 }
 
 bool Actor::TakeDamage(const int amount)
@@ -81,7 +146,7 @@ bool Actor::TakeDamage(const int amount)
 	}
 
 	health = std::max(0, health - amount);
-	invulnerabilityTimer = DEFAULT_INVULNERABILITY_DURATION;
+	invulnerabilityTimer = invulnerabilityDuration;
 	return true;
 }
 
@@ -95,6 +160,12 @@ bool Actor::Heal(const int amount)
 	health = std::min(maxHealth, health + amount);
 	healFlashTimer = DEFAULT_HEAL_FLASH_DURATION;
 	return true;
+}
+
+void Actor::ApplyKnockback(const sf::Vector2f impulse)
+{
+	velocity.x = impulse.x;
+	velocity.y = std::min(velocity.y, impulse.y);
 }
 
 int Actor::GetHealth() const
@@ -130,15 +201,22 @@ void Actor::UpdateStatusTimers(const float dt)
 
 void Actor::ApplyPhysicsStep(const float dt, EntityContext& context)
 {
+	hitWallThisStep = false;
 	MoveHorizontally(dt, context);
 	const AxisCollisionResult verticalResult = MoveVertically(dt, context);
 	const LiquidResult liquidResult = context.liquidSystem.Resolve(GetBounds(), context.map);
 
 	environment = BuildEnvironmentState(verticalResult, liquidResult, context.gravity);
 
+	if (IsAlive() && position.y > context.worldBottom + PIT_KILL_MARGIN)
+	{
+		Kill();
+		return;
+	}
+
 	if (liquidResult.contactDamage > 0 && TakeDamage(liquidResult.contactDamage))
 	{
-		context.events.push_back({ EVENT_PLAYER_DAMAGED, liquidResult.contactDamage });
+		OnLiquidDamage(liquidResult.contactDamage, context);
 	}
 }
 
@@ -232,6 +310,29 @@ void Actor::OnVerticalCollision(const float surfaceNormalY)
 	}
 }
 
+void Actor::OnLiquidDamage(const int amount, EntityContext& context)
+{
+	if (team == AT_PLAYER)
+	{
+		context.events.push_back({ EVENT_PLAYER_DAMAGED, amount });
+	}
+	if (team == AT_ENEMY)
+	{
+		context.events.push_back({ EVENT_ENEMY_DAMAGED, amount });
+	}
+}
+
+void Actor::Kill()
+{
+	if (!IsAlive())
+	{
+		return;
+	}
+
+	health = 0;
+	invulnerabilityTimer = 0.f;
+}
+
 void Actor::MoveHorizontally(const float dt, const EntityContext& context)
 {
 	const AxisCollisionResult result = context.collisionSystem.ResolveHorizontal(
@@ -242,6 +343,7 @@ void Actor::MoveHorizontally(const float dt, const EntityContext& context)
 	position.x += result.allowedMovement;
 	if (result.collided)
 	{
+		hitWallThisStep = true;
 		OnHorizontalCollision(result.normal);
 	}
 }

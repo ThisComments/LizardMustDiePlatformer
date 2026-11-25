@@ -65,6 +65,19 @@ namespace
 		return std::nullopt;
 	}
 
+	std::optional<EnemyType> FindEnemyType(const std::string& name)
+	{
+		if (name == "spearman")
+		{
+			return ET_SPEARMAN;
+		}
+		if (name == "spitter")
+		{
+			return ET_SPITTER;
+		}
+		return std::nullopt;
+	}
+
 	std::string Location(const std::string& sourceName, const int lineNumber)
 	{
 		return sourceName + ":" + std::to_string(lineNumber) + ": ";
@@ -93,6 +106,38 @@ namespace
 			);
 		}
 		return { col, row };
+	}
+
+	EnemySpawn ParseEnemySpawn(
+		const EnemyType type,
+		std::istringstream& lineStream,
+		const int mapWidth,
+		const int mapHeight,
+		const std::string& sourceName,
+		const int lineNumber
+	)
+	{
+		int col = 0;
+		int row = 0;
+		int patrolMinCol = 0;
+		int patrolMaxCol = 0;
+		if (!(lineStream >> col >> row >> patrolMinCol >> patrolMaxCol))
+		{
+			throw std::runtime_error(
+				Location(sourceName, lineNumber) +
+				"expected '<enemy> <col> <row> <patrolMinCol> <patrolMaxCol>'"
+			);
+		}
+
+		if (col < 0 || col >= mapWidth || row < 0 || row >= mapHeight ||
+			patrolMinCol < 0 || patrolMaxCol >= mapWidth || patrolMinCol > patrolMaxCol)
+		{
+			throw std::runtime_error(
+				Location(sourceName, lineNumber) + "enemy spawn or patrol range is outside the map"
+			);
+		}
+
+		return { type, col, row, patrolMinCol, patrolMaxCol };
 	}
 
 	TileZone ParseTileZone(
@@ -242,6 +287,7 @@ LevelData LevelRepository::Parse(std::istream& stream, const std::string& source
 	CellCoordinates playerSpawn = { 0, 0 };
 	TileZone finishZone;
 	std::vector<CollectibleSpawn> collectibles;
+	std::vector<EnemySpawn> enemies;
 	bool hasPlayerSpawn = false;
 	bool hasFinishZone = false;
 
@@ -313,6 +359,21 @@ LevelData LevelRepository::Parse(std::istream& stream, const std::string& source
 			continue;
 		}
 
+		if (const std::optional<EnemyType> enemyType = FindEnemyType(typeName))
+		{
+			enemies.push_back(
+				ParseEnemySpawn(
+					*enemyType,
+					lineStream,
+					width,
+					height,
+					sourceName,
+					objectLineNumbers[i]
+				)
+			);
+			continue;
+		}
+
 		const std::optional<CollectibleType> type = FindCollectibleType(typeName);
 		if (!type)
 		{
@@ -348,6 +409,7 @@ LevelData LevelRepository::Parse(std::istream& stream, const std::string& source
 		Map(width, height, std::move(tiles), std::move(backgroundTiles)),
 		playerSpawn,
 		finishZone,
-		std::move(collectibles)
+		std::move(collectibles),
+		std::move(enemies)
 	};
 }

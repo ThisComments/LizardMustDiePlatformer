@@ -18,9 +18,10 @@ namespace
 		const char* description;
 	};
 
-	constexpr std::array<ControlRow, 4> CONTROL_ROWS = {{
+	constexpr std::array<ControlRow, 5> CONTROL_ROWS = {{
 		{ "A / D  или  Стрелки", "Движение богатыря влево и вправо" },
 		{ "W / Space / Вверх", "Богатырский прыжок и двойной прыжок" },
+		{ "ЛКМ", "Взмах бердышом (рубить ящеров в ближнем бою)" },
 		{ "Left Shift", "Славянский прорыв (стремительный рывок)" },
 		{ "Q", "Байкальская водица (исцеление ран)" }
 	}};
@@ -110,9 +111,9 @@ void HowToPlayScreen::Render(sf::RenderWindow& window) const
 	);
 
 	const float rowWidth = ScreenLayout::HOW_TO_PLAY_CARD_SIZE.x - 90.f;
-	const float rowHeight = 82.f;
-	const float rowSpacing = 16.f;
-	const float firstRowY = cardPos.y + 154.f;
+	const float rowHeight = 68.f;
+	const float rowSpacing = 12.f;
+	const float firstRowY = cardPos.y + 150.f;
 	const float rowLeft = cardPos.x + 45.f;
 
 	for (std::size_t i = 0; i < CONTROL_ROWS.size(); ++i)
@@ -128,12 +129,12 @@ void HowToPlayScreen::Render(sf::RenderWindow& window) const
 
 		sf::Text keyText(m_font, ToSfString(CONTROL_ROWS[i].keys), UiStyle::MESSAGE_FONT_SIZE);
 		keyText.setFillColor(UiStyle::GOLD_TEXT_COLOR);
-		AlignTextLeftCenter(keyText, { rowLeft + 24.f, rowY + 28.f });
+		AlignTextLeftCenter(keyText, { rowLeft + 24.f, rowY + 24.f });
 		DrawTextWithShadow(window, keyText, UiStyle::TEXT_SHADOW_COLOR, { 2.f, 2.f });
 
 		sf::Text descText(m_font, ToSfString(CONTROL_ROWS[i].description), UiStyle::HUD_SMALL_FONT_SIZE);
 		descText.setFillColor(UiStyle::TEXT_COLOR);
-		AlignTextLeftCenter(descText, { rowLeft + 24.f, rowY + 58.f });
+		AlignTextLeftCenter(descText, { rowLeft + 24.f, rowY + 50.f });
 		DrawTextWithShadow(window, descText, UiStyle::TEXT_SHADOW_COLOR, { 2.f, 2.f });
 	}
 

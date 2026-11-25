@@ -4,13 +4,14 @@
 #include <utility>
 
 #include "Model/Collectible/CollectibleConstants.h"
+#include "Model/LizardSpearman/LizardSpearman.h"
+#include "Model/LizardSpitter/LizardSpitter.h"
 #include "World/EntityContext.h"
 
 namespace
 {
 	constexpr float WORLD_GRAVITY = 1800.f;
 	constexpr float CELL_CENTER_OFFSET = 0.5f;
-	constexpr float PIT_DEFEAT_MARGIN = 100.f;
 
 	sf::Vector2f CellToWorldCenter(const CellCoordinates cell)
 	{
@@ -18,6 +19,15 @@ namespace
 		return {
 			(static_cast<float>(cell.col) + CELL_CENTER_OFFSET) * tileSize,
 			(static_cast<float>(cell.row) + CELL_CENTER_OFFSET) * tileSize
+		};
+	}
+
+	sf::Vector2f CellToStandingCenter(const CellCoordinates cell, const float collisionHeight)
+	{
+		const float tileSize = static_cast<float>(TILE_SIZE);
+		return {
+			(static_cast<float>(cell.col) + CELL_CENTER_OFFSET) * tileSize,
+			static_cast<float>(cell.row + 1) * tileSize - collisionHeight / 2.f
 		};
 	}
 
@@ -52,6 +62,7 @@ World::World(LevelData level)
 {
 	CreateEntities(level);
 	ApplyPendingSpawns();
+	m_stats.enemiesTotal = CountAliveEnemies();
 	SyncPlayerStats();
 }
 
@@ -68,6 +79,15 @@ void World::CreateEntities(const LevelData& level)
 		if (collectible != nullptr)
 		{
 			m_pendingSpawns.push_back(std::move(collectible));
+		}
+	}
+
+	for (const EnemySpawn& spawn : level.enemies)
+	{
+		std::unique_ptr<Enemy> enemy = CreateEnemy(spawn);
+		if (enemy != nullptr)
+		{
+			m_pendingSpawns.push_back(std::move(enemy));
 		}
 	}
 }
@@ -100,11 +120,55 @@ std::unique_ptr<Collectible> World::CreateCollectible(
 				position,
 				CollectibleConstants::HITBOX_SIZE,
 				VISUAL_SPEED_POTION,
-				CollectibleEffect{ EFFECT_SPEED_BOOST, CollectibleConstants::DEFAULT_SPEED_BOOST_MULTIPLIER, CollectibleConstants::DEFAULT_SPEED_BOOST_DURATION }
+				CollectibleEffect{
+					EFFECT_SPEED_BOOST,
+					CollectibleConstants::DEFAULT_SPEED_BOOST_MULTIPLIER,
+					CollectibleConstants::DEFAULT_SPEED_BOOST_DURATION
+				}
 			);
 	}
 
 	return nullptr;
+}
+
+std::unique_ptr<Enemy> World::CreateEnemy(const EnemySpawn& spawn) const
+{
+	const float tileSize = static_cast<float>(TILE_SIZE);
+	const float patrolMinX = (static_cast<float>(spawn.patrolMinCol) + CELL_CENTER_OFFSET) * tileSize;
+	const float patrolMaxX = (static_cast<float>(spawn.patrolMaxCol) + CELL_CENTER_OFFSET) * tileSize;
+
+	switch (spawn.type)
+	{
+		case ET_SPEARMAN:
+			return std::make_unique<LizardSpearman>(
+				CellToStandingCenter({ spawn.col, spawn.row }, LizardSpearman::GetCollisionHeight()),
+				patrolMinX,
+				patrolMaxX
+			);
+
+		case ET_SPITTER:
+			return std::make_unique<LizardSpitter>(
+				CellToStandingCenter({ spawn.col, spawn.row }, LizardSpitter::GetCollisionHeight()),
+				patrolMinX,
+				patrolMaxX
+			);
+	}
+
+	return nullptr;
+}
+
+int World::CountAliveEnemies() const
+{
+	int count = 0;
+	for (const std::unique_ptr<Entity>& entity : m_entities)
+	{
+		const auto* enemy = dynamic_cast<const Enemy*>(entity.get());
+		if (enemy != nullptr && enemy->IsAlive())
+		{
+			count++;
+		}
+	}
+	return count;
 }
 
 void World::PushPlayerInput(const PlayerInputEvent& event)
@@ -119,11 +183,19 @@ void World::Update(const float dt)
 		return;
 	}
 
+	if (!m_resultReported)
+	{
+		m_stats.elapsedTime += dt;
+	}
+
 	EntityContext context{
 		m_map,
 		m_collisionSystem,
 		m_liquidSystem,
 		WORLD_GRAVITY,
+		m_player->GetPosition(),
+		m_bounds.position.y + m_bounds.size.y,
+		m_player->IsAlive(),
 		m_events,
 		m_pendingSpawns
 	};
@@ -133,12 +205,14 @@ void World::Update(const float dt)
 		entity->Update(dt, context);
 	}
 
+	m_combatSystem.Resolve(m_entities, m_events);
 	ProcessCollectibles();
-	SyncPlayerStats();
-	ReportResult();
 
 	ApplyPendingSpawns();
 	RemoveFinishedEntities();
+
+	SyncPlayerStats();
+	ReportResult();
 }
 
 void World::ProcessCollectibles()
@@ -205,6 +279,7 @@ void World::SyncPlayerStats()
 	m_stats.playerMaxHealth = m_player->GetMaxHealth();
 	m_stats.healCooldown = m_player->GetHealCooldown();
 	m_stats.dashCooldown = m_player->GetDashCooldown();
+	m_stats.enemiesRemaining = CountAliveEnemies();
 }
 
 std::vector<WorldEvent> World::DrainEvents()
@@ -245,8 +320,7 @@ void World::ReportResult()
 		return;
 	}
 
-	const float lowerBoundary = m_bounds.position.y + m_bounds.size.y;
-	if (!m_player->IsAlive() || m_player->GetPosition().y > lowerBoundary + PIT_DEFEAT_MARGIN)
+	if (!m_player->IsAlive())
 	{
 		m_resultReported = true;
 		m_events.push_back({ EVENT_PLAYER_DEFEATED, 0 });

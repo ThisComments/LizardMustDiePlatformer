@@ -9,21 +9,14 @@ frame_count = 4
 fps = 5
 loop = true
 
-[animations.run]
+[animations.walk]
 first_frame = 4
 frame_count = 4
 fps = 10
 loop = true
 
-[animations.jump]
+[animations.death]
 first_frame = 8
-frame_count = 2
-fps = 10
+frame_count = 3
+fps = 7.0
 loop = false
-
-[animations.fall]
-first_frame = 12
-frame_count = 2
-fps = 10
-loop = true
-

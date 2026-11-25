@@ -80,6 +80,13 @@ void PlayerStateManager::HandleEvent(
 		case INPUT_HEAL_PRESSED:
 			TryStartHeal(canHeal, actions);
 			break;
+
+		case INPUT_ATTACK_PRESSED:
+			if (!m_state.IsDashing())
+			{
+				actions.attackStarted = true;
+			}
+			break;
 	}
 }
 
