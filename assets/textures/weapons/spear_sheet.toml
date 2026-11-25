@@ -1,5 +1,5 @@
 frame_size = [128, 128]
-columns = 1
+columns = 12
 origin = [0.25, 0.55]
 draw_scale = 0.75
 
@@ -10,7 +10,7 @@ fps = 1.0
 loop = true
 
 [animations.attack]
-first_frame = 0
-frame_count = 1
+first_frame = 12
+frame_count = 12
 fps = 32.0
 loop = false
