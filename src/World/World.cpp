@@ -192,6 +192,7 @@ void World::Update(const float dt)
 		m_map,
 		m_collisionSystem,
 		m_liquidSystem,
+		m_tileContactSystem,
 		WORLD_GRAVITY,
 		m_player->GetPosition(),
 		m_bounds.position.y + m_bounds.size.y,

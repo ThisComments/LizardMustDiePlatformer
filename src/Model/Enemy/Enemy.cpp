@@ -205,7 +205,7 @@ void Enemy::UpdatePatrolDirection(const Map& map)
 	}
 }
 
-void Enemy::OnLiquidDamage(const int, EntityContext& context)
+void Enemy::OnTileDamage(const int, EntityContext& context)
 {
 	if (!IsAlive())
 	{

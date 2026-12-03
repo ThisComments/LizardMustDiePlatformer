@@ -2,12 +2,14 @@
 
 #include <algorithm>
 #include <cmath>
+#include <optional>
 
 #include "Model/Map/TileProperties.h"
 
 LiquidResult LiquidSystem::Resolve(const sf::FloatRect& bounds, const Map& map) const
 {
 	LiquidResult result;
+	int highestOverlapPriority = 0;
 
 	const float tileSize = static_cast<float>(TILE_SIZE);
 	const int firstCol = std::max(0, static_cast<int>(std::floor(bounds.position.x / tileSize)));
@@ -35,17 +37,14 @@ LiquidResult LiquidSystem::Resolve(const sf::FloatRect& bounds, const Map& map) 
 				continue;
 			}
 
-			const TileProperties& properties = GetTileProperties(map.GetTileAtCell(col, row));
-			if (!properties.isLiquid)
-			{
-				continue;
-			}
-
-			if (!result.isInLiquid || properties.contactDamage > result.contactDamage)
+			const std::optional<TileLiquidProperties>& liquid =
+				GetTileProperties(map.GetTileAtCell(col, row)).liquid;
+			if (liquid &&
+				(!result.isInLiquid || liquid->overlapPriority > highestOverlapPriority))
 			{
 				result.isInLiquid = true;
-				result.modifiers = properties.movementModifiers;
-				result.contactDamage = properties.contactDamage;
+				result.modifiers = liquid->movementModifiers;
+				highestOverlapPriority = liquid->overlapPriority;
 			}
 		}
 	}

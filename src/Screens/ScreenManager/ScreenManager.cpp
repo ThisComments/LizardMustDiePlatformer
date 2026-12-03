@@ -20,6 +20,7 @@ ScreenManager::ScreenManager(
 		m_paths(paths),
 		m_font(resources.GetFont(AssetPaths::UiFont)),
 		m_screenSize(screenSize),
+		m_currentLevel(LI_LEVEL_1),
 		m_exitRequested(false)
 {
 	Push(CreateMainMenu());
@@ -69,7 +70,13 @@ std::unique_ptr<Screen> ScreenManager::CreateMainMenu() const
 
 std::unique_ptr<Screen> ScreenManager::CreateGameplay() const
 {
-	return std::make_unique<GameplayScreen>(m_resources, m_audio, m_paths, m_screenSize);
+	return std::make_unique<GameplayScreen>(
+		m_resources,
+		m_audio,
+		m_paths,
+		m_screenSize,
+		m_currentLevel
+	);
 }
 
 std::unique_ptr<Screen> ScreenManager::CreatePause() const
@@ -84,12 +91,36 @@ std::unique_ptr<Screen> ScreenManager::CreateHowToPlay() const
 
 std::unique_ptr<Screen> ScreenManager::CreateGameOver(const bool isVictory) const
 {
-	return std::make_unique<GameOverScreen>(
-		m_font,
-		m_screenSize,
-		isVictory ? GameOverReason::Victory : GameOverReason::Defeat,
-		m_audio
-	);
+	GameOverReason reason = GameOverReason::Defeat;
+	if (isVictory)
+	{
+		reason = IsFinalLevel() ? GameOverReason::FinalVictory : GameOverReason::Victory;
+	}
+
+	return std::make_unique<GameOverScreen>(m_font, m_screenSize, reason, m_audio);
+}
+
+bool ScreenManager::IsFinalLevel() const
+{
+	return m_currentLevel == LI_LEVEL_3;
+}
+
+void ScreenManager::NextLevel()
+{
+	switch (m_currentLevel)
+	{
+		case LI_LEVEL_1:
+			m_currentLevel = LI_LEVEL_2;
+			break;
+
+		case LI_LEVEL_2:
+			m_currentLevel = LI_LEVEL_3;
+			break;
+
+		case LI_LEVEL_3:
+			m_currentLevel = LI_LEVEL_1;
+			break;
+	}
 }
 
 void ScreenManager::Apply(const ScreenCommand command)
@@ -100,7 +131,16 @@ void ScreenManager::Apply(const ScreenCommand command)
 			break;
 
 		case ScreenCommand::StartGame:
+			m_currentLevel = LI_LEVEL_1;
+			ReplaceAll(CreateGameplay());
+			break;
+
 		case ScreenCommand::Restart:
+			ReplaceAll(CreateGameplay());
+			break;
+
+		case ScreenCommand::NextLvl:
+			NextLevel();
 			ReplaceAll(CreateGameplay());
 			break;
 
@@ -117,6 +157,7 @@ void ScreenManager::Apply(const ScreenCommand command)
 			break;
 
 		case ScreenCommand::ReturnToMenu:
+			m_currentLevel = LI_LEVEL_1;
 			ReplaceAll(CreateMainMenu());
 			break;
 

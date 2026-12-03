@@ -11,38 +11,84 @@
 
 class Entity;
 
+struct WeaponModifiers
+{
+	float damageScale = 1.f;
+	float attackSpeedScale = 1.f;
+	float rangeScale = 1.f;
+	float knockbackScale = 1.f;
+};
+
 struct WeaponSpec
 {
-	int damage = 0;
-	float attackRange = 0.f;
-	sf::Vector2f hitboxSize = { 0.f, 0.f };
-	sf::Vector2f anchorOffset = { 0.f, 0.f };
-	sf::Vector2f knockback = { 0.f, 0.f };
-	float cooldown = 0.5f;
-	float attackDuration = 0.3f;
-	float activeStartTime = 0.05f;
-	float activeEndTime = 0.25f;
-	float projectileSpawnTime = -1.f;
-	VisualId idleVisualId = VISUAL_NONE;
-	VisualId attackVisualId = VISUAL_NONE;
+	struct Damage
+	{
+		int amount = 0;
+		sf::Vector2f knockback = { 0.f, 0.f };
+	} damage;
+
+	struct Geometry
+	{
+		float range = 0.f;
+		sf::Vector2f hitboxSize = { 0.f, 0.f };
+		sf::Vector2f anchorOffset = { 0.f, 0.f };
+	} geometry;
+
+	struct Timing
+	{
+		float cooldown = 0.5f;
+		float duration = 0.3f;
+		float activeStart = 0.05f;
+		float activeEnd = 0.25f;
+	} timing;
+
+	struct Projectile
+	{
+		float spawnTime = -1.f;
+	} projectile;
+
+	struct Visuals
+	{
+		VisualId idle = VISUAL_NONE;
+		VisualId attack = VISUAL_NONE;
+	} visuals;
+
+	WeaponModifiers modifiers;
+};
+
+struct WeaponState
+{
+	struct Attack
+	{
+		float cooldownRemaining = 0.f;
+		float elapsed = 0.f;
+		bool isActive = false;
+	} attack;
+
+	struct Projectile
+	{
+		bool pending = false;
+		bool fired = false;
+	} projectile;
+
+	struct HitTracking
+	{
+		std::uint64_t attackId = 0;
+		std::vector<const Entity*> targets;
+	} hitTracking;
 };
 
 class Weapon
 {
 private:
 	WeaponSpec spec;
-	float cooldownTimer;
-	float attackTimer;
-	bool isAttacking;
-	bool projectilePending;
-	bool projectileFired;
-	std::uint64_t attackId;
-	std::vector<const Entity*> hitTargets;
+	WeaponState state;
 
 public:
 	Weapon();
 	explicit Weapon(const WeaponSpec& weaponSpec);
 
+	void SetSpec(const WeaponSpec& weaponSpec);
 	bool IsEquipped() const;
 	bool CanAttack() const;
 	bool TryStartAttack();

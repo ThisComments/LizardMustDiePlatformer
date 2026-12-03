@@ -7,17 +7,26 @@
 
 struct PlayerStateActions
 {
-	bool jumpStarted = false;
-	bool airJumpStarted = false;
-	bool dashStarted = false;
-	bool healStarted = false;
-	bool attackStarted = false;
+	struct Movement
+	{
+		bool jumpStarted = false;
+		bool airJumpStarted = false;
+		bool dashStarted = false;
+	} movement;
 
-	float dashDirection = 0.f;
+	struct Abilities
+	{
+		bool healStarted = false;
+	} abilities;
+
+	struct Combat
+	{
+		bool attackStarted = false;
+	} combat;
 
 	bool AnyStarted() const
 	{
-		return jumpStarted || dashStarted;
+		return movement.jumpStarted || movement.dashStarted;
 	}
 };
 

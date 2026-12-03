@@ -1,36 +1,31 @@
 #include "Model/Weapon/Weapon.h"
 
 #include <algorithm>
+#include <cmath>
+#include <limits>
 
 Weapon::Weapon()
-	: 	cooldownTimer(0.f),
-		attackTimer(0.f),
-		isAttacking(false),
-		projectilePending(false),
-		projectileFired(false),
-		attackId(0)
 {
 }
 
 Weapon::Weapon(const WeaponSpec& weaponSpec)
-	: 	spec(weaponSpec),
-		cooldownTimer(0.f),
-		attackTimer(0.f),
-		isAttacking(false),
-		projectilePending(false),
-		projectileFired(false),
-		attackId(0)
+	: 	spec(weaponSpec)
 {
+}
+
+void Weapon::SetSpec(const WeaponSpec& weaponSpec)
+{
+	spec = weaponSpec;
 }
 
 bool Weapon::IsEquipped() const
 {
-	return spec.idleVisualId != VISUAL_NONE || spec.attackVisualId != VISUAL_NONE;
+	return spec.visuals.idle != VISUAL_NONE || spec.visuals.attack != VISUAL_NONE;
 }
 
 bool Weapon::CanAttack() const
 {
-	return IsEquipped() && !isAttacking && cooldownTimer <= 0.f;
+	return IsEquipped() && !state.attack.isActive && state.attack.cooldownRemaining <= 0.f;
 }
 
 bool Weapon::TryStartAttack()
@@ -40,23 +35,23 @@ bool Weapon::TryStartAttack()
 		return false;
 	}
 
-	isAttacking = true;
-	attackTimer = 0.f;
-	cooldownTimer = spec.cooldown;
-	projectilePending = false;
-	projectileFired = false;
-	++attackId;
-	hitTargets.clear();
+	state.attack.isActive = true;
+	state.attack.elapsed = 0.f;
+	state.attack.cooldownRemaining = spec.timing.cooldown;
+	state.projectile.pending = false;
+	state.projectile.fired = false;
+	++state.hitTracking.attackId;
+	state.hitTracking.targets.clear();
 	return true;
 }
 
 void Weapon::CancelAttack()
 {
-	isAttacking = false;
-	attackTimer = 0.f;
-	projectilePending = false;
-	projectileFired = false;
-	hitTargets.clear();
+	state.attack.isActive = false;
+	state.attack.elapsed = 0.f;
+	state.projectile.pending = false;
+	state.projectile.fired = false;
+	state.hitTracking.targets.clear();
 }
 
 void Weapon::Update(const float dt)
@@ -66,54 +61,56 @@ void Weapon::Update(const float dt)
 		return;
 	}
 
-	cooldownTimer = std::max(0.f, cooldownTimer - dt);
+	const float scaledDt = dt * spec.modifiers.attackSpeedScale;
+	state.attack.cooldownRemaining =
+		std::max(0.f, state.attack.cooldownRemaining - scaledDt);
 
-	if (!isAttacking)
+	if (!state.attack.isActive)
 	{
 		return;
 	}
 
-	attackTimer += dt;
+	state.attack.elapsed += scaledDt;
 
-	if (spec.projectileSpawnTime >= 0.f &&
-		!projectileFired &&
-		attackTimer >= spec.projectileSpawnTime)
+	if (spec.projectile.spawnTime >= 0.f &&
+		!state.projectile.fired &&
+		state.attack.elapsed >= spec.projectile.spawnTime)
 	{
-		projectileFired = true;
-		projectilePending = true;
+		state.projectile.fired = true;
+		state.projectile.pending = true;
 	}
 
-	if (attackTimer >= spec.attackDuration)
+	if (state.attack.elapsed >= spec.timing.duration)
 	{
-		isAttacking = false;
-		attackTimer = 0.f;
-		hitTargets.clear();
+		state.attack.isActive = false;
+		state.attack.elapsed = 0.f;
+		state.hitTracking.targets.clear();
 	}
 }
 
 bool Weapon::ConsumeProjectileTrigger()
 {
-	if (!projectilePending)
+	if (!state.projectile.pending)
 	{
 		return false;
 	}
 
-	projectilePending = false;
+	state.projectile.pending = false;
 	return true;
 }
 
 bool Weapon::IsAttacking() const
 {
-	return isAttacking;
+	return state.attack.isActive;
 }
 
 bool Weapon::IsHitboxActive() const
 {
-	return isAttacking &&
-		spec.hitboxSize.x > 0.f &&
-		spec.hitboxSize.y > 0.f &&
-		attackTimer >= spec.activeStartTime &&
-		attackTimer <= spec.activeEndTime;
+	return state.attack.isActive &&
+		spec.geometry.hitboxSize.x > 0.f &&
+		spec.geometry.hitboxSize.y > 0.f &&
+		state.attack.elapsed >= spec.timing.activeStart &&
+		state.attack.elapsed <= spec.timing.activeEnd;
 }
 
 std::optional<sf::FloatRect> Weapon::GetAttackHitbox(
@@ -128,10 +125,12 @@ std::optional<sf::FloatRect> Weapon::GetAttackHitbox(
 
 	const float direction = facingDirection >= 0.f ? 1.f : -1.f;
 	const sf::Vector2f anchor = GetVisualPosition(ownerCenter, direction);
-	const float left = direction > 0.f ? anchor.x : anchor.x - spec.hitboxSize.x;
-	const float top = anchor.y - spec.hitboxSize.y / 2.f;
+	sf::Vector2f hitboxSize = spec.geometry.hitboxSize;
+	hitboxSize.x *= spec.modifiers.rangeScale;
+	const float left = direction > 0.f ? anchor.x : anchor.x - hitboxSize.x;
+	const float top = anchor.y - hitboxSize.y / 2.f;
 
-	return sf::FloatRect({ left, top }, spec.hitboxSize);
+	return sf::FloatRect({ left, top }, hitboxSize);
 }
 
 sf::Vector2f Weapon::GetVisualPosition(
@@ -141,45 +140,56 @@ sf::Vector2f Weapon::GetVisualPosition(
 {
 	const float direction = facingDirection >= 0.f ? 1.f : -1.f;
 	return {
-		ownerCenter.x + spec.anchorOffset.x * direction,
-		ownerCenter.y + spec.anchorOffset.y
+		ownerCenter.x + spec.geometry.anchorOffset.x * direction,
+		ownerCenter.y + spec.geometry.anchorOffset.y
 	};
 }
 
 VisualId Weapon::GetCurrentVisualId() const
 {
-	return isAttacking ? spec.attackVisualId : spec.idleVisualId;
+	return state.attack.isActive ? spec.visuals.attack : spec.visuals.idle;
 }
 
 int Weapon::GetDamage() const
 {
-	return spec.damage;
+	const double modifiedDamage = std::round(
+		static_cast<double>(spec.damage.amount) * spec.modifiers.damageScale
+	);
+	return static_cast<int>(std::clamp(
+		modifiedDamage,
+		0.0,
+		static_cast<double>(std::numeric_limits<int>::max())
+	));
 }
 
 float Weapon::GetAttackRange() const
 {
-	return spec.attackRange;
+	return spec.geometry.range * spec.modifiers.rangeScale;
 }
 
 sf::Vector2f Weapon::GetKnockback() const
 {
-	return spec.knockback;
+	return spec.damage.knockback * spec.modifiers.knockbackScale;
 }
 
 std::uint64_t Weapon::GetAttackId() const
 {
-	return attackId;
+	return state.hitTracking.attackId;
 }
 
 bool Weapon::HasHitTarget(const Entity* target) const
 {
-	return std::find(hitTargets.begin(), hitTargets.end(), target) != hitTargets.end();
+	return std::find(
+		state.hitTracking.targets.begin(),
+		state.hitTracking.targets.end(),
+		target
+	) != state.hitTracking.targets.end();
 }
 
 void Weapon::MarkTargetHit(const Entity* target)
 {
 	if (target != nullptr && !HasHitTarget(target))
 	{
-		hitTargets.push_back(target);
+		state.hitTracking.targets.push_back(target);
 	}
 }

@@ -5,7 +5,9 @@
 
 namespace
 {
-	constexpr const char* DEFAULT_LEVEL_FILE = "level1_hyperborea.txt";
+	constexpr const char* LEVEL_1_FILE = "level1_hyperborea.txt";
+	constexpr const char* LEVEL_2_FILE = "level2_airship.txt";
+	constexpr const char* LEVEL_3_FILE = "level3_atlantis.txt";
 
 	constexpr const char* HERO_JUMP_SOUND = "hero_jump";
 	constexpr const char* HERO_ATTACK_SOUND = "hero_attack";
@@ -21,21 +23,39 @@ namespace
 	constexpr const char* SPITTER_DEATH_SOUND = "spitter_death";
 	constexpr const char* VICTORY_SOUND = "victory";
 	constexpr const char* DEFEAT_SOUND = "defeat";
+
+	const char* ResolveLevelFile(const LevelId level)
+	{
+		switch (level)
+		{
+			case LI_LEVEL_1:
+				return LEVEL_1_FILE;
+
+			case LI_LEVEL_2:
+				return LEVEL_2_FILE;
+
+			case LI_LEVEL_3:
+				return LEVEL_3_FILE;
+		}
+
+		return LEVEL_1_FILE;
+	}
 }
 
-World GameplayScreen::CreateWorld(const ProjectPaths& paths)
+World GameplayScreen::CreateWorld(const ProjectPaths& paths, const LevelId level)
 {
-	return World(LevelRepository().Load(paths.Levels() / DEFAULT_LEVEL_FILE));
+	return World(LevelRepository().Load(paths.Levels() / ResolveLevelFile(level)));
 }
 
 GameplayScreen::GameplayScreen(
 	ResourceManager& resources,
 	AudioManager& audioManager,
 	const ProjectPaths& paths,
-	const sf::Vector2f viewSize
+	const sf::Vector2f viewSize,
+	const LevelId level
 )
 	: 	m_audio(audioManager),
-		m_world(CreateWorld(paths)),
+		m_world(CreateWorld(paths, level)),
 		m_camera(viewSize, m_world.GetBounds()),
 		m_worldRenderer(m_world, m_camera, resources),
 		m_hud(resources)

@@ -12,6 +12,7 @@
 
 struct AxisCollisionResult;
 struct LiquidResult;
+struct TileContactEffect;
 
 enum ActorTeam
 {
@@ -32,6 +33,7 @@ private:
 
 protected:
 	void UpdateStatusTimers(float dt);
+	void RefreshEnvironment(const EntityContext& context);
 	void ApplyPhysicsStep(float dt, EntityContext& context);
 
 	void ApplyHorizontalMovement(
@@ -58,7 +60,7 @@ protected:
 
 	virtual void OnHorizontalCollision(float surfaceNormalX);
 	virtual void OnVerticalCollision(float surfaceNormalY);
-	virtual void OnLiquidDamage(int amount, EntityContext& context);
+	virtual void OnTileDamage(int amount, EntityContext& context);
 
 	sf::Vector2f position;
 	sf::Vector2f collisionSize;

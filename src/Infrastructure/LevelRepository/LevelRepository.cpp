@@ -31,7 +31,9 @@ namespace
 		{ 'b', TileType::WoodWallBg },
 		{ 'r', TileType::StoneWallBg },
 		{ 'X', TileType::Barrier },
-		{ 'w', TileType::WoodWindow }
+		{ 'w', TileType::WoodWindow },
+		{ 't', TileType::LizardTechBg },
+		{ '^', TileType::FloatingIceSpike },
 	};
 
 	constexpr const char* OBJECTS_SECTION = "[objects]";
@@ -265,7 +267,7 @@ LevelData LevelRepository::Parse(std::istream& stream, const std::string& source
 				);
 			}
 
-			if (GetTileProperties(*type).isBackground)
+			if (GetTileProperties(*type).visual.isBackground)
 			{
 				tiles.push_back(TileType::Empty);
 				backgroundTiles.push_back(*type);
@@ -339,7 +341,8 @@ LevelData LevelRepository::Parse(std::istream& stream, const std::string& source
 			}
 
 			const std::optional<TileType> bgType = FindTileType(symbolToken[0]);
-			if (!bgType || (*bgType != TileType::Empty && !GetTileProperties(*bgType).isBackground))
+			if (!bgType ||
+				(*bgType != TileType::Empty && !GetTileProperties(*bgType).visual.isBackground))
 			{
 				throw std::runtime_error(
 					Location(sourceName, objectLineNumbers[i]) +

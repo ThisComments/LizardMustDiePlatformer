@@ -15,6 +15,7 @@
 #include "Systems/CollisionSystem/CollisionSystem.h"
 #include "Systems/CombatSystem/CombatSystem.h"
 #include "Systems/LiquidSystem/LiquidSystem.h"
+#include "Systems/TileContactSystem/TileContactSystem.h"
 #include "Systems/TriggerSystem/TriggerSystem.h"
 #include "World/WorldEvent.h"
 #include "World/WorldStats.h"
@@ -27,6 +28,7 @@ private:
 	sf::FloatRect m_finishZone;
 	CollisionSystem m_collisionSystem;
 	LiquidSystem m_liquidSystem;
+	TileContactSystem m_tileContactSystem;
 	TriggerSystem m_triggerSystem;
 	CombatSystem m_combatSystem;
 

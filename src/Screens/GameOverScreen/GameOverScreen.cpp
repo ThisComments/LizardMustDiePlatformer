@@ -1,19 +1,26 @@
 #include "Screens/GameOverScreen/GameOverScreen.h"
 
+#include <vector>
+
 #include "UI/ScreenLayout.h"
 #include "UI/TextUtils/TextUtils.h"
 #include "UI/UiStyle.h"
 
 namespace
 {
-	constexpr std::size_t ITEM_RESTART = 0;
+	constexpr std::size_t ITEM_PRIMARY = 0;
 	constexpr std::size_t ITEM_MENU = 1;
 
 	constexpr const char* VICTORY_TITLE = "ЯЩЕРЫ РАЗБИТЫ!";
 	constexpr const char* VICTORY_MESSAGE = "Земли Гипербореи очищены\nот окаянной скверны!";
+	constexpr const char* FINAL_VICTORY_TITLE = "ВЕЛИКАЯ ПОБЕДА!";
+	constexpr const char* FINAL_VICTORY_MESSAGE = "Все ящеры снова разбиты!\nРусь может спать спокойно!";
 	constexpr const char* DEFEAT_TITLE = "БОГАТЫРЬ ПАЛ";
 	constexpr const char* DEFEAT_MESSAGE = "Ящеры одолели дружину\nв этом бою...";
-	constexpr const char* HINT = "R — новый поход    Esc — вернуться в избу";
+
+	constexpr const char* VICTORY_HINT = "Enter — дальше    R — заново    Esc — в избу";
+	constexpr const char* FINAL_VICTORY_HINT = "Enter — новый поход    R — заново    Esc — в избу";
+	constexpr const char* DEFEAT_HINT = "R — новый поход    Esc — вернуться в избу";
 
 	float CalculateGameOverMenuY(const sf::Vector2f screenSize)
 	{
@@ -22,6 +29,92 @@ namespace
 			ScreenLayout::GAME_OVER_CARD_SIZE
 		);
 		return cardPos.y + 275.f;
+	}
+
+	std::vector<MenuItemSpec> BuildMenuItems(const GameOverReason reason)
+	{
+		switch (reason)
+		{
+			case GameOverReason::Victory:
+				return {
+					{ "ДАЛЬШЕ", PS_BUTTON_THEME_GOLD },
+					{ "ВЫЙТИ В ИЗБУ", PS_BUTTON_THEME_DANGER }
+				};
+
+			case GameOverReason::FinalVictory:
+				return {
+					{ "НОВЫЙ ПОХОД", PS_BUTTON_THEME_GOLD },
+					{ "ВЫЙТИ В ИЗБУ", PS_BUTTON_THEME_DANGER }
+				};
+
+			case GameOverReason::Defeat:
+				return {
+					{ "ОТОМСТИТЬ ЯЩЕРАМ", PS_BUTTON_THEME_SUCCESS },
+					{ "ВЫЙТИ В ИЗБУ", PS_BUTTON_THEME_DANGER }
+				};
+		}
+
+		return {};
+	}
+
+	const char* GetTitle(const GameOverReason reason)
+	{
+		switch (reason)
+		{
+			case GameOverReason::Victory:
+				return VICTORY_TITLE;
+			case GameOverReason::FinalVictory:
+				return FINAL_VICTORY_TITLE;
+			case GameOverReason::Defeat:
+				return DEFEAT_TITLE;
+		}
+
+		return DEFEAT_TITLE;
+	}
+
+	const char* GetMessage(const GameOverReason reason)
+	{
+		switch (reason)
+		{
+			case GameOverReason::Victory:
+				return VICTORY_MESSAGE;
+			case GameOverReason::FinalVictory:
+				return FINAL_VICTORY_MESSAGE;
+			case GameOverReason::Defeat:
+				return DEFEAT_MESSAGE;
+		}
+
+		return DEFEAT_MESSAGE;
+	}
+
+	const char* GetHint(const GameOverReason reason)
+	{
+		switch (reason)
+		{
+			case GameOverReason::Victory:
+				return VICTORY_HINT;
+			case GameOverReason::FinalVictory:
+				return FINAL_VICTORY_HINT;
+			case GameOverReason::Defeat:
+				return DEFEAT_HINT;
+		}
+
+		return DEFEAT_HINT;
+	}
+
+	ScreenCommand GetPrimaryCommand(const GameOverReason reason)
+	{
+		switch (reason)
+		{
+			case GameOverReason::Victory:
+				return ScreenCommand::NextLvl;
+			case GameOverReason::FinalVictory:
+				return ScreenCommand::StartGame;
+			case GameOverReason::Defeat:
+				return ScreenCommand::Restart;
+		}
+
+		return ScreenCommand::Restart;
 	}
 }
 
@@ -35,18 +128,7 @@ GameOverScreen::GameOverScreen(
 		m_screenSize(screenSize),
 		m_overlay(screenSize),
 		m_audio(audio),
-		m_menu(
-			font,
-			{
-				{
-					reason == GameOverReason::Victory ? "НОВЫЙ ПОХОД" : "ОТОМСТИТЬ ЯЩЕРАМ",
-					reason == GameOverReason::Victory ? PS_BUTTON_THEME_GOLD : PS_BUTTON_THEME_SUCCESS
-				},
-				{ "ВЫЙТИ В ИЗБУ", PS_BUTTON_THEME_DANGER }
-			},
-			screenSize,
-			CalculateGameOverMenuY(screenSize)
-		),
+		m_menu(font, BuildMenuItems(reason), screenSize, CalculateGameOverMenuY(screenSize)),
 		m_reason(reason)
 {
 }
@@ -72,9 +154,9 @@ ScreenCommand GameOverScreen::HandleEvent(const sf::Event& event, const sf::Rend
 		return ScreenCommand::None;
 	}
 
-	if (*activated == ITEM_RESTART)
+	if (*activated == ITEM_PRIMARY)
 	{
-		return ScreenCommand::Restart;
+		return GetPrimaryCommand(m_reason);
 	}
 
 	if (*activated == ITEM_MENU)
@@ -92,7 +174,7 @@ ScreenCommand GameOverScreen::Update(const float)
 
 void GameOverScreen::Render(sf::RenderWindow& window) const
 {
-	const bool isVictory = m_reason == GameOverReason::Victory;
+	const bool isVictory = m_reason != GameOverReason::Defeat;
 
 	m_overlay.Render(window);
 
@@ -105,7 +187,7 @@ void GameOverScreen::Render(sf::RenderWindow& window) const
 	DrawCenteredText(
 		window,
 		m_font,
-		isVictory ? VICTORY_TITLE : DEFEAT_TITLE,
+		GetTitle(m_reason),
 		UiStyle::CARD_TITLE_FONT_SIZE,
 		{ m_screenSize.x / 2.f, cardPos.y + 62.f },
 		isVictory ? UiStyle::VICTORY_COLOR : UiStyle::DEFEAT_COLOR
@@ -129,7 +211,7 @@ void GameOverScreen::Render(sf::RenderWindow& window) const
 	DrawCenteredText(
 		window,
 		m_font,
-		isVictory ? VICTORY_MESSAGE : DEFEAT_MESSAGE,
+		GetMessage(m_reason),
 		UiStyle::MESSAGE_FONT_SIZE,
 		bannerPos + bannerSize / 2.f,
 		isVictory ? UiStyle::TEXT_COLOR : UiStyle::DEFEAT_MESSAGE_COLOR
@@ -140,7 +222,7 @@ void GameOverScreen::Render(sf::RenderWindow& window) const
 	DrawCenteredText(
 		window,
 		m_font,
-		HINT,
+		GetHint(m_reason),
 		UiStyle::HINT_FONT_SIZE,
 		{ m_screenSize.x / 2.f, cardPos.y + ScreenLayout::GAME_OVER_CARD_SIZE.y + 45.f },
 		UiStyle::MUTED_TEXT_COLOR

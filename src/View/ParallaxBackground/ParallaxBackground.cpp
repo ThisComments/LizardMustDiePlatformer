@@ -3,10 +3,10 @@
 #include <cmath>
 
 #include "View/ParallaxBackground/ParallaxBackground.h"
-#include "View/ParallaxBackground/ParallaxConstans.h"
+#include "View/ParallaxBackground/ParallaxConstants.h"
 
 ParallaxBackground::ParallaxBackground(ResourceManager& resources, const sf::Vector2f worldSize)
-    :   m_worldSize(worldSize)
+    :	m_worldSize(worldSize)
 {
     for (auto it = ParallaxConstants::LAYERS.rbegin(); it != ParallaxConstants::LAYERS.rend(); ++it)
     {

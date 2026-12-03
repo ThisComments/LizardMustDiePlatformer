@@ -9,12 +9,14 @@ namespace AssetPaths
 	constexpr const char* WoodWindowTexture = "assets/textures/tiles/wood_window.png";
 	constexpr const char* WaterTexture = "assets/textures/tiles/water.png";
 	constexpr const char* LavaTexture = "assets/textures/tiles/lava.png";
+	constexpr const char* FloatingIceSpikeTexture = "assets/textures/tiles/floating_ice_spike.png";
 
 	constexpr const char* SnowTexture = "assets/textures/tiles/snow.png";
 	constexpr const char* SnowBrickTexture = "assets/textures/tiles/snow_brick.png";
 	constexpr const char* LizardTechTexture = "assets/textures/tiles/lizard_tech.png";
 	constexpr const char* WoodWallBgTexture = WoodPlanksTexture;
 	constexpr const char* StoneWallBgTexture = StoneTexture;
+	constexpr const char* LizardTechBgTexture = LizardTechTexture;
 
 	constexpr const char* HeroSheet = "assets/textures/characters/bogatyr_sheet.png";
 	constexpr const char* HeroWeaponSheet = "assets/textures/weapons/bardiche_sheet.png";

@@ -1,48 +1,70 @@
 #pragma once
 
-enum VerticalState
+enum class VerticalState
 {
-	VERTICAL_GROUNDED,
-	VERTICAL_RISING,
-	VERTICAL_FALLING,
+	Grounded,
+	Rising,
+	Falling,
 };
 
-enum MovementMode
+enum class MovementMode
 {
-	MOVEMENT_NORMAL,
-	MOVEMENT_DASHING,
+	Normal,
+	Dashing,
 };
 
-struct PlayerState
+struct PlayerInputState
 {
-	VerticalState verticalState = VERTICAL_FALLING;
-	MovementMode movementMode = MOVEMENT_NORMAL;
-
 	bool moveLeftHeld = false;
 	bool moveRightHeld = false;
 	float facingDirection = 1.f;
 
-	bool jumpHeld = false;
-	bool canAirJump = false;
-	bool canAirDash = false;
+	float MoveDirection() const
+	{
+		return (moveRightHeld ? 1.f : 0.f) - (moveLeftHeld ? 1.f : 0.f);
+	}
+};
 
-	float dashDirection = 1.f;
-	float dashTimer = 0.f;
-	float dashCooldown = 0.f;
-	float healCooldown = 0.f;
+struct PlayerJumpState
+{
+	bool isHeld = false;
+	bool canAirJump = false;
+};
+
+struct PlayerDashState
+{
+	MovementMode mode = MovementMode::Normal;
+	bool canAirDash = false;
+	float direction = 1.f;
+	float timeRemaining = 0.f;
+	float cooldownRemaining = 0.f;
+};
+
+struct PlayerAbilityState
+{
+	float healCooldownRemaining = 0.f;
+};
+
+struct PlayerState
+{
+	VerticalState vertical = VerticalState::Falling;
+	PlayerInputState input;
+	PlayerJumpState jump;
+	PlayerDashState dash;
+	PlayerAbilityState abilities;
 
 	bool IsGrounded() const
 	{
-		return verticalState == VERTICAL_GROUNDED;
+		return vertical == VerticalState::Grounded;
 	}
 
 	bool IsDashing() const
 	{
-		return movementMode == MOVEMENT_DASHING;
+		return dash.mode == MovementMode::Dashing;
 	}
 
 	float MoveDirection() const
 	{
-		return (moveRightHeld ? 1.f : 0.f) - (moveLeftHeld ? 1.f : 0.f);
+		return input.MoveDirection();
 	}
 };

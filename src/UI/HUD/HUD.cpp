@@ -280,7 +280,7 @@ void HUD::Update(const WorldStats& stats)
 
 	if (stats.enemiesRemaining == 0 && stats.enemiesTotal > 0)
 	{
-		m_enemyCountText.setString(ToSfString("ВСЕ ЯЩЕРЫ ПОВЕРЖЕНЫ — ИДИ К ФИНИШУ!"));
+		m_enemyCountText.setString(ToSfString("ВСЕ ЯЩЕРЫ ПОВЕРЖЕНЫ - ИДИ К ФИНИШУ!"));
 		m_enemyCountText.setFillColor(UiStyle::ABILITY_READY_COLOR);
 	}
 	else

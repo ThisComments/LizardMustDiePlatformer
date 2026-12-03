@@ -13,7 +13,7 @@ namespace
 	constexpr const char* LOGO_TITLE = "РУСЫ ПРОТИВ ЯЩЕРОВ";
 	constexpr const char* SUBTITLE = "СЛАВЯНСКИЙ ПЛАТФОРМЕР";
 	constexpr const char* CARD_HEADER = "КНЯЖЕСКАЯ ИЗБА";
-	constexpr const char* FOOTER_HINT = "W / S / Стрелки — выбор    Enter — подтвердить";
+	constexpr const char* FOOTER_HINT = "W / S / Стрелки - выбор    Enter - подтвердить";
 
 	float CalculateMenuStartY(const sf::Vector2f screenSize)
 	{

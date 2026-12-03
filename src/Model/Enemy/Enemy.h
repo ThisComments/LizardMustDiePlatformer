@@ -47,7 +47,7 @@ protected:
 	void FaceTarget(sf::Vector2f targetPosition);
 	void TryEmitAlert(EntityContext& context);
 	void UpdatePatrolDirection(const Map& map);
-	void OnLiquidDamage(int amount, EntityContext& context) override;
+	void OnTileDamage(int amount, EntityContext& context) override;
 
 	virtual void UpdateAI(float dt, EntityContext& context) = 0;
 	virtual void UpdateVisualState() = 0;

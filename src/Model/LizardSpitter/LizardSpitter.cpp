@@ -40,18 +40,18 @@ namespace
 		config.deathDuration = SPITTER_DEATH_DURATION;
 		config.initialVisualId = VISUAL_SPITTER_IDLE;
 
-		config.weaponSpec.damage = ACID_DAMAGE;
-		config.weaponSpec.attackRange = SPITTER_AGGRO_RANGE;
-		config.weaponSpec.hitboxSize = { 0.f, 0.f };
-		config.weaponSpec.anchorOffset = SPITTER_WEAPON_ANCHOR_OFFSET;
-		config.weaponSpec.knockback = ACID_KNOCKBACK;
-		config.weaponSpec.cooldown = SPITTER_COOLDOWN;
-		config.weaponSpec.attackDuration = SPITTER_ATTACK_DURATION;
-		config.weaponSpec.activeStartTime = 0.f;
-		config.weaponSpec.activeEndTime = 0.f;
-		config.weaponSpec.projectileSpawnTime = SPITTER_PROJECTILE_SPAWN_TIME;
-		config.weaponSpec.idleVisualId = VISUAL_SPITTER_WEAPON_IDLE;
-		config.weaponSpec.attackVisualId = VISUAL_SPITTER_WEAPON_ATTACK;
+		config.weaponSpec.damage.amount = ACID_DAMAGE;
+		config.weaponSpec.geometry.range = SPITTER_AGGRO_RANGE;
+		config.weaponSpec.geometry.hitboxSize = { 0.f, 0.f };
+		config.weaponSpec.geometry.anchorOffset = SPITTER_WEAPON_ANCHOR_OFFSET;
+		config.weaponSpec.damage.knockback = ACID_KNOCKBACK;
+		config.weaponSpec.timing.cooldown = SPITTER_COOLDOWN;
+		config.weaponSpec.timing.duration = SPITTER_ATTACK_DURATION;
+		config.weaponSpec.timing.activeStart = 0.f;
+		config.weaponSpec.timing.activeEnd = 0.f;
+		config.weaponSpec.projectile.spawnTime = SPITTER_PROJECTILE_SPAWN_TIME;
+		config.weaponSpec.visuals.idle = VISUAL_SPITTER_WEAPON_IDLE;
+		config.weaponSpec.visuals.attack = VISUAL_SPITTER_WEAPON_ATTACK;
 		return config;
 	}
 }

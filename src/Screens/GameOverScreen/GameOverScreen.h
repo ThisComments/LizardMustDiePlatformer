@@ -13,6 +13,7 @@
 enum class GameOverReason : std::uint8_t
 {
 	Victory,
+	FinalVictory,
 	Defeat
 };
 

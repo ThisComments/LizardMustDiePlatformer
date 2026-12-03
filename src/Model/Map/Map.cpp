@@ -110,5 +110,5 @@ TileType Map::GetTile(const float worldX, const float worldY) const
 
 bool Map::IsSolid(const float worldX, const float worldY) const
 {
-	return GetTileProperties(GetTile(worldX, worldY)).isSolid;
+	return GetTileProperties(GetTile(worldX, worldY)).collision.isSolid;
 }

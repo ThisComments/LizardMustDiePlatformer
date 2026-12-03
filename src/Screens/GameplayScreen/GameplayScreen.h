@@ -7,6 +7,7 @@
 #include "Infrastructure/Input/KeyboardHandler.h"
 #include "Resources/ProjectPaths.h"
 #include "Resources/ResourceManager.h"
+#include "Screens/LevelId.h"
 #include "Screens/Screen.h"
 #include "UI/HUD/HUD.h"
 #include "View/WorldRenderer/WorldRenderer.h"
@@ -22,7 +23,7 @@ private:
 	WorldRenderer m_worldRenderer;
 	HUD m_hud;
 
-	static World CreateWorld(const ProjectPaths& paths);
+	static World CreateWorld(const ProjectPaths& paths, LevelId level);
 
 	ScreenCommand ProcessWorldEvents();
 	void ReleaseInput();
@@ -32,7 +33,8 @@ public:
 		ResourceManager& resources,
 		AudioManager& audioManager,
 		const ProjectPaths& paths,
-		sf::Vector2f viewSize
+		sf::Vector2f viewSize,
+		LevelId level
 	);
 
 	ScreenCommand HandleEvent(const sf::Event& event, const sf::RenderWindow& window) override;

@@ -2,14 +2,14 @@
 
 #include <algorithm>
 #include <cmath>
-#include <cstdint>
 
 #include "Model/Map/TileProperties.h"
 
 namespace
 {
 	constexpr float COLLISION_EPSILON = 0.001f;
-	constexpr float GROUND_CONTACT_TOLERANCE = 0.01f;
+	constexpr float GROUND_CONTACT_TOLERANCE = 0.05f;
+	constexpr float DEFAULT_AIR_ACCELERATION_SCALE = 1.f;
 
 	struct TileRange
 	{
@@ -23,8 +23,8 @@ namespace
 	};
 
 	TileRange ComputeTileRange(
-		const float min, 
-		const float max, 
+		const float min,
+		const float max,
 		const int tileCount
 	)
 	{
@@ -35,14 +35,15 @@ namespace
 		}
 
 		const float tileSize = static_cast<float>(TILE_SIZE);
-		const float maxIndex = static_cast<float>(tileCount - 1);
-		const float first = std::clamp(std::floor((min + COLLISION_EPSILON) / tileSize), 0.f, maxIndex);
-		const float last = std::clamp(std::floor((max - COLLISION_EPSILON) / tileSize), 0.f, maxIndex);
-
-		if (max - COLLISION_EPSILON < 0.f || min + COLLISION_EPSILON >= static_cast<float>(tileCount) * tileSize)
+		const float maxMapCoord = static_cast<float>(tileCount) * tileSize;
+		if (max - COLLISION_EPSILON <= 0.f || min + COLLISION_EPSILON >= maxMapCoord)
 		{
 			return range;
 		}
+
+		const float maxIndex = static_cast<float>(tileCount - 1);
+		const float first = std::clamp(std::floor((min + COLLISION_EPSILON) / tileSize), 0.f, maxIndex);
+		const float last = std::clamp(std::floor((max - COLLISION_EPSILON) / tileSize), 0.f, maxIndex);
 
 		range.first = static_cast<int>(first);
 		range.last = static_cast<int>(last);
@@ -50,9 +51,9 @@ namespace
 	}
 
 	float Overlap(
-		const float minA, 
-		const float maxA, 
-		const float minB, 
+		const float minA,
+		const float maxA,
+		const float minB,
 		const float maxB
 	)
 	{
@@ -96,6 +97,13 @@ AxisCollisionResult CollisionSystem::ResolveHorizontal(
 
 	for (int row = rows.first; row <= rows.last; ++row)
 	{
+		const float tileTop = static_cast<float>(row) * tileSize;
+		const float tileBottom = tileTop + tileSize;
+		if (Overlap(top, bottom, tileTop, tileBottom) <= COLLISION_EPSILON)
+		{
+			continue;
+		}
+
 		for (int col = cols.first; col <= cols.last; ++col)
 		{
 			if (!GetSolidTile(map, col, row))
@@ -107,13 +115,17 @@ AxisCollisionResult CollisionSystem::ResolveHorizontal(
 			const float tileRight = tileLeft + tileSize;
 
 			const float gap = deltaX > 0.f ? tileLeft - right : left - tileRight;
-			if (gap < -COLLISION_EPSILON || gap > nearest)
+			if (gap < -COLLISION_EPSILON || gap > nearest + COLLISION_EPSILON)
 			{
 				continue;
 			}
 
-			nearest = std::max(0.f, gap);
-			result.collided = true;
+			const float clampedGap = std::max(0.f, gap);
+			if (!result.collided || clampedGap < nearest)
+			{
+				nearest = clampedGap;
+				result.collided = true;
+			}
 		}
 	}
 
@@ -163,10 +175,14 @@ AxisCollisionResult CollisionSystem::ResolveVertical(
 	float nearest = distance;
 	float bestOverlap = -1.f;
 	float friction = 0.f;
+	float accelerationScale = DEFAULT_AIR_ACCELERATION_SCALE;
 	bool found = false;
 
 	for (int row = rows.first; row <= rows.last; ++row)
 	{
+		const float tileTop = static_cast<float>(row) * tileSize;
+		const float tileBottom = tileTop + tileSize;
+
 		for (int col = cols.first; col <= cols.last; ++col)
 		{
 			const TileProperties* tile = GetSolidTile(map, col, row);
@@ -176,8 +192,12 @@ AxisCollisionResult CollisionSystem::ResolveVertical(
 			}
 
 			const float tileLeft = static_cast<float>(col) * tileSize;
-			const float tileTop = static_cast<float>(row) * tileSize;
-			const float tileBottom = tileTop + tileSize;
+			const float tileRight = tileLeft + tileSize;
+			const float overlap = Overlap(left, right, tileLeft, tileRight);
+			if (overlap <= COLLISION_EPSILON)
+			{
+				continue;
+			}
 
 			const float gap = movingDown ? tileTop - bottom : top - tileBottom;
 			if (gap < -COLLISION_EPSILON || gap > nearest + COLLISION_EPSILON)
@@ -185,18 +205,20 @@ AxisCollisionResult CollisionSystem::ResolveVertical(
 				continue;
 			}
 
-			const float overlap = Overlap(left, right, tileLeft, tileLeft + tileSize);
-			if (!found || gap < nearest - COLLISION_EPSILON)
+			const float clampedGap = std::max(0.f, gap);
+			if (!found || clampedGap < nearest - COLLISION_EPSILON)
 			{
-				nearest = std::max(0.f, gap);
+				nearest = clampedGap;
 				bestOverlap = overlap;
-				friction = tile->friction;
+				friction = tile->collision.friction;
+				accelerationScale = tile->collision.accelerationScale;
 				found = true;
 			}
-			else if (overlap > bestOverlap)
+			else if (std::abs(clampedGap - nearest) <= COLLISION_EPSILON && overlap > bestOverlap)
 			{
 				bestOverlap = overlap;
-				friction = tile->friction;
+				friction = tile->collision.friction;
+				accelerationScale = tile->collision.accelerationScale;
 			}
 		}
 	}
@@ -210,6 +232,7 @@ AxisCollisionResult CollisionSystem::ResolveVertical(
 	{
 		result.isGrounded = true;
 		result.groundFriction = friction;
+		result.groundAccelerationScale = accelerationScale;
 	}
 
 	if (!isGroundProbe)
@@ -223,11 +246,11 @@ AxisCollisionResult CollisionSystem::ResolveVertical(
 }
 
 const TileProperties* CollisionSystem::GetSolidTile(
-	const Map& map, 
-	const int col, 
+	const Map& map,
+	const int col,
 	const int row
 ) const
 {
 	const TileProperties& properties = GetTileProperties(map.GetTileAtCell(col, row));
-	return properties.isSolid ? &properties : nullptr;
+	return properties.collision.isSolid ? &properties : nullptr;
 }

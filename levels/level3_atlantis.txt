@@ -1,0 +1,38 @@
+X..........................TTTTTTTTTTTTTTTTTT..X
+X............................TTTTTTTTTTTTTT....X
+X..............................TTTTTTTTTT......X
+X..............................................X
+X..........NNNNNNNN............................X
+X.........NPPPPPPPPN...........................X
+X........NPbbbbbbbbPN..........................X
+X........PbbbbbbbbbbP...........IIIIII.........X
+X........PbbPPwwPPbbP..........................X
+X........PbbbbbbbbbbP..........................X
+X........PbbbbbbbbbbP..........................X
+X...NNN..PPPPwwwwPPPP............NNNNNNNN......X
+X...GGN..PbbbbbbbbbbP....IIII...NPPPPPPPPN.....X
+X...SGN..PbbbbbbbbbbP...........PbbbbbbbbP.....X
+X...SGN..bbbPPPPPPbbb...........PbbwwwwbbP.....X
+X..SSGN..bbbbbbbbbbbb...........PbbbbbbbbP.....X
+X..SSGNNNPbbbbbbbbbbPNNNNN......bbbbbbbbbb.....X
+X..SSGGGGGGGGGGGGGGGGGGGGN......GGGGGGGGGGNNNNNX
+X..SSSSSSSSSSSSSSSSSSSSSSN......SSSSSSSSSSSSSSSX
+X..SbbbbbbbbbbbbbbbbbbbbSN......SrrrrrrrrrrrrrrX
+X..SbbbbbbPPPPPPPPbbbbbbSN......SrrPPPPPPPPrrrrX
+X..SWWWWWWWWWWWWWWWWWWWWSN.WWWW.SrrrrrrrrrrrrrrX
+X..SSSSSSSSSSSSSSSSSSSSSSSSSSSS.SSSSSSSSSSSSSSSX
+XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+[objects]
+player 4 10
+finish 43 13 3 4
+bg b 4 21 20 1
+coin 12 10
+coin 16 10
+coin 27 8
+coin 35 6
+coin 37 15
+gem 14 6
+speed_potion 7 15
+spearman 14 16 10 21
+spearman 37 16 32 42
+spitter 34 6 32 37

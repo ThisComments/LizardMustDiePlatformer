@@ -10,6 +10,8 @@ namespace
 	constexpr float MAX_FALL_SPEED = 1500.f;
 	constexpr float DIRECTION_SPEED_THRESHOLD = 10.f;
 	constexpr float PIT_KILL_MARGIN = 100.f;
+	constexpr float AIR_ACCELERATION_SCALE = 0.85f;
+	constexpr float AIR_OVERSPEED_DRAG = 900.f;
 }
 
 Actor::Actor(
@@ -199,12 +201,25 @@ void Actor::UpdateStatusTimers(const float dt)
 	healFlashTimer = std::max(0.f, healFlashTimer - dt);
 }
 
+void Actor::RefreshEnvironment(const EntityContext& context)
+{
+	const AxisCollisionResult groundProbe = context.collisionSystem.ResolveVertical(
+		GetBounds(),
+		context.map,
+		0.f
+	);
+	const LiquidResult liquidResult = context.liquidSystem.Resolve(GetBounds(), context.map);
+	environment = BuildEnvironmentState(groundProbe, liquidResult, context.gravity);
+}
+
 void Actor::ApplyPhysicsStep(const float dt, EntityContext& context)
 {
 	hitWallThisStep = false;
 	MoveHorizontally(dt, context);
 	const AxisCollisionResult verticalResult = MoveVertically(dt, context);
 	const LiquidResult liquidResult = context.liquidSystem.Resolve(GetBounds(), context.map);
+	const TileContactEffect contactEffect =
+		context.tileContactSystem.Resolve(GetBounds(), context.map);
 
 	environment = BuildEnvironmentState(verticalResult, liquidResult, context.gravity);
 
@@ -214,9 +229,10 @@ void Actor::ApplyPhysicsStep(const float dt, EntityContext& context)
 		return;
 	}
 
-	if (liquidResult.contactDamage > 0 && TakeDamage(liquidResult.contactDamage))
+	if (contactEffect.damage > 0 && TakeDamage(contactEffect.damage))
 	{
-		OnLiquidDamage(liquidResult.contactDamage, context);
+		ApplyKnockback(contactEffect.knockback);
+		OnTileDamage(contactEffect.damage, context);
 	}
 }
 
@@ -230,14 +246,41 @@ void Actor::ApplyHorizontalMovement(
 	const float dt
 )
 {
+	if (dt <= 0.f)
+	{
+		return;
+	}
+
+	const float currentMaxSpeed = maxSpeed * movementSpeedScale;
+	const float surfaceAccelerationScale = isGrounded
+		? environment.groundAccelerationScale
+		: AIR_ACCELERATION_SCALE;
+	const float effectiveAcceleration = acceleration * surfaceAccelerationScale;
 	const bool isMoving = moveDirection != 0.f;
 
 	if (isMoving)
 	{
-		velocity.x += moveDirection * acceleration * dt;
-	}
+		const bool sameDirection = velocity.x * moveDirection > 0.f;
+		const float currentSpeed = std::abs(velocity.x);
 
-	if (isGrounded && !isMoving)
+		if (sameDirection && currentSpeed > currentMaxSpeed)
+		{
+			const float overspeedDrag = isGrounded
+				? friction
+				: std::max(AIR_OVERSPEED_DRAG, friction * 0.5f);
+			const float reducedSpeed = std::max(currentMaxSpeed, currentSpeed - overspeedDrag * dt);
+			velocity.x = moveDirection * reducedSpeed;
+		}
+		else
+		{
+			velocity.x += moveDirection * effectiveAcceleration * dt;
+			if (sameDirection && std::abs(velocity.x) > currentMaxSpeed)
+			{
+				velocity.x = moveDirection * currentMaxSpeed;
+			}
+		}
+	}
+	else if (isGrounded)
 	{
 		if (velocity.x > 0.f)
 		{
@@ -248,9 +291,17 @@ void Actor::ApplyHorizontalMovement(
 			velocity.x = std::min(0.f, velocity.x + friction * dt);
 		}
 	}
-
-	const float currentMaxSpeed = maxSpeed * movementSpeedScale;
-	velocity.x = std::clamp(velocity.x, -currentMaxSpeed, currentMaxSpeed);
+	else if (std::abs(velocity.x) > currentMaxSpeed)
+	{
+		if (velocity.x > 0.f)
+		{
+			velocity.x = std::max(currentMaxSpeed, velocity.x - AIR_OVERSPEED_DRAG * dt);
+		}
+		else
+		{
+			velocity.x = std::min(-currentMaxSpeed, velocity.x + AIR_OVERSPEED_DRAG * dt);
+		}
+	}
 }
 
 void Actor::ApplyGravity(
@@ -310,7 +361,7 @@ void Actor::OnVerticalCollision(const float surfaceNormalY)
 	}
 }
 
-void Actor::OnLiquidDamage(const int amount, EntityContext& context)
+void Actor::OnTileDamage(const int amount, EntityContext& context)
 {
 	if (team == AT_PLAYER)
 	{
@@ -373,6 +424,7 @@ EnvironmentState Actor::BuildEnvironmentState(
 	state.gravity = gravity;
 	state.isGrounded = verticalResult.isGrounded;
 	state.groundFriction = verticalResult.groundFriction;
+	state.groundAccelerationScale = verticalResult.groundAccelerationScale;
 	state.movementModifiers = DEFAULT_MOVEMENT_MODIFIERS;
 
 	if (liquidResult.isInLiquid)

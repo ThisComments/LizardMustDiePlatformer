@@ -13,6 +13,7 @@ struct AxisCollisionResult
 	float normal = 0.f;
 	bool isGrounded = false;
 	float groundFriction = 0.f;
+	float groundAccelerationScale = 1.f;
 };
 
 class CollisionSystem

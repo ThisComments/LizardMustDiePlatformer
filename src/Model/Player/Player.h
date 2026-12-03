@@ -4,6 +4,7 @@
 
 #include "Infrastructure/Input/PlayerInputEvent.h"
 #include "Model/Actor/Actor.h"
+#include "Model/Player/PlayerModifiers.h"
 #include "Model/Player/PlayerStateManager/PlayerStateManager.h"
 
 class Player final : public Actor
@@ -15,8 +16,8 @@ private:
 	void UpdateVisualState();
 
 	PlayerStateManager m_stateManager;
-	float m_speedMultiplier;
-	float m_speedBoostTimer;
+	PlayerModifiers m_modifiers;
+	PlayerTemporaryEffects m_temporaryEffects;
 
 protected:
 	void OnHorizontalCollision(float surfaceNormalX) override;
@@ -30,6 +31,8 @@ public:
 	bool IsPendingRemoval() const override;
 
 	void ApplySpeedBoost(float multiplier, float duration);
+	void SetModifiers(const PlayerModifiers& modifiers);
+	const PlayerModifiers& GetModifiers() const;
 	float GetHealCooldown() const;
 	float GetDashCooldown() const;
 };

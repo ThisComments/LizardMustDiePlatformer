@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TileForge — Редактор ASCII-карт и объектов</title>
+  <title>TileForge - Редактор ASCII-карт и объектов</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -148,19 +148,19 @@
       <div class="p-2.5 border-b border-slate-800">
         <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-2">Инструменты</div>
         <div class="grid grid-cols-5 gap-1">
-          <button data-tool="brush" class="tool-btn active flex flex-col items-center justify-center py-1.5 rounded-lg border border-slate-700 bg-surface-800 hover:bg-surface-700 transition" title="Кисть (B) — ЛКМ рисует, ПКМ стирает">
+          <button data-tool="brush" class="tool-btn active flex flex-col items-center justify-center py-1.5 rounded-lg border border-slate-700 bg-surface-800 hover:bg-surface-700 transition" title="Кисть (B) - ЛКМ рисует, ПКМ стирает">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18.37 2.63 14 7l-1.59-1.59a2 2 0 0 0-2.82 0L8 7l9 9 1.59-1.59a2 2 0 0 0 0-2.82L17 10l4.37-4.37a2.12 2.12 0 1 0-3-3Z"/><path d="M9 8c-2 3-4 3.5-7 4l8 10c2-1 6-5 6-7"/></svg>
             <span class="text-[9px] mt-0.5 font-mono">B</span>
           </button>
-          <button data-tool="rect" class="tool-btn flex flex-col items-center justify-center py-1.5 rounded-lg border border-slate-700 bg-surface-800 hover:bg-surface-700 transition" title="Прямоугольник (R) — заливка области">
+          <button data-tool="rect" class="tool-btn flex flex-col items-center justify-center py-1.5 rounded-lg border border-slate-700 bg-surface-800 hover:bg-surface-700 transition" title="Прямоугольник (R) - заливка области">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>
             <span class="text-[9px] mt-0.5 font-mono">R</span>
           </button>
-          <button data-tool="fill" class="tool-btn flex flex-col items-center justify-center py-1.5 rounded-lg border border-slate-700 bg-surface-800 hover:bg-surface-700 transition" title="Заливка (G) — Flood Fill">
+          <button data-tool="fill" class="tool-btn flex flex-col items-center justify-center py-1.5 rounded-lg border border-slate-700 bg-surface-800 hover:bg-surface-700 transition" title="Заливка (G) - Flood Fill">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m19 11-8-8-8.6 8.6a2 2 0 0 0 0 2.8l5.2 5.2c.8.8 2 .8 2.8 0L19 11Z"/><path d="m5 2 5 5"/><path d="M2 13h15"/><path d="M22 20a2 2 0 1 1-4 0c0-1.6 1.7-2.4 2-4 .3 1.6 2 2.4 2 4Z"/></svg>
             <span class="text-[9px] mt-0.5 font-mono">G</span>
           </button>
-          <button data-tool="eyedropper" class="tool-btn flex flex-col items-center justify-center py-1.5 rounded-lg border border-slate-700 bg-surface-800 hover:bg-surface-700 transition" title="Пипетка (I) — взять тайл с карты">
+          <button data-tool="eyedropper" class="tool-btn flex flex-col items-center justify-center py-1.5 rounded-lg border border-slate-700 bg-surface-800 hover:bg-surface-700 transition" title="Пипетка (I) - взять тайл с карты">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m2 22 1-1h3l9-9"/><path d="M3 21v-3l9-9"/><path d="m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3l.4.4Z"/></svg>
             <span class="text-[9px] mt-0.5 font-mono">I</span>
           </button>
@@ -181,6 +181,10 @@
         <div>
           <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Тайлы: Жидкости</div>
           <div id="paletteLiquid" class="grid grid-cols-2 gap-1"></div>
+        </div>
+        <div>
+          <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Тайлы: Ловушки</div>
+          <div id="paletteHazards" class="grid grid-cols-2 gap-1"></div>
         </div>
         <div>
           <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Тайлы: Фоновые / Воздух</div>
@@ -227,9 +231,9 @@
       <!-- Нижний статус-бар -->
       <footer class="h-7 px-3 bg-surface-900 border-t border-slate-800 flex items-center justify-between text-[11px] text-slate-400 shrink-0">
         <div class="flex items-center gap-3 font-mono">
-          <span>Курсор: <strong id="statusCoords" class="text-slate-100">X: —, Y: —</strong></span>
+          <span>Курсор: <strong id="statusCoords" class="text-slate-100">X: -, Y: -</strong></span>
           <span class="text-slate-700">|</span>
-          <span>Тайл: <strong id="statusTile" class="text-blue-300">—</strong></span>
+          <span>Тайл: <strong id="statusTile" class="text-blue-300">-</strong></span>
         </div>
         <div id="statusHint" class="text-slate-400 truncate max-w-md hidden sm:block">
           ЛКМ: рисовать • ПКМ: стереть • Колесо: зум • Space + ЛКМ / СКМ: панорама
@@ -409,6 +413,8 @@
     'I': { name: 'Лед',          group: 'solid',  color: '#0284c7', accent: '#7dd3fc' },
     'W': { name: 'Вода',         group: 'liquid', color: '#0369a1', accent: '#38bdf8' },
     'L': { name: 'Лава',         group: 'liquid', color: '#dc2626', accent: '#fb923c' },
+    '^': { name: 'Ледяной шип',  group: 'hazard', color: '#0e7490', accent: '#7dd3fc' },
+    't': { name: 'Фон: корабль', group: 'bg',     color: '#0f766e', accent: '#2dd4bf' },
     'b': { name: 'Фон: изба',    group: 'bg',     color: '#3f291c', accent: '#63412d' },
     'r': { name: 'Фон: камень',  group: 'bg',     color: '#2b3445', accent: '#475569' },
     'w': { name: 'Фон: окно',    group: 'bg',     color: '#38bdf8', accent: '#e0f2fe' },
@@ -759,6 +765,7 @@ spitter 34 7 32 37`;
     const containers = {
       solid: document.getElementById('paletteSolid'),
       liquid: document.getElementById('paletteLiquid'),
+      hazard: document.getElementById('paletteHazards'),
       bg: document.getElementById('paletteBg'),
     };
     Object.values(containers).forEach(el => el.innerHTML = '');
@@ -1026,7 +1033,7 @@ spitter 34 7 32 37`;
 
     const def = TILE_DEFS[ch];
     if (!def) {
-      // Неизвестный символ — сохраняем и ярко выделяем
+      // Неизвестный символ - сохраняем и ярко выделяем
       c.fillStyle = '#581c87';
       c.fillRect(px, py, s, s);
       c.strokeStyle = '#c084fc';
@@ -1134,6 +1141,19 @@ spitter 34 7 32 37`;
         c.fillRect(px + s * 0.15, py + s * 0.2, s * 0.35, Math.max(1, s * 0.15));
         c.fillStyle = '#fb923c';
         c.fillRect(px + s * 0.5, py + s * 0.6, s * 0.35, Math.max(1, s * 0.18));
+        break;
+
+      case '^': // Ледяной шип
+        c.beginPath();
+        c.moveTo(px + s * 0.08, py + s * 0.9);
+        c.lineTo(px + s * 0.5, py + s * 0.12);
+        c.lineTo(px + s * 0.92, py + s * 0.9);
+        c.closePath();
+        c.fillStyle = '#7dd3fc';
+        c.fill();
+        c.strokeStyle = '#e0f2fe';
+        c.lineWidth = Math.max(1, s * 0.06);
+        c.stroke();
         break;
 
       case 'b': // Фон: деревянная стена (диагональная штриховка)
@@ -1753,8 +1773,8 @@ spitter 34 7 32 37`;
       const def = TILE_DEFS[ch];
       elStatusTile.textContent = def ? `${ch} (${def.name})` : `${ch} (неизвест.)`;
     } else {
-      elStatusCoords.textContent = 'X: —, Y: —';
-      elStatusTile.textContent = '—';
+      elStatusCoords.textContent = 'X: -, Y: -';
+      elStatusTile.textContent = '-';
     }
 
     if (state.isPanning) {
@@ -2112,7 +2132,7 @@ spitter 34 7 32 37`;
       document.execCommand('copy');
       showToast('Текст карты скопирован в буфер обмена');
     } catch {
-      showToast('Не удалось скопировать автоматически — нажмите Ctrl+C');
+      showToast('Не удалось скопировать автоматически - нажмите Ctrl+C');
     }
   });
 

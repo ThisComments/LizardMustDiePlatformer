@@ -2,13 +2,7 @@
 
 #include <algorithm>
 
-namespace
-{
-	constexpr float DASH_DURATION = 0.15f;
-	constexpr float DASH_COOLDOWN = 2.f;
-	constexpr float HEAL_COOLDOWN = 8.f;
-	constexpr float VERTICAL_SPEED_THRESHOLD = 0.001f;
-}
+#include "Model/Player/PlayerConstants.h"
 
 void PlayerStateManager::PushInput(const PlayerInputEvent& event)
 {
@@ -45,32 +39,32 @@ void PlayerStateManager::HandleEvent(
 	switch (event.type)
 	{
 		case INPUT_MOVE_LEFT_PRESSED:
-			m_state.moveLeftHeld = true;
+			m_state.input.moveLeftHeld = true;
 			UpdateFacing();
 			break;
 
 		case INPUT_MOVE_LEFT_RELEASED:
-			m_state.moveLeftHeld = false;
+			m_state.input.moveLeftHeld = false;
 			UpdateFacing();
 			break;
 
 		case INPUT_MOVE_RIGHT_PRESSED:
-			m_state.moveRightHeld = true;
+			m_state.input.moveRightHeld = true;
 			UpdateFacing();
 			break;
 
 		case INPUT_MOVE_RIGHT_RELEASED:
-			m_state.moveRightHeld = false;
+			m_state.input.moveRightHeld = false;
 			UpdateFacing();
 			break;
 
 		case INPUT_JUMP_PRESSED:
-			m_state.jumpHeld = true;
+			m_state.jump.isHeld = true;
 			TryStartJump(allowsJump, actions);
 			break;
 
 		case INPUT_JUMP_RELEASED:
-			m_state.jumpHeld = false;
+			m_state.jump.isHeld = false;
 			break;
 
 		case INPUT_DASH_PRESSED:
@@ -84,7 +78,7 @@ void PlayerStateManager::HandleEvent(
 		case INPUT_ATTACK_PRESSED:
 			if (!m_state.IsDashing())
 			{
-				actions.attackStarted = true;
+				actions.combat.attackStarted = true;
 			}
 			break;
 	}
@@ -92,10 +86,10 @@ void PlayerStateManager::HandleEvent(
 
 void PlayerStateManager::UpdateFacing()
 {
-	const float direction = m_state.MoveDirection();
+	const float direction = m_state.input.MoveDirection();
 	if (direction != 0.f)
 	{
-		m_state.facingDirection = direction;
+		m_state.input.facingDirection = direction;
 	}
 }
 
@@ -111,16 +105,16 @@ void PlayerStateManager::TryStartJump(
 
 	if (m_state.IsGrounded())
 	{
-		actions.jumpStarted = true;
-		m_state.verticalState = VERTICAL_RISING;
-		m_state.canAirJump = true;
+		actions.movement.jumpStarted = true;
+		m_state.vertical = VerticalState::Rising;
+		m_state.jump.canAirJump = true;
 	}
-	else if (m_state.canAirJump)
+	else if (m_state.jump.canAirJump)
 	{
-		actions.jumpStarted = true;
-		actions.airJumpStarted = true;
-		m_state.verticalState = VERTICAL_RISING;
-		m_state.canAirJump = false;
+		actions.movement.jumpStarted = true;
+		actions.movement.airJumpStarted = true;
+		m_state.vertical = VerticalState::Rising;
+		m_state.jump.canAirJump = false;
 	}
 }
 
@@ -132,24 +126,23 @@ void PlayerStateManager::TryStartDash(
 	if (actions.AnyStarted() ||
 		!allowsDash ||
 		m_state.IsDashing() ||
-		m_state.dashCooldown > 0.f ||
-		(!m_state.IsGrounded() && !m_state.canAirDash))
+		m_state.dash.cooldownRemaining > 0.f ||
+		(!m_state.IsGrounded() && !m_state.dash.canAirDash))
 	{
 		return;
 	}
 
 	if (!m_state.IsGrounded())
 	{
-		m_state.canAirDash = false;
+		m_state.dash.canAirDash = false;
 	}
 
-	m_state.movementMode = MOVEMENT_DASHING;
-	m_state.dashDirection = m_state.facingDirection;
-	m_state.dashTimer = DASH_DURATION;
-	m_state.dashCooldown = DASH_COOLDOWN;
+	m_state.dash.mode = MovementMode::Dashing;
+	m_state.dash.direction = m_state.input.facingDirection;
+	m_state.dash.timeRemaining = PlayerConstants::DEFAULTS.abilities.dashDuration;
+	m_state.dash.cooldownRemaining = PlayerConstants::DEFAULTS.abilities.dashCooldown;
 
-	actions.dashStarted = true;
-	actions.dashDirection = m_state.dashDirection;
+	actions.movement.dashStarted = true;
 }
 
 void PlayerStateManager::TryStartHeal(
@@ -157,13 +150,15 @@ void PlayerStateManager::TryStartHeal(
 	PlayerStateActions& actions
 )
 {
-	if (!canHeal || actions.healStarted || m_state.healCooldown > 0.f)
+	if (!canHeal ||
+		actions.abilities.healStarted ||
+		m_state.abilities.healCooldownRemaining > 0.f)
 	{
 		return;
 	}
 
-	m_state.healCooldown = HEAL_COOLDOWN;
-	actions.healStarted = true;
+	m_state.abilities.healCooldownRemaining = PlayerConstants::DEFAULTS.abilities.healCooldown;
+	actions.abilities.healStarted = true;
 }
 
 void PlayerStateManager::UpdateTimers(
@@ -171,20 +166,23 @@ void PlayerStateManager::UpdateTimers(
 	const bool dashStartedThisFrame
 )
 {
-	m_state.healCooldown = std::max(0.f, m_state.healCooldown - dt);
+	m_state.abilities.healCooldownRemaining =
+		std::max(0.f, m_state.abilities.healCooldownRemaining - dt);
 
 	if (dashStartedThisFrame)
 	{
 		return;
 	}
 
-	m_state.dashCooldown = std::max(0.f, m_state.dashCooldown - dt);
+	m_state.dash.cooldownRemaining =
+		std::max(0.f, m_state.dash.cooldownRemaining - dt);
 
 	if (m_state.IsDashing())
 	{
-		m_state.dashTimer = std::max(0.f, m_state.dashTimer - dt);
+		m_state.dash.timeRemaining =
+			std::max(0.f, m_state.dash.timeRemaining - dt);
 
-		if (m_state.dashTimer <= 0.f)
+		if (m_state.dash.timeRemaining <= 0.f)
 		{
 			StopDash();
 		}
@@ -198,24 +196,24 @@ void PlayerStateManager::ApplyPhysicsResult(
 {
 	if (isGrounded)
 	{
-		m_state.verticalState = VERTICAL_GROUNDED;
-		m_state.canAirJump = true;
-		m_state.canAirDash = true;
+		m_state.vertical = VerticalState::Grounded;
+		m_state.jump.canAirJump = true;
+		m_state.dash.canAirDash = true;
 	}
-	else if (verticalVelocity < -VERTICAL_SPEED_THRESHOLD)
+	else if (verticalVelocity < -PlayerConstants::DEFAULTS.movement.verticalSpeedThreshold)
 	{
-		m_state.verticalState = VERTICAL_RISING;
+		m_state.vertical = VerticalState::Rising;
 	}
 	else
 	{
-		m_state.verticalState = VERTICAL_FALLING;
+		m_state.vertical = VerticalState::Falling;
 	}
 }
 
 void PlayerStateManager::StopDash()
 {
-	m_state.movementMode = MOVEMENT_NORMAL;
-	m_state.dashTimer = 0.f;
+	m_state.dash.mode = MovementMode::Normal;
+	m_state.dash.timeRemaining = 0.f;
 }
 
 const PlayerState& PlayerStateManager::GetState() const

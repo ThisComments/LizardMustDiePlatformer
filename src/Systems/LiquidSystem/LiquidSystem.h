@@ -9,7 +9,6 @@ struct LiquidResult
 {
 	bool isInLiquid = false;
 	MovementModifiers modifiers;
-	int contactDamage = 0;
 };
 
 class LiquidSystem

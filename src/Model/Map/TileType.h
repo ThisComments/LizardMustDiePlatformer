@@ -1,8 +1,5 @@
 #pragma once
 
-#include <cstddef>
-#include <cstdint>
-
 enum class TileType: int
 {
 	Empty = 0,
@@ -18,7 +15,9 @@ enum class TileType: int
 	WoodWallBg = 10,
 	StoneWallBg = 11,
 	Barrier = 12,
-	WoodWindow = 13
+	WoodWindow = 13,
+	LizardTechBg = 14,
+	FloatingIceSpike = 15,
 };
 
-constexpr int TILE_TYPE_COUNT = 14;
+constexpr int TILE_TYPE_COUNT = 16;

@@ -17,12 +17,12 @@ MapRenderer::MapRenderer(ResourceManager& resources)
 	for (std::size_t index = 0; index < m_tileSprites.size(); ++index)
 	{
 		const TileProperties& properties = GetTileProperties(static_cast<TileType>(index));
-		if (properties.texturePath == nullptr)
+		if (properties.visual.texturePath == nullptr)
 		{
 			continue;
 		}
 
-		const sf::Texture& texture = resources.GetTexture(properties.texturePath);
+		const sf::Texture& texture = resources.GetTexture(properties.visual.texturePath);
 		const sf::Vector2f textureSize(texture.getSize());
 
 		sf::Sprite sprite(texture);
@@ -30,7 +30,7 @@ MapRenderer::MapRenderer(ResourceManager& resources)
 			static_cast<float>(TILE_SIZE) / textureSize.x,
 			static_cast<float>(TILE_SIZE) / textureSize.y
 		});
-		if (properties.isBackground)
+		if (properties.visual.isBackground)
 		{
 			sprite.setColor(BACKGROUND_TILE_TINT);
 		}
@@ -83,11 +83,11 @@ void MapRenderer::DrawPass(
 			}
 
 			const TileProperties& properties = GetTileProperties(tile);
-			if (pass == PASS_SOLIDS && properties.isLiquid)
+			if (pass == PASS_SOLIDS && properties.liquid)
 			{
 				continue;
 			}
-			if (pass == PASS_LIQUIDS && !properties.isLiquid)
+			if (pass == PASS_LIQUIDS && !properties.liquid)
 			{
 				continue;
 			}

@@ -11,6 +11,7 @@
 #include "Audio/AudioManager.h"
 #include "Resources/ProjectPaths.h"
 #include "Resources/ResourceManager.h"
+#include "Screens/LevelId.h"
 #include "Screens/Screen.h"
 #include "Screens/ScreenCommand.h"
 
@@ -23,6 +24,7 @@ private:
 	const sf::Font& m_font;
 	sf::Vector2f m_screenSize;
 	std::vector<std::unique_ptr<Screen>> m_stack;
+	LevelId m_currentLevel;
 	bool m_exitRequested;
 
 	std::unique_ptr<Screen> CreateMainMenu() const;
@@ -31,6 +33,8 @@ private:
 	std::unique_ptr<Screen> CreatePause() const;
 	std::unique_ptr<Screen> CreateGameOver(bool isVictory) const;
 
+	bool IsFinalLevel() const;
+	void NextLevel();
 	void Apply(ScreenCommand command);
 	void Push(std::unique_ptr<Screen> screen);
 	void Pop();

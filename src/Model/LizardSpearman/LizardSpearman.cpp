@@ -40,17 +40,17 @@ namespace
 		config.deathDuration = SPEARMAN_DEATH_DURATION;
 		config.initialVisualId = VISUAL_SPEARMAN_IDLE;
 
-		config.weaponSpec.damage = SPEAR_DAMAGE;
-		config.weaponSpec.attackRange = SPEAR_RANGE;
-		config.weaponSpec.hitboxSize = SPEAR_HITBOX_SIZE;
-		config.weaponSpec.anchorOffset = SPEAR_ANCHOR_OFFSET;
-		config.weaponSpec.knockback = SPEAR_KNOCKBACK;
-		config.weaponSpec.cooldown = SPEAR_COOLDOWN;
-		config.weaponSpec.attackDuration = SPEAR_ATTACK_DURATION;
-		config.weaponSpec.activeStartTime = SPEAR_ACTIVE_START;
-		config.weaponSpec.activeEndTime = SPEAR_ACTIVE_END;
-		config.weaponSpec.idleVisualId = VISUAL_SPEAR_IDLE;
-		config.weaponSpec.attackVisualId = VISUAL_SPEAR_ATTACK;
+		config.weaponSpec.damage.amount = SPEAR_DAMAGE;
+		config.weaponSpec.geometry.range = SPEAR_RANGE;
+		config.weaponSpec.geometry.hitboxSize = SPEAR_HITBOX_SIZE;
+		config.weaponSpec.geometry.anchorOffset = SPEAR_ANCHOR_OFFSET;
+		config.weaponSpec.damage.knockback = SPEAR_KNOCKBACK;
+		config.weaponSpec.timing.cooldown = SPEAR_COOLDOWN;
+		config.weaponSpec.timing.duration = SPEAR_ATTACK_DURATION;
+		config.weaponSpec.timing.activeStart = SPEAR_ACTIVE_START;
+		config.weaponSpec.timing.activeEnd = SPEAR_ACTIVE_END;
+		config.weaponSpec.visuals.idle = VISUAL_SPEAR_IDLE;
+		config.weaponSpec.visuals.attack = VISUAL_SPEAR_ATTACK;
 		return config;
 	}
 }

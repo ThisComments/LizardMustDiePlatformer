@@ -10,6 +10,7 @@ enum class ScreenCommand : std::uint8_t
 	Pause,
 	Resume,
 	Restart,
+	NextLvl,
 	ReturnToMenu,
 	Exit,
 	Victory,
