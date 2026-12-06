@@ -1,6 +1,7 @@
 #include "Model/Actor/Actor.h"
 
 #include <algorithm>
+#include <utility>
 
 #include "World/EntityContext.h"
 
@@ -16,21 +17,21 @@ namespace
 
 Actor::Actor(
 	const sf::Vector2f startPosition,
-	const sf::Vector2f hitboxSize,
-	const int initialMaxHealth,
+	const ActorBodyTuning& body,
 	const ActorTeam initialTeam,
-	const VisualId initialVisualId,
-	const float initialInvulnerabilityDuration
+	Weapon initialWeapon,
+	const VisualId initialVisualId
 )
 	: 	Entity(initialVisualId),
 		position(startPosition),
-		collisionSize(hitboxSize),
+		collisionSize(body.collisionSize),
 		velocity({ 0.f, 0.f }),
 		facingDirection(1.f),
 		team(initialTeam),
-		health(std::max(1, initialMaxHealth)),
-		maxHealth(std::max(1, initialMaxHealth)),
-		invulnerabilityDuration(std::max(0.f, initialInvulnerabilityDuration)),
+		weapon(std::move(initialWeapon)),
+		health(std::max(1, body.maxHealth)),
+		maxHealth(std::max(1, body.maxHealth)),
+		invulnerabilityDuration(std::max(0.f, body.invulnerabilityDuration)),
 		invulnerabilityTimer(0.f),
 		healFlashTimer(0.f),
 		hitWallThisStep(false)
@@ -121,11 +122,6 @@ float Actor::GetFacingDirection() const
 }
 
 Weapon& Actor::GetWeapon()
-{
-	return weapon;
-}
-
-const Weapon& Actor::GetWeapon() const
 {
 	return weapon;
 }
@@ -369,7 +365,7 @@ void Actor::OnTileDamage(const int amount, EntityContext& context)
 	}
 	if (team == AT_ENEMY)
 	{
-		context.events.push_back({ EVENT_ENEMY_DAMAGED, amount });
+		context.events.push_back({ EVENT_LIZARD_DAMAGED, amount });
 	}
 }
 

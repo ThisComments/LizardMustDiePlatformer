@@ -6,6 +6,7 @@
 #include <SFML/Graphics/Rect.hpp>
 #include <SFML/System/Vector2.hpp>
 
+#include "Model/Actor/ActorTuning.h"
 #include "Model/Entity/Entity.h"
 #include "Model/Player/EnvironmentState.h"
 #include "Model/Weapon/Weapon.h"
@@ -79,11 +80,10 @@ protected:
 public:
 	Actor(
 		sf::Vector2f startPosition,
-		sf::Vector2f hitboxSize,
-		int initialMaxHealth,
+		const ActorBodyTuning& body,
 		ActorTeam initialTeam,
-		VisualId initialVisualId = VISUAL_NONE,
-		float initialInvulnerabilityDuration = 1.f
+		Weapon initialWeapon = Weapon(),
+		VisualId initialVisualId = VISUAL_NONE
 	);
 
 	sf::Vector2f GetPosition() const override;
@@ -104,7 +104,6 @@ public:
 	ActorTeam GetTeam() const;
 	float GetFacingDirection() const;
 	Weapon& GetWeapon();
-	const Weapon& GetWeapon() const;
 	std::optional<sf::FloatRect> GetAttackHitbox() const;
 
 	bool TakeDamage(int amount);

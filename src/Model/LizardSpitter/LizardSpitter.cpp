@@ -2,72 +2,21 @@
 
 #include <cmath>
 #include <memory>
+#include <utility>
 
 #include "Model/Projectile/Projectile.h"
 #include "World/EntityContext.h"
 
-namespace
-{
-	constexpr sf::Vector2f SPITTER_HITBOX_SIZE = { 42.f, 74.f };
-	constexpr int SPITTER_MAX_HEALTH = 55;
-	constexpr float SPITTER_PATROL_SPEED = 85.f;
-	constexpr float SPITTER_RETREAT_SPEED = 135.f;
-	constexpr float SPITTER_ACCELERATION = 1200.f;
-	constexpr float SPITTER_AGGRO_RANGE = 560.f;
-	constexpr float SPITTER_VERTICAL_TOLERANCE = 240.f;
-	constexpr float SPITTER_MIN_DISTANCE = 200.f;
-	constexpr float SPITTER_DEATH_DURATION = 0.6f;
-	constexpr float WALK_SPEED_THRESHOLD = 10.f;
-	constexpr float PATROL_SPAN_THRESHOLD = 8.f;
-	constexpr float GRAVITY_RELEASE_MULTIPLIER = 1.f;
-
-	constexpr int ACID_DAMAGE = 15;
-	constexpr float ACID_PROJECTILE_SPEED = 420.f;
-	constexpr sf::Vector2f ACID_PROJECTILE_SIZE = { 22.f, 16.f };
-	constexpr sf::Vector2f SPITTER_WEAPON_ANCHOR_OFFSET = { 18.f, -10.f };
-	constexpr sf::Vector2f ACID_KNOCKBACK = { 170.f, -100.f };
-	constexpr float SPITTER_COOLDOWN = 2.15f;
-	constexpr float SPITTER_ATTACK_DURATION = 0.56f;
-	constexpr float SPITTER_PROJECTILE_SPAWN_TIME = 0.26f;
-
-	EnemyConfig BuildSpitterConfig()
-	{
-		EnemyConfig config;
-		config.hitboxSize = SPITTER_HITBOX_SIZE;
-		config.maxHealth = SPITTER_MAX_HEALTH;
-		config.aggroRange = SPITTER_AGGRO_RANGE;
-		config.verticalAggroTolerance = SPITTER_VERTICAL_TOLERANCE;
-		config.deathDuration = SPITTER_DEATH_DURATION;
-		config.initialVisualId = VISUAL_SPITTER_IDLE;
-
-		config.weaponSpec.damage.amount = ACID_DAMAGE;
-		config.weaponSpec.geometry.range = SPITTER_AGGRO_RANGE;
-		config.weaponSpec.geometry.hitboxSize = { 0.f, 0.f };
-		config.weaponSpec.geometry.anchorOffset = SPITTER_WEAPON_ANCHOR_OFFSET;
-		config.weaponSpec.damage.knockback = ACID_KNOCKBACK;
-		config.weaponSpec.timing.cooldown = SPITTER_COOLDOWN;
-		config.weaponSpec.timing.duration = SPITTER_ATTACK_DURATION;
-		config.weaponSpec.timing.activeStart = 0.f;
-		config.weaponSpec.timing.activeEnd = 0.f;
-		config.weaponSpec.projectile.spawnTime = SPITTER_PROJECTILE_SPAWN_TIME;
-		config.weaponSpec.visuals.idle = VISUAL_SPITTER_WEAPON_IDLE;
-		config.weaponSpec.visuals.attack = VISUAL_SPITTER_WEAPON_ATTACK;
-		return config;
-	}
-}
-
 LizardSpitter::LizardSpitter(
 	const sf::Vector2f startPosition,
 	const float minPatrolX,
-	const float maxPatrolX
+	const float maxPatrolX,
+	const SpitterTuning& tuning,
+	Weapon initialWeapon
 )
-	: 	Enemy(startPosition, minPatrolX, maxPatrolX, BuildSpitterConfig())
+	: 	Enemy(startPosition, minPatrolX, maxPatrolX, tuning.base, std::move(initialWeapon)),
+		m_tuning(tuning)
 {
-}
-
-float LizardSpitter::GetCollisionHeight()
-{
-	return SPITTER_HITBOX_SIZE.y;
 }
 
 void LizardSpitter::SpawnAcidProjectile(EntityContext& context)
@@ -85,18 +34,23 @@ void LizardSpitter::SpawnAcidProjectile(EntityContext& context)
 		direction = { facingDirection, 0.f };
 	}
 
+	const ProjectileSpec projectileSpec = {
+		weapon.GetProjectileSize(),
+		weapon.GetDamage(),
+		weapon.GetKnockback(),
+		weapon.GetProjectileLifetime(),
+		AT_ENEMY,
+		weapon.GetProjectileVisualId()
+	};
+
 	context.spawnQueue.push_back(
 		std::make_unique<Projectile>(
 			spawnPos,
-			direction * ACID_PROJECTILE_SPEED,
-			ACID_PROJECTILE_SIZE,
-			ACID_DAMAGE,
-			ACID_KNOCKBACK,
-			AT_ENEMY,
-			VISUAL_ACID_PROJECTILE
+			direction * weapon.GetProjectileSpeed(),
+			projectileSpec
 		)
 	);
-	context.events.push_back({ EVENT_SPITTER_ATTACK, 0 });
+	context.events.push_back({ EVENT_WEAPON_SOUND, 0, weapon.GetSoundEffect() });
 }
 
 void LizardSpitter::UpdateAI(const float dt, EntityContext& context)
@@ -107,7 +61,7 @@ void LizardSpitter::UpdateAI(const float dt, EntityContext& context)
 	}
 
 	float moveDirection = 0.f;
-	float maxSpeed = SPITTER_PATROL_SPEED;
+	float maxSpeed = m_tuning.base.movement.maxSpeed;
 
 	if (weapon.IsAttacking())
 	{
@@ -124,7 +78,7 @@ void LizardSpitter::UpdateAI(const float dt, EntityContext& context)
 			weapon.TryStartAttack();
 			enemyState = ES_ATTACK;
 		}
-		else if (horizontalDistance < SPITTER_MIN_DISTANCE)
+		else if (horizontalDistance < m_tuning.minDistance)
 		{
 			const float retreatDirection = -facingDirection;
 			const bool withinBounds =
@@ -137,7 +91,7 @@ void LizardSpitter::UpdateAI(const float dt, EntityContext& context)
 			{
 				enemyState = ES_PATROL;
 				moveDirection = retreatDirection;
-				maxSpeed = SPITTER_RETREAT_SPEED;
+				maxSpeed = m_tuning.retreatSpeed;
 			}
 			else
 			{
@@ -149,7 +103,7 @@ void LizardSpitter::UpdateAI(const float dt, EntityContext& context)
 			enemyState = ES_IDLE;
 		}
 	}
-	else if (patrolMaxX - patrolMinX > PATROL_SPAN_THRESHOLD)
+	else if (HasPatrolSpan())
 	{
 		enemyState = ES_PATROL;
 		UpdatePatrolDirection(context.map);
@@ -161,44 +115,5 @@ void LizardSpitter::UpdateAI(const float dt, EntityContext& context)
 		enemyState = ES_IDLE;
 	}
 
-	ApplyHorizontalMovement(
-		moveDirection,
-		environment.movementModifiers.movementSpeedScale,
-		maxSpeed,
-		SPITTER_ACCELERATION,
-		environment.groundFriction,
-		environment.isGrounded,
-		dt
-	);
-	ApplyGravity(
-		environment.gravity,
-		environment.movementModifiers.gravityScale,
-		GRAVITY_RELEASE_MULTIPLIER,
-		false,
-		environment.isGrounded,
-		dt
-	);
-}
-
-void LizardSpitter::UpdateVisualState()
-{
-	if (enemyState == ES_DEAD)
-	{
-		visualId = VISUAL_SPITTER_DEATH;
-		return;
-	}
-
-	visualId = std::abs(velocity.x) > WALK_SPEED_THRESHOLD
-		? VISUAL_SPITTER_WALK
-		: VISUAL_SPITTER_IDLE;
-}
-
-WorldEventType LizardSpitter::GetAlertEventType() const
-{
-	return EVENT_SPITTER_ALERT;
-}
-
-WorldEventType LizardSpitter::GetDeathEventType() const
-{
-	return EVENT_SPITTER_DIED;
+	ApplyMovementPhysics(moveDirection, maxSpeed, dt);
 }

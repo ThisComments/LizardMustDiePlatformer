@@ -3,19 +3,24 @@
 #include <algorithm>
 #include <cmath>
 #include <stdexcept>
+#include <utility>
 
-#include "Model/Player/PlayerConstants.h"
 #include "World/EntityContext.h"
 
-Player::Player(const sf::Vector2f startPosition)
+Player::Player(
+	const sf::Vector2f startPosition,
+	const PlayerTuning& playerTuning,
+	Weapon initialWeapon
+)
 	: 	Actor(
 			startPosition,
-			PlayerConstants::DEFAULTS.body.collisionSize,
-			PlayerConstants::DEFAULTS.body.maxHealth,
+			playerTuning.body,
 			AT_PLAYER,
-			VISUAL_HERO_IDLE,
-			PlayerConstants::DEFAULTS.body.invulnerabilityDuration
-		)
+			std::move(initialWeapon),
+			playerTuning.visuals.idle
+		),
+		m_tuning(playerTuning),
+		m_stateManager(playerTuning)
 {
 	SetModifiers(m_modifiers);
 }
@@ -40,19 +45,16 @@ void Player::Update(const float dt, EntityContext& context)
 	}
 	if (actions.movement.dashStarted)
 	{
+		context.events.push_back({ EVENT_PLAYER_DASHED, 0 });
 		weapon.CancelAttack();
 	}
 	if (actions.combat.attackStarted && IsAlive() && weapon.TryStartAttack())
 	{
-		context.events.push_back({ EVENT_PLAYER_ATTACK, 0 });
+		context.events.push_back({ EVENT_WEAPON_SOUND, 0, weapon.GetSoundEffect() });
 	}
-	if (actions.abilities.healStarted &&
-		Heal(PlayerConstants::DEFAULTS.abilities.healAmount))
+	if (actions.abilities.healStarted && Heal(m_tuning.abilities.healAmount))
 	{
-		context.events.push_back({
-			EVENT_PLAYER_HEALED,
-			PlayerConstants::DEFAULTS.abilities.healAmount
-		});
+		context.events.push_back({ EVENT_PLAYER_HEALED, m_tuning.abilities.healAmount });
 	}
 
 	ApplyPhysicsStep(dt, context);
@@ -76,11 +78,11 @@ void Player::ApplySpeedBoost(const float multiplier, const float duration)
 	m_temporaryEffects.speedBoostRemaining = duration;
 }
 
-void Player::SetModifiers(const PlayerModifiers& modifiers)
+void Player::SetModifiers(const PlayerModifiers& playerModifiers)
 {
-	const WeaponModifiers& attack = modifiers.attack;
-	if (!std::isfinite(modifiers.movement.speedScale) ||
-		modifiers.movement.speedScale <= 0.f ||
+	const WeaponModifiers& attack = playerModifiers.attack;
+	if (!std::isfinite(playerModifiers.movement.speedScale) ||
+		playerModifiers.movement.speedScale <= 0.f ||
 		!std::isfinite(attack.damageScale) ||
 		attack.damageScale < 0.f ||
 		!std::isfinite(attack.attackSpeedScale) ||
@@ -93,10 +95,8 @@ void Player::SetModifiers(const PlayerModifiers& modifiers)
 		throw std::invalid_argument("Player modifier scales must be finite and greater than zero");
 	}
 
-	m_modifiers = modifiers;
-	WeaponSpec weaponSpec = PlayerConstants::DEFAULTS.weapon;
-	weaponSpec.modifiers = m_modifiers.attack;
-	weapon.SetSpec(weaponSpec);
+	m_modifiers = playerModifiers;
+	weapon.SetModifiers(m_modifiers.attack);
 }
 
 const PlayerModifiers& Player::GetModifiers() const
@@ -139,7 +139,7 @@ PlayerStateActions Player::UpdateVelocity(const float dt)
 
 	if (state.IsDashing())
 	{
-		velocity.x = state.dash.direction * PlayerConstants::DEFAULTS.movement.dashSpeed;
+		velocity.x = state.dash.direction * m_tuning.abilities.dashSpeed;
 		velocity.y = 0.f;
 		facingDirection = state.dash.direction;
 	}
@@ -156,8 +156,8 @@ PlayerStateActions Player::UpdateVelocity(const float dt)
 			environment.movementModifiers.movementSpeedScale *
 				m_modifiers.movement.speedScale *
 				m_temporaryEffects.speedBoostScale,
-			PlayerConstants::DEFAULTS.movement.maxSpeed,
-			PlayerConstants::DEFAULTS.movement.acceleration,
+			m_tuning.movement.maxSpeed,
+			m_tuning.movement.acceleration,
 			environment.groundFriction,
 			wasGrounded,
 			dt
@@ -165,7 +165,7 @@ PlayerStateActions Player::UpdateVelocity(const float dt)
 		ApplyGravity(
 			environment.gravity,
 			environment.movementModifiers.gravityScale,
-			PlayerConstants::DEFAULTS.movement.jumpReleaseGravityMultiplier,
+			m_tuning.jump.jumpReleaseGravityMultiplier,
 			state.jump.isHeld,
 			wasGrounded,
 			dt
@@ -173,7 +173,7 @@ PlayerStateActions Player::UpdateVelocity(const float dt)
 
 		if (actions.movement.jumpStarted)
 		{
-			velocity.y = PlayerConstants::DEFAULTS.movement.jumpSpeed;
+			velocity.y = m_tuning.jump.jumpSpeed;
 		}
 	}
 
@@ -207,14 +207,14 @@ void Player::UpdateVisualState()
 {
 	if (m_stateManager.GetState().IsGrounded())
 	{
-		visualId = std::abs(velocity.x) > PlayerConstants::DEFAULTS.visuals.runSpeedThreshold
-			? VISUAL_HERO_RUN
-			: VISUAL_HERO_IDLE;
+		visualId = std::abs(velocity.x) > m_tuning.movement.moveAnimationThreshold
+			? m_tuning.visuals.run
+			: m_tuning.visuals.idle;
 	}
 	else
 	{
-		visualId = velocity.y < -PlayerConstants::DEFAULTS.visuals.riseSpeedThreshold
-			? VISUAL_HERO_JUMP
-			: VISUAL_HERO_FALL;
+		visualId = velocity.y < -m_tuning.jump.riseAnimationThreshold
+			? m_tuning.visuals.jump
+			: m_tuning.visuals.fall;
 	}
 }

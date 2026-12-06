@@ -7,6 +7,16 @@
 #include "Model/Entity/Entity.h"
 #include "Model/Map/Map.h"
 
+struct ProjectileSpec
+{
+	sf::Vector2f hitboxSize = { 0.f, 0.f };
+	int damage = 0;
+	sf::Vector2f knockback = { 0.f, 0.f };
+	float lifetime = 4.f;
+	ActorTeam ownerTeam = AT_ENEMY;
+	VisualId visualId = VISUAL_NONE;
+};
+
 class Projectile final : public Entity
 {
 private:
@@ -25,11 +35,7 @@ public:
 	Projectile(
 		sf::Vector2f startPosition,
 		sf::Vector2f initialVelocity,
-		sf::Vector2f size,
-		int projectileDamage,
-		sf::Vector2f hitKnockback,
-		ActorTeam sourceTeam,
-		VisualId initialVisualId
+		const ProjectileSpec& spec
 	);
 
 	void Update(float dt, EntityContext& context) override;

@@ -1,6 +1,6 @@
 [volume]
 master = 100
-music = 25
+music = 0
 effects = 85
 
 [music]
@@ -26,60 +26,41 @@ file = "assets/audio/music/Lastfragment_-РУСЫ-ПРОТИВ-ЯЩЕРОВ-SLAV
 [sounds.hero_jump]
 file = "assets/audio/effects/hero_jump.wav"
 volume = 100
-voices = 2
+voices = 1
 
-[sounds.hero_attack]
-file = "assets/audio/effects/hero_attack.wav"
+[sounds.hero_dash]
+file = "assets/audio/effects/hero_dash.wav"
 volume = 100
-voices = 2
-
-[sounds.collect]
-file = "assets/audio/effects/collect.wav"
-volume = 100
-voices = 4
-
-[sounds.hero_damage]
-file = "assets/audio/effects/hero_damage.wav"
-volume = 100
-voices = 2
+voices = 1
 
 [sounds.hero_heal]
 file = "assets/audio/effects/baikal_heal.wav"
 volume = 100
 voices = 1
 
-[sounds.enemy_damage]
-file = "assets/audio/effects/lizard_damage.wav"
+[sounds.collect]
+file = "assets/audio/effects/collect.wav"
+volume = 100
+voices = 4
+
+[sounds.melee_hit]
+file = "assets/audio/effects/melee_hit.wav"
 volume = 100
 voices = 2
 
-[sounds.spearman_alert]
-file = "assets/audio/effects/spearman_growl.wav"
+[sounds.axe_hit]
+file = "assets/audio/effects/axe_hit.wav"
 volume = 100
-voices = 3
+voices = 2
 
-[sounds.spearman_attack]
-file = "assets/audio/effects/spear_thrust.wav"
-volume = 100
-voices = 4
 
-[sounds.spearman_death]
-file = "assets/audio/effects/spearman_death.wav"
+[sounds.spear_hit]
+file = "assets/audio/effects/spear_hit.wav"
 volume = 100
 voices = 4
 
-[sounds.spitter_alert]
-file = "assets/audio/effects/spitter_hiss.wav"
-volume = 100
-voices = 3
-
-[sounds.spitter_attack]
+[sounds.acid_spit]
 file = "assets/audio/effects/acid_spit.wav"
-volume = 100
-voices = 4
-
-[sounds.spitter_death]
-file = "assets/audio/effects/spitter_death.wav"
 volume = 100
 voices = 4
 
@@ -92,3 +73,93 @@ voices = 1
 file = "assets/audio/effects/defeat.wav"
 volume = 100
 voices = 1
+
+[sounds.lizard_alert_1]
+file = "assets/audio/effects/lizard_alert_1.wav"
+volume = 100
+voices = 2
+
+[sounds.lizard_alert_2]
+file = "assets/audio/effects/lizard_alert_2.wav"
+volume = 100
+voices = 2
+
+[sounds.lizard_alert_3]
+file = "assets/audio/effects/lizard_alert_3.wav"
+volume = 100
+voices = 2
+
+[sounds.lizard_alert_4]
+file = "assets/audio/effects/lizard_alert_4.wav"
+volume = 100
+voices = 2
+
+[sounds.lizard_alert_5]
+file = "assets/audio/effects/lizard_alert_5.wav"
+volume = 100
+voices = 2
+
+[sounds.lizard_alert_6]
+file = "assets/audio/effects/lizard_alert_6.wav"
+volume = 100
+voices = 2
+
+[sounds.lizard_alert_7]
+file = "assets/audio/effects/lizard_alert_7.wav"
+volume = 100
+voices = 2
+
+[sounds.lizard_alert_8]
+file = "assets/audio/effects/lizard_alert_8.wav"
+volume = 100
+voices = 2
+
+[sounds.lizard_alert_9]
+file = "assets/audio/effects/lizard_alert_9.wav"
+volume = 100
+voices = 2
+
+[sounds.lizard_alert_10]
+file = "assets/audio/effects/lizard_alert_10.wav"
+volume = 100
+voices = 2
+
+[sounds.lizard_alert_11]
+file = "assets/audio/effects/lizard_alert_11.wav"
+volume = 100
+voices = 2
+
+[sounds.lizard_alert_12]
+file = "assets/audio/effects/lizard_alert_12.wav"
+volume = 100
+voices = 2
+
+[sounds.lizard_death_1]
+file = "assets/audio/effects/lizard_death_1.wav"
+volume = 100
+voices = 2
+
+[sounds.lizard_death_2]
+file = "assets/audio/effects/lizard_death_2.wav"
+volume = 100
+voices = 2
+
+[sounds.lizard_death_3]
+file = "assets/audio/effects/lizard_death_3.wav"
+volume = 100
+voices = 2
+
+[sounds.lizard_death_4]
+file = "assets/audio/effects/lizard_death_4.wav"
+volume = 100
+voices = 2
+
+[sounds.lizard_death_5]
+file = "assets/audio/effects/lizard_death_5.wav"
+volume = 100
+voices = 2
+
+[sounds.lizard_death_6]
+file = "assets/audio/effects/lizard_death_6.wav"
+volume = 100
+voices = 2

@@ -2,6 +2,7 @@
 
 #include <cstdint>
 #include <optional>
+#include <string>
 #include <vector>
 
 #include <SFML/Graphics/Rect.hpp>
@@ -45,6 +46,10 @@ struct WeaponSpec
 	struct Projectile
 	{
 		float spawnTime = -1.f;
+		float speed = 0.f;
+		sf::Vector2f hitboxSize = { 0.f, 0.f };
+		float lifetime = 4.f;
+		VisualId visualId = VISUAL_NONE;
 	} projectile;
 
 	struct Visuals
@@ -53,7 +58,10 @@ struct WeaponSpec
 		VisualId attack = VISUAL_NONE;
 	} visuals;
 
-	WeaponModifiers modifiers;
+	struct Audio
+	{
+		const char* soundEffect = "";
+	} audio;
 };
 
 struct WeaponState
@@ -81,14 +89,18 @@ struct WeaponState
 class Weapon
 {
 private:
-	WeaponSpec spec;
-	WeaponState state;
+	WeaponSpec m_spec;
+	WeaponState m_state;
+	WeaponModifiers m_modifiers;
+	std::string m_soundEffect;
 
 public:
 	Weapon();
 	explicit Weapon(const WeaponSpec& weaponSpec);
 
 	void SetSpec(const WeaponSpec& weaponSpec);
+	void SetModifiers(const WeaponModifiers& attackModifiers);
+
 	bool IsEquipped() const;
 	bool CanAttack() const;
 	bool TryStartAttack();
@@ -108,10 +120,15 @@ public:
 		float facingDirection
 	) const;
 	VisualId GetCurrentVisualId() const;
+	const std::string& GetSoundEffect() const;
 
 	int GetDamage() const;
 	float GetAttackRange() const;
 	sf::Vector2f GetKnockback() const;
+	float GetProjectileSpeed() const;
+	sf::Vector2f GetProjectileSize() const;
+	float GetProjectileLifetime() const;
+	VisualId GetProjectileVisualId() const;
 	std::uint64_t GetAttackId() const;
 
 	bool HasHitTarget(const Entity* target) const;

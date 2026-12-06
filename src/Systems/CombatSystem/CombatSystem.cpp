@@ -136,7 +136,7 @@ void CombatSystem::ApplyHit(
 		return;
 	}
 
-	events.push_back({ EVENT_ENEMY_DAMAGED, damage });
+	events.push_back({ EVENT_LIZARD_DAMAGED, damage });
 
 	if (!target.IsAlive())
 	{

@@ -9,6 +9,13 @@
 #include "Model/Entity/Entity.h"
 #include "Model/Entity/Triggerable.h"
 
+struct CollectibleSpec
+{
+	sf::Vector2f hitboxSize = { 40.f, 40.f };
+	VisualId visualId = VISUAL_NONE;
+	CollectibleEffect effect;
+};
+
 class Collectible final : public Entity, public Triggerable
 {
 private:
@@ -18,12 +25,7 @@ private:
 	bool m_collected;
 
 public:
-	Collectible(
-		sf::Vector2f startPosition,
-		sf::Vector2f hitboxSize,
-		VisualId initialVisualId,
-		const CollectibleEffect& initialEffect
-	);
+	Collectible(sf::Vector2f startPosition, const CollectibleSpec& spec);
 
 	Collectible(
 		sf::Vector2f startPosition,

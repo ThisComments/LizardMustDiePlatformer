@@ -2,7 +2,10 @@
 
 #include <algorithm>
 
-#include "Model/Player/PlayerConstants.h"
+PlayerStateManager::PlayerStateManager(const PlayerTuning& playerTuning)
+	: 	m_tuning(playerTuning)
+{
+}
 
 void PlayerStateManager::PushInput(const PlayerInputEvent& event)
 {
@@ -139,8 +142,8 @@ void PlayerStateManager::TryStartDash(
 
 	m_state.dash.mode = MovementMode::Dashing;
 	m_state.dash.direction = m_state.input.facingDirection;
-	m_state.dash.timeRemaining = PlayerConstants::DEFAULTS.abilities.dashDuration;
-	m_state.dash.cooldownRemaining = PlayerConstants::DEFAULTS.abilities.dashCooldown;
+	m_state.dash.timeRemaining = m_tuning.abilities.dashDuration;
+	m_state.dash.cooldownRemaining = m_tuning.abilities.dashCooldown;
 
 	actions.movement.dashStarted = true;
 }
@@ -157,7 +160,7 @@ void PlayerStateManager::TryStartHeal(
 		return;
 	}
 
-	m_state.abilities.healCooldownRemaining = PlayerConstants::DEFAULTS.abilities.healCooldown;
+	m_state.abilities.healCooldownRemaining = m_tuning.abilities.healCooldown;
 	actions.abilities.healStarted = true;
 }
 
@@ -200,7 +203,7 @@ void PlayerStateManager::ApplyPhysicsResult(
 		m_state.jump.canAirJump = true;
 		m_state.dash.canAirDash = true;
 	}
-	else if (verticalVelocity < -PlayerConstants::DEFAULTS.movement.verticalSpeedThreshold)
+	else if (verticalVelocity < -m_tuning.jump.verticalSpeedThreshold)
 	{
 		m_state.vertical = VerticalState::Rising;
 	}

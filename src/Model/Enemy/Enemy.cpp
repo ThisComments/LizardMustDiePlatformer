@@ -2,17 +2,17 @@
 
 #include <algorithm>
 #include <cmath>
+#include <utility>
 
 #include "Model/Map/Map.h"
 #include "World/EntityContext.h"
 
 namespace
 {
-	constexpr float ENEMY_INVULNERABILITY_DURATION = 0.22f;
-	constexpr float ALERT_REPEAT_COOLDOWN = 6.f;
 	constexpr float LEDGE_PROBE_FORWARD_OFFSET = 6.f;
 	constexpr float LEDGE_PROBE_DOWN_OFFSET = 10.f;
 	constexpr float LINE_OF_SIGHT_STEP = 16.f;
+	constexpr float PATROL_SPAN_THRESHOLD = 8.f;
 	constexpr float DEATH_FRICTION = 1600.f;
 	constexpr float DEFAULT_JUMP_RELEASE_MULTIPLIER = 1.f;
 }
@@ -21,27 +21,24 @@ Enemy::Enemy(
 	const sf::Vector2f startPosition,
 	const float minPatrolX,
 	const float maxPatrolX,
-	const EnemyConfig& config
+	const EnemyTuning& tuning,
+	Weapon initialWeapon
 )
 	: 	Actor(
 			startPosition,
-			config.hitboxSize,
-			config.maxHealth,
+			tuning.body,
 			AT_ENEMY,
-			config.initialVisualId,
-			ENEMY_INVULNERABILITY_DURATION
+			std::move(initialWeapon),
+			tuning.visuals.idle
 		),
+		enemyTuning(tuning),
 		enemyState(ES_PATROL),
 		patrolMinX(std::min(minPatrolX, maxPatrolX)),
 		patrolMaxX(std::max(minPatrolX, maxPatrolX)),
 		patrolDirection(1.f),
-		aggroRange(config.aggroRange),
-		verticalAggroTolerance(config.verticalAggroTolerance),
-		deathDuration(config.deathDuration),
 		deathTimer(0.f),
 		alertCooldown(0.f)
 {
-	weapon = Weapon(config.weaponSpec);
 }
 
 void Enemy::Update(const float dt, EntityContext& context)
@@ -110,7 +107,7 @@ bool Enemy::HandleDeath(std::vector<WorldEvent>& events)
 	}
 
 	enemyState = ES_DEAD;
-	deathTimer = deathDuration;
+	deathTimer = enemyTuning.deathDuration;
 	weapon.CancelAttack();
 	velocity.x = 0.f;
 	UpdateVisualState();
@@ -132,7 +129,7 @@ bool Enemy::CanSeePlayer(const EntityContext& context) const
 
 	const float dx = std::abs(context.playerPosition.x - position.x);
 	const float dy = std::abs(context.playerPosition.y - position.y);
-	if (dx > aggroRange || dy > verticalAggroTolerance)
+	if (dx > enemyTuning.perception.aggroRange || dy > enemyTuning.perception.verticalAggroTolerance)
 	{
 		return false;
 	}
@@ -171,6 +168,11 @@ bool Enemy::HasGroundAhead(const Map& map, const float direction) const
 	return map.IsSolid(probeX, probeY);
 }
 
+bool Enemy::HasPatrolSpan() const
+{
+	return patrolMaxX - patrolMinX > PATROL_SPAN_THRESHOLD;
+}
+
 void Enemy::FaceTarget(const sf::Vector2f targetPosition)
 {
 	facingDirection = targetPosition.x >= position.x ? 1.f : -1.f;
@@ -183,7 +185,7 @@ void Enemy::TryEmitAlert(EntityContext& context)
 		return;
 	}
 
-	alertCooldown = ALERT_REPEAT_COOLDOWN;
+	alertCooldown = enemyTuning.perception.alertRepeatCooldown;
 	context.events.push_back({ GetAlertEventType(), 0 });
 }
 
@@ -205,10 +207,54 @@ void Enemy::UpdatePatrolDirection(const Map& map)
 	}
 }
 
+void Enemy::ApplyMovementPhysics(const float moveDirection, const float maxSpeed, const float dt)
+{
+	ApplyHorizontalMovement(
+		moveDirection,
+		environment.movementModifiers.movementSpeedScale,
+		maxSpeed,
+		enemyTuning.movement.acceleration,
+		environment.groundFriction,
+		environment.isGrounded,
+		dt
+	);
+	ApplyGravity(
+		environment.gravity,
+		environment.movementModifiers.gravityScale,
+		DEFAULT_JUMP_RELEASE_MULTIPLIER,
+		false,
+		environment.isGrounded,
+		dt
+	);
+}
+
 void Enemy::OnTileDamage(const int, EntityContext& context)
 {
 	if (!IsAlive())
 	{
 		HandleDeath(context.events);
 	}
+}
+
+void Enemy::UpdateVisualState()
+{
+	if (enemyState == ES_DEAD)
+	{
+		visualId = enemyTuning.visuals.death;
+		return;
+	}
+
+	visualId = std::abs(velocity.x) > enemyTuning.movement.moveAnimationThreshold
+		? enemyTuning.visuals.walk
+		: enemyTuning.visuals.idle;
+}
+
+WorldEventType Enemy::GetAlertEventType() const
+{
+	return EVENT_LIZARD_ALERT;
+}
+
+WorldEventType Enemy::GetDeathEventType() const
+{
+	return EVENT_LIZARD_DIED;
 }

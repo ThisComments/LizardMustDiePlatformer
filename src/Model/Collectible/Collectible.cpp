@@ -4,15 +4,13 @@
 
 Collectible::Collectible(
 	const sf::Vector2f startPosition,
-	const sf::Vector2f hitboxSize,
-	const VisualId initialVisualId,
-	const CollectibleEffect& initialEffect
+	const CollectibleSpec& spec
 )
 	: 	Collectible(
 			startPosition,
-			hitboxSize,
-			initialVisualId,
-			std::vector<CollectibleEffect>{ initialEffect }
+			spec.hitboxSize,
+			spec.visualId,
+			std::vector<CollectibleEffect>{ spec.effect }
 		)
 {
 }

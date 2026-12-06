@@ -3,9 +3,12 @@
 #include <algorithm>
 #include <utility>
 
-#include "Model/Collectible/CollectibleConstants.h"
+#include "Model/Collectible/CollectibleConfig.h"
+#include "Model/Enemy/EnemyConfig.h"
 #include "Model/LizardSpearman/LizardSpearman.h"
 #include "Model/LizardSpitter/LizardSpitter.h"
+#include "Model/Player/PlayerConfig.h"
+#include "Model/Weapon/WeaponConfig.h"
 #include "World/EntityContext.h"
 
 namespace
@@ -68,7 +71,11 @@ World::World(LevelData level)
 
 void World::CreateEntities(const LevelData& level)
 {
-	auto playerEntity = std::make_unique<Player>(CellToWorldCenter(level.playerSpawn));
+	auto playerEntity = std::make_unique<Player>(
+		CellToWorldCenter(level.playerSpawn),
+		PlayerConfig::DEFAULT_TUNING,
+		WeaponConfig::CreateAxe()
+	);
 	m_player = playerEntity.get();
 	m_pendingSpawns.push_back(std::move(playerEntity));
 
@@ -97,38 +104,7 @@ std::unique_ptr<Collectible> World::CreateCollectible(
 	const sf::Vector2f position
 ) const
 {
-	switch (type)
-	{
-		case COLLECTIBLE_COIN:
-			return std::make_unique<Collectible>(
-				position,
-				CollectibleConstants::HITBOX_SIZE,
-				VISUAL_COIN,
-				CollectibleEffect{ EFFECT_SCORE, CollectibleConstants::COIN_SCORE_VALUE, 0.f }
-			);
-
-		case COLLECTIBLE_GEM:
-			return std::make_unique<Collectible>(
-				position,
-				CollectibleConstants::HITBOX_SIZE,
-				VISUAL_GEM,
-				CollectibleEffect{ EFFECT_SCORE, CollectibleConstants::GEM_SCORE_VALUE, 0.f }
-			);
-
-		case COLLECTIBLE_SPEED_POTION:
-			return std::make_unique<Collectible>(
-				position,
-				CollectibleConstants::HITBOX_SIZE,
-				VISUAL_SPEED_POTION,
-				CollectibleEffect{
-					EFFECT_SPEED_BOOST,
-					CollectibleConstants::DEFAULT_SPEED_BOOST_MULTIPLIER,
-					CollectibleConstants::DEFAULT_SPEED_BOOST_DURATION
-				}
-			);
-	}
-
-	return nullptr;
+	return std::make_unique<Collectible>(position, CollectibleConfig::GetSpec(type));
 }
 
 std::unique_ptr<Enemy> World::CreateEnemy(const EnemySpawn& spawn) const
@@ -141,16 +117,26 @@ std::unique_ptr<Enemy> World::CreateEnemy(const EnemySpawn& spawn) const
 	{
 		case ET_SPEARMAN:
 			return std::make_unique<LizardSpearman>(
-				CellToStandingCenter({ spawn.col, spawn.row }, LizardSpearman::GetCollisionHeight()),
+				CellToStandingCenter(
+					{ spawn.col, spawn.row },
+					EnemyConfig::SPEARMAN_TUNING.base.body.collisionSize.y
+				),
 				patrolMinX,
-				patrolMaxX
+				patrolMaxX,
+				EnemyConfig::SPEARMAN_TUNING,
+				WeaponConfig::CreateSpear()
 			);
 
 		case ET_SPITTER:
 			return std::make_unique<LizardSpitter>(
-				CellToStandingCenter({ spawn.col, spawn.row }, LizardSpitter::GetCollisionHeight()),
+				CellToStandingCenter(
+					{ spawn.col, spawn.row },
+					EnemyConfig::SPITTER_TUNING.base.body.collisionSize.y
+				),
 				patrolMinX,
-				patrolMaxX
+				patrolMaxX,
+				EnemyConfig::SPITTER_TUNING,
+				WeaponConfig::CreateBlowgun()
 			);
 	}
 

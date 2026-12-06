@@ -1,5 +1,9 @@
 #include "Screens/GameplayScreen/GameplayScreen.h"
 
+#include <array>
+#include <cstddef>
+#include <random>
+
 #include "Infrastructure/Input/PlayerInputEvent.h"
 #include "Infrastructure/LevelRepository/LevelRepository.h"
 
@@ -10,17 +14,38 @@ namespace
 	constexpr const char* LEVEL_3_FILE = "level3_atlantis.txt";
 
 	constexpr const char* HERO_JUMP_SOUND = "hero_jump";
-	constexpr const char* HERO_ATTACK_SOUND = "hero_attack";
-	constexpr const char* HERO_DAMAGED_SOUND = "hero_damage";
+	constexpr const char* HERO_DASH_SOUND = "hero_dash";
 	constexpr const char* COLLECT_SOUND = "collect";
 	constexpr const char* HERO_HEAL_SOUND = "hero_heal";
-	constexpr const char* ENEMY_DAMAGED_SOUND = "enemy_damage";
-	constexpr const char* SPEARMAN_ALERT_SOUND = "spearman_alert";
-	constexpr const char* SPEARMAN_ATTACK_SOUND = "spearman_attack";
-	constexpr const char* SPEARMAN_DEATH_SOUND = "spearman_death";
-	constexpr const char* SPITTER_ALERT_SOUND = "spitter_alert";
-	constexpr const char* SPITTER_ATTACK_SOUND = "spitter_attack";
-	constexpr const char* SPITTER_DEATH_SOUND = "spitter_death";
+	constexpr const char* MELEE_HIT_SOUND = "melee_hit";
+
+	constexpr std::size_t LIZARD_ALERT_SOUND_COUNT = 12;
+
+	constexpr std::array<const char*, LIZARD_ALERT_SOUND_COUNT> LIZARD_ALERT_SOUNDS = {
+		"lizard_alert_1",
+		"lizard_alert_2",
+		"lizard_alert_3",
+		"lizard_alert_4",
+		"lizard_alert_5",
+		"lizard_alert_6",
+		"lizard_alert_7",
+		"lizard_alert_8",
+		"lizard_alert_9",
+		"lizard_alert_10",
+		"lizard_alert_11",
+		"lizard_alert_12"
+	};
+
+	constexpr std::size_t LIZARD_DEATH_SOUND_COUNT = 5;
+
+	constexpr std::array<const char*, LIZARD_DEATH_SOUND_COUNT> LIZARD_DEATH_SOUNDS = {
+		"lizard_death_1",
+		"lizard_death_2",
+		"lizard_death_3",
+		"lizard_death_4",
+		"lizard_death_5"
+	};
+
 	constexpr const char* VICTORY_SOUND = "victory";
 	constexpr const char* DEFEAT_SOUND = "defeat";
 
@@ -39,6 +64,14 @@ namespace
 		}
 
 		return LEVEL_1_FILE;
+	}
+
+	const char* PickRandomSound(const char* const* sounds, const std::size_t count)
+	{
+		static std::mt19937 generator(std::random_device{}());
+		std::uniform_int_distribution<std::size_t> distribution(0, count - 1);
+
+		return sounds[distribution(generator)];
 	}
 }
 
@@ -128,48 +161,37 @@ ScreenCommand GameplayScreen::ProcessWorldEvents()
 				m_audio.PlaySfx(HERO_JUMP_SOUND);
 				break;
 
-			case EVENT_PLAYER_ATTACK:
-				m_audio.PlaySfx(HERO_ATTACK_SOUND);
+			case EVENT_PLAYER_DASHED:
+				m_audio.PlaySfx(HERO_DASH_SOUND);
 				break;
 
-			case EVENT_ENEMY_DAMAGED:
-				m_audio.PlaySfx(ENEMY_DAMAGED_SOUND);
+			
+			case EVENT_PLAYER_DAMAGED:
+			case EVENT_LIZARD_DAMAGED:
+				m_audio.PlaySfx(MELEE_HIT_SOUND);
 				break;
 
 			case EVENT_COLLECTIBLE_COLLECTED:
 				m_audio.PlaySfx(COLLECT_SOUND);
 				break;
 
-			case EVENT_PLAYER_DAMAGED:
-				m_audio.PlaySfx(HERO_DAMAGED_SOUND);
-				break;
-
 			case EVENT_PLAYER_HEALED:
 				m_audio.PlaySfx(HERO_HEAL_SOUND);
 				break;
 
-			case EVENT_SPEARMAN_ALERT:
-				m_audio.PlaySfx(SPEARMAN_ALERT_SOUND);
+			case EVENT_LIZARD_ALERT:
+				m_audio.PlaySfx(PickRandomSound(LIZARD_ALERT_SOUNDS.data(), LIZARD_ALERT_SOUND_COUNT));
 				break;
 
-			case EVENT_SPEARMAN_ATTACK:
-				m_audio.PlaySfx(SPEARMAN_ATTACK_SOUND);
+			case EVENT_LIZARD_DIED:
+				m_audio.PlaySfx(PickRandomSound(LIZARD_DEATH_SOUNDS.data(), LIZARD_DEATH_SOUND_COUNT));
 				break;
 
-			case EVENT_SPEARMAN_DIED:
-				m_audio.PlaySfx(SPEARMAN_DEATH_SOUND);
-				break;
-
-			case EVENT_SPITTER_ALERT:
-				m_audio.PlaySfx(SPITTER_ALERT_SOUND);
-				break;
-
-			case EVENT_SPITTER_ATTACK:
-				m_audio.PlaySfx(SPITTER_ATTACK_SOUND);
-				break;
-
-			case EVENT_SPITTER_DIED:
-				m_audio.PlaySfx(SPITTER_DEATH_SOUND);
+			case EVENT_WEAPON_SOUND:
+				if (!event.sound.empty())
+				{
+					m_audio.PlaySfx(event.sound);
+				}
 				break;
 
 			case EVENT_VICTORY_REACHED:

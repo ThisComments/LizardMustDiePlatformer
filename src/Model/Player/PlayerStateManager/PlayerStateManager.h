@@ -3,6 +3,7 @@
 #include <deque>
 
 #include "Infrastructure/Input/PlayerInputEvent.h"
+#include "Model/Player/PlayerConfig.h"
 #include "Model/Player/PlayerStateManager/PlayerState.h"
 
 struct PlayerStateActions
@@ -33,6 +34,7 @@ struct PlayerStateActions
 class PlayerStateManager
 {
 private:
+	PlayerTuning m_tuning;
 	PlayerState m_state;
 	std::deque<PlayerInputEvent> m_inputQueue;
 
@@ -49,6 +51,8 @@ private:
 	void TryStartHeal(bool canHeal, PlayerStateActions& actions);
 
 public:
+	explicit PlayerStateManager(const PlayerTuning& playerTuning = PlayerConfig::DEFAULT_TUNING);
+
 	void PushInput(const PlayerInputEvent& event);
 	PlayerStateActions ProcessInputQueue(bool allowsJump, bool allowsDash, bool canHeal);
 	void UpdateTimers(float dt, bool dashStartedThisFrame);

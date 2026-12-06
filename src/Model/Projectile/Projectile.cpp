@@ -3,28 +3,19 @@
 #include "Model/Map/Map.h"
 #include "World/EntityContext.h"
 
-namespace
-{
-	constexpr float DEFAULT_PROJECTILE_LIFETIME = 4.f;
-}
-
 Projectile::Projectile(
 	const sf::Vector2f startPosition,
 	const sf::Vector2f initialVelocity,
-	const sf::Vector2f size,
-	const int projectileDamage,
-	const sf::Vector2f hitKnockback,
-	const ActorTeam sourceTeam,
-	const VisualId initialVisualId
+	const ProjectileSpec& spec
 )
-	: 	Entity(initialVisualId),
+	: 	Entity(spec.visualId),
 		position(startPosition),
 		velocity(initialVelocity),
-		hitboxSize(size),
-		knockback(hitKnockback),
-		damage(projectileDamage),
-		ownerTeam(sourceTeam),
-		lifetime(DEFAULT_PROJECTILE_LIFETIME),
+		hitboxSize(spec.hitboxSize),
+		knockback(spec.knockback),
+		damage(spec.damage),
+		ownerTeam(spec.ownerTeam),
+		lifetime(spec.lifetime),
 		destroyed(false)
 {
 }
