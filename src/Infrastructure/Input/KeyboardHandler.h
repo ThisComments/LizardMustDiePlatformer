@@ -2,23 +2,24 @@
 
 #include <array>
 #include <cstddef>
+#include <cstdint>
 #include <vector>
 
 #include <SFML/Window/Event.hpp>
 #include <SFML/Window/Keyboard.hpp>
 
-#include "Infrastructure/Input/PlayerInputEvent.h"
+#include "Domain/Model/Player/PlayerInputEvent.h"
 
 class KeyboardHandler
 {
 private:
-	enum Action
+	enum class Action : std::uint8_t
 	{
-		ACTION_MOVE_LEFT,
-		ACTION_MOVE_RIGHT,
-		ACTION_JUMP,
-		ACTION_DASH,
-		ACTION_HEAL,
+		MoveLeft = 0,
+		MoveRight,
+		Jump,
+		Dash,
+		Heal
 	};
 
 	struct Binding

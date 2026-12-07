@@ -3,10 +3,10 @@
 #include <SFML/Graphics/RenderWindow.hpp>
 #include <SFML/System/Clock.hpp>
 
-#include "Audio/AudioManager.h"
-#include "Resources/ProjectPaths.h"
-#include "Resources/ResourceManager.h"
-#include "Screens/ScreenManager/ScreenManager.h"
+#include "Infrastructure/Audio/AudioManager.h"
+#include "Infrastructure/Resources/ProjectPaths.h"
+#include "Infrastructure/Resources/ResourceManager.h"
+#include "View/Screens/ScreenManager/ScreenManager.h"
 
 class Game
 {

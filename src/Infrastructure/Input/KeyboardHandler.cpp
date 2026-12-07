@@ -6,15 +6,15 @@
 
 const std::array<KeyboardHandler::Binding, KeyboardHandler::BINDING_COUNT>
 	KeyboardHandler::BINDINGS = {{
-		{ sf::Keyboard::Key::A, ACTION_MOVE_LEFT },
-		{ sf::Keyboard::Key::Left, ACTION_MOVE_LEFT },
-		{ sf::Keyboard::Key::D, ACTION_MOVE_RIGHT },
-		{ sf::Keyboard::Key::Right, ACTION_MOVE_RIGHT },
-		{ sf::Keyboard::Key::Space, ACTION_JUMP },
-		{ sf::Keyboard::Key::W, ACTION_JUMP },
-		{ sf::Keyboard::Key::Up, ACTION_JUMP },
-		{ sf::Keyboard::Key::LShift, ACTION_DASH },
-		{ sf::Keyboard::Key::Q, ACTION_HEAL }
+		{ sf::Keyboard::Key::A, Action::MoveLeft },
+		{ sf::Keyboard::Key::Left, Action::MoveLeft },
+		{ sf::Keyboard::Key::D, Action::MoveRight },
+		{ sf::Keyboard::Key::Right, Action::MoveRight },
+		{ sf::Keyboard::Key::Space, Action::Jump },
+		{ sf::Keyboard::Key::W, Action::Jump },
+		{ sf::Keyboard::Key::Up, Action::Jump },
+		{ sf::Keyboard::Key::LShift, Action::Dash },
+		{ sf::Keyboard::Key::Q, Action::Heal }
 	}};
 
 KeyboardHandler::KeyboardHandler()
@@ -36,7 +36,7 @@ void KeyboardHandler::HandleEvent(const sf::Event& event)
 	{
 		if (mousePressed->button == sf::Mouse::Button::Left)
 		{
-			m_events.push_back({ INPUT_ATTACK_PRESSED });
+			m_events.push_back({ PlayerInputEventType::AttackPressed });
 		}
 	}
 	else if (event.is<sf::Event::FocusLost>())
@@ -120,11 +120,11 @@ void KeyboardHandler::OnKeyReleased(const sf::Keyboard::Key key)
 void KeyboardHandler::ReleaseAll()
 {
 	const Action actions[] = {
-		ACTION_MOVE_LEFT,
-		ACTION_MOVE_RIGHT,
-		ACTION_JUMP,
-		ACTION_DASH,
-		ACTION_HEAL
+		Action::MoveLeft,
+		Action::MoveRight,
+		Action::Jump,
+		Action::Dash,
+		Action::Heal
 	};
 
 	for (const Action action : actions)
@@ -142,20 +142,20 @@ void KeyboardHandler::EmitPressed(const Action action)
 {
 	switch (action)
 	{
-		case ACTION_MOVE_LEFT:
-			m_events.push_back({ INPUT_MOVE_LEFT_PRESSED });
+		case Action::MoveLeft:
+			m_events.push_back({ PlayerInputEventType::MoveLeftPressed });
 			break;
-		case ACTION_MOVE_RIGHT:
-			m_events.push_back({ INPUT_MOVE_RIGHT_PRESSED });
+		case Action::MoveRight:
+			m_events.push_back({ PlayerInputEventType::MoveRightPressed });
 			break;
-		case ACTION_JUMP:
-			m_events.push_back({ INPUT_JUMP_PRESSED });
+		case Action::Jump:
+			m_events.push_back({ PlayerInputEventType::JumpPressed });
 			break;
-		case ACTION_DASH:
-			m_events.push_back({ INPUT_DASH_PRESSED });
+		case Action::Dash:
+			m_events.push_back({ PlayerInputEventType::DashPressed });
 			break;
-		case ACTION_HEAL:
-			m_events.push_back({ INPUT_HEAL_PRESSED });
+		case Action::Heal:
+			m_events.push_back({ PlayerInputEventType::HealPressed });
 			break;
 	}
 }
@@ -164,17 +164,17 @@ void KeyboardHandler::EmitReleased(const Action action)
 {
 	switch (action)
 	{
-		case ACTION_MOVE_LEFT:
-			m_events.push_back({ INPUT_MOVE_LEFT_RELEASED });
+		case Action::MoveLeft:
+			m_events.push_back({ PlayerInputEventType::MoveLeftReleased });
 			break;
-		case ACTION_MOVE_RIGHT:
-			m_events.push_back({ INPUT_MOVE_RIGHT_RELEASED });
+		case Action::MoveRight:
+			m_events.push_back({ PlayerInputEventType::MoveRightReleased });
 			break;
-		case ACTION_JUMP:
-			m_events.push_back({ INPUT_JUMP_RELEASED });
+		case Action::Jump:
+			m_events.push_back({ PlayerInputEventType::JumpReleased });
 			break;
-		case ACTION_DASH:
-		case ACTION_HEAL:
+		case Action::Dash:
+		case Action::Heal:
 			break;
 	}
 }

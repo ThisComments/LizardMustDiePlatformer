@@ -1,6 +1,6 @@
 [volume]
 master = 100
-music = 0
+music = 25
 effects = 85
 
 [music]
@@ -53,7 +53,6 @@ file = "assets/audio/effects/axe_hit.wav"
 volume = 100
 voices = 2
 
-
 [sounds.spear_hit]
 file = "assets/audio/effects/spear_hit.wav"
 volume = 100
@@ -72,6 +71,11 @@ voices = 1
 [sounds.defeat]
 file = "assets/audio/effects/defeat.wav"
 volume = 100
+voices = 1
+
+[sounds.wind]
+file = "assets/audio/effects/wind.wav"
+volume = 50
 voices = 1
 
 [sounds.lizard_alert_1]
