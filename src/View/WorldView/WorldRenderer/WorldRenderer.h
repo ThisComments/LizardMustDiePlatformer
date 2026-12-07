@@ -8,11 +8,11 @@
 #include <SFML/Graphics/Color.hpp>
 #include <SFML/Graphics/RenderTarget.hpp>
 
-#include "View/WorldView/Animation/AnimationComponent.h"
+#include "View/WorldView/AnimationComponent/AnimationComponent.h"
 #include "View/WorldView/CameraController/CameraController.h"
 #include "Infrastructure/Level/LevelConfig.h"
 #include "Domain/Model/Entity/Entity.h"
-#include "Infrastructure/Resources/ResourceManager.h"
+#include "Infrastructure/ResourceManager/ResourceManager.h"
 #include "View/WorldView/MapRenderer/MapRenderer.h"
 #include "View/WorldView/ParallaxBackground/ParallaxBackground.h"
 #include "View/WorldView/WorldRenderer/RenderLayer.h"

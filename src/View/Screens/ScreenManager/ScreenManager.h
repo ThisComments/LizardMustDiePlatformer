@@ -8,10 +8,10 @@
 #include <SFML/System/Vector2.hpp>
 #include <SFML/Window/Event.hpp>
 
-#include "Infrastructure/Audio/AudioManager.h"
+#include "Infrastructure/AudioManager/AudioManager.h"
 #include "Domain/Level/LevelId.h"
-#include "Infrastructure/Resources/ProjectPaths.h"
-#include "Infrastructure/Resources/ResourceManager.h"
+#include "Infrastructure/ResourceManager/ProjectPaths.h"
+#include "Infrastructure/ResourceManager/ResourceManager.h"
 #include "View/Screens/Screen.h"
 #include "View/Screens/ScreenCommand.h"
 

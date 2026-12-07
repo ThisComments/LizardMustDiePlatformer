@@ -3,7 +3,7 @@
 #include <stdexcept>
 #include <utility>
 
-#include "Infrastructure/Level/LevelRepository.h"
+#include "Infrastructure/LevelRepository/LevelRepository.h"
 
 Level::Level(const LevelId levelId, const ProjectPaths& paths)
 	: 	m_spec(LevelConfig::GetSpec(levelId)),

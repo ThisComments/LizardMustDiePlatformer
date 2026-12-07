@@ -1,4 +1,4 @@
-#include "View/UI/Overlay/ScreenOverlay.h"
+#include "View/UI/ScreenOverlay/ScreenOverlay.h"
 
 #include <SFML/Graphics/Color.hpp>
 

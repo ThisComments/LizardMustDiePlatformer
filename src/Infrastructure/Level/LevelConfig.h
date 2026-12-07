@@ -6,7 +6,7 @@
 #include <SFML/Graphics/Color.hpp>
 
 #include "Domain/Level/LevelId.h"
-#include "Infrastructure/Resources/AssetPaths.h"
+#include "Infrastructure/ResourceManager/AssetPaths.h"
 
 struct ParallaxLayerConfig
 {

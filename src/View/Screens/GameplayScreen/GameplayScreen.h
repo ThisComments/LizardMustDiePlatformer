@@ -3,12 +3,12 @@
 #include <SFML/System/Vector2.hpp>
 
 #include "View/WorldView/CameraController/CameraController.h"
-#include "Infrastructure/Audio/AudioManager.h"
-#include "Infrastructure/Input/KeyboardHandler.h"
+#include "Infrastructure/AudioManager/AudioManager.h"
+#include "Infrastructure/KeyboardHandler/KeyboardHandler.h"
 #include "Infrastructure/Level/Level.h"
 #include "Domain/Level/LevelId.h"
-#include "Infrastructure/Resources/ProjectPaths.h"
-#include "Infrastructure/Resources/ResourceManager.h"
+#include "Infrastructure/ResourceManager/ProjectPaths.h"
+#include "Infrastructure/ResourceManager/ResourceManager.h"
 #include "View/Screens/Screen.h"
 #include "View/UI/HUD/HUD.h"
 #include "View/UI/LevelIntroBanner/LevelIntroBanner.h"

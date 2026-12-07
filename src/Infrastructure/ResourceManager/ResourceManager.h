@@ -7,8 +7,8 @@
 #include <SFML/Graphics/Font.hpp>
 #include <SFML/Graphics/Texture.hpp>
 
-#include "Infrastructure/Resources/ProjectPaths.h"
-#include "Infrastructure/Resources/SpriteSheetAsset.h"
+#include "Infrastructure/ResourceManager/ProjectPaths.h"
+#include "Infrastructure/ResourceManager/SpriteSheetAsset.h"
 
 class ResourceManager
 {

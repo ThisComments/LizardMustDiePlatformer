@@ -1,4 +1,4 @@
-#include "Infrastructure/Resources/ResourceManager.h"
+#include "Infrastructure/ResourceManager/ResourceManager.h"
 
 #include <cmath>
 #include <cstdint>

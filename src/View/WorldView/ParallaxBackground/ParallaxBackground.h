@@ -8,7 +8,7 @@
 #include <SFML/Graphics/View.hpp>
 
 #include "Infrastructure/Level/LevelConfig.h"
-#include "Infrastructure/Resources/ResourceManager.h"
+#include "Infrastructure/ResourceManager/ResourceManager.h"
 
 struct ParallaxLayer
 {

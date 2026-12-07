@@ -7,7 +7,7 @@
 #include <SFML/Graphics/Sprite.hpp>
 #include <SFML/System/Vector2.hpp>
 
-#include "Infrastructure/Resources/SpriteSheetAsset.h"
+#include "Infrastructure/ResourceManager/SpriteSheetAsset.h"
 
 class AnimationComponent
 {

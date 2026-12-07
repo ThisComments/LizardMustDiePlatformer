@@ -3,9 +3,9 @@
 #include <SFML/Graphics/RenderWindow.hpp>
 #include <SFML/System/Clock.hpp>
 
-#include "Infrastructure/Audio/AudioManager.h"
-#include "Infrastructure/Resources/ProjectPaths.h"
-#include "Infrastructure/Resources/ResourceManager.h"
+#include "Infrastructure/AudioManager/AudioManager.h"
+#include "Infrastructure/ResourceManager/ProjectPaths.h"
+#include "Infrastructure/ResourceManager/ResourceManager.h"
 #include "View/Screens/ScreenManager/ScreenManager.h"
 
 class Game

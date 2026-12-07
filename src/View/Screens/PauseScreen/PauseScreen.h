@@ -5,10 +5,10 @@
 #include <SFML/Graphics/Font.hpp>
 #include <SFML/System/Vector2.hpp>
 
-#include "Infrastructure/Audio/AudioManager.h"
+#include "Infrastructure/AudioManager/AudioManager.h"
 #include "View/Screens/Screen.h"
 #include "View/UI/Menu/Menu.h"
-#include "View/UI/Overlay/ScreenOverlay.h"
+#include "View/UI/ScreenOverlay/ScreenOverlay.h"
 
 class PauseScreen final : public Screen
 {

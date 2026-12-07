@@ -5,7 +5,7 @@
 
 #include "Domain/Level/LevelData.h"
 #include "Infrastructure/Level/LevelConfig.h"
-#include "Infrastructure/Resources/ProjectPaths.h"
+#include "Infrastructure/ResourceManager/ProjectPaths.h"
 
 class Level
 {

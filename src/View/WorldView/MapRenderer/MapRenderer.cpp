@@ -5,7 +5,7 @@
 
 #include <SFML/Graphics/Color.hpp>
 
-#include "Infrastructure/Resources/AssetPaths.h"
+#include "Infrastructure/ResourceManager/AssetPaths.h"
 #include "Domain/Model/Map/TileProperties.h"
 
 namespace

@@ -13,7 +13,7 @@
 #include <SFML/Audio/Sound.hpp>
 #include <SFML/Audio/SoundBuffer.hpp>
 
-#include "Infrastructure/Resources/ProjectPaths.h"
+#include "Infrastructure/ResourceManager/ProjectPaths.h"
 
 class AudioManager
 {

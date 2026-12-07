@@ -66,16 +66,18 @@
 │   │   ├── Systems/
 │   │   └── World/
 │   ├── Infrastructure/
-│   │   ├── Audio/
-│   │   ├── Input/
+│   │   ├── AudioManager/
+│   │   ├── KeyboardHandler/
 │   │   ├── Level/
-│   │   └── Resources/
+│   │   ├── LevelRepository/
+│   │   └── ResourceManager/
 │   ├── View/
 │   │   ├── Screens/
 │   │   ├── UI/
 │   │   └── WorldView/
 │   └── main.cpp
-├── preview_level.py
+├── ascii_objects.html
+├── Source.md
 ├── CMakeLists.txt
 └── README.md
 ```

@@ -1,4 +1,4 @@
-#include "View/WorldView/Animation/AnimationComponent.h"
+#include "View/WorldView/AnimationComponent/AnimationComponent.h"
 
 #include <stdexcept>
 #include <string>

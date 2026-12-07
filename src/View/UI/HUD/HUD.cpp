@@ -4,7 +4,7 @@
 #include <iomanip>
 #include <sstream>
 
-#include "Infrastructure/Resources/AssetPaths.h"
+#include "Infrastructure/ResourceManager/AssetPaths.h"
 #include "View/UI/ScreenLayout.h"
 #include "View/UI/TextUtils/TextUtils.h"
 #include "View/UI/UiStyle.h"

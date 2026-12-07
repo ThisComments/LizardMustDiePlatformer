@@ -10,7 +10,7 @@
 
 #include "Domain/Model/Map/Map.h"
 #include "Domain/Model/Map/TileType.h"
-#include "Infrastructure/Resources/ResourceManager.h"
+#include "Infrastructure/ResourceManager/ResourceManager.h"
 
 class MapRenderer
 {

@@ -4,7 +4,7 @@
 #include <utility>
 
 #include "Infrastructure/Level/LevelConfig.h"
-#include "Infrastructure/Resources/AssetPaths.h"
+#include "Infrastructure/ResourceManager/AssetPaths.h"
 #include "View/Screens/GameOverScreen/GameOverScreen.h"
 #include "View/Screens/GameplayScreen/GameplayScreen.h"
 #include "View/Screens/HowToPlayScreen/HowToPlayScreen.h"
