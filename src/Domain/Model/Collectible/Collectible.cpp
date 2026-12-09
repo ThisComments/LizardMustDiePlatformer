@@ -3,10 +3,10 @@
 #include <utility>
 
 Collectible::Collectible(
-	const sf::Vector2f startPosition,
+	const sf::Vector2f& startPosition,
 	const CollectibleSpec& spec
 )
-	: 	Collectible(
+	:	Collectible(
 			startPosition,
 			spec.hitboxSize,
 			spec.visualId,
@@ -16,12 +16,12 @@ Collectible::Collectible(
 }
 
 Collectible::Collectible(
-	const sf::Vector2f startPosition,
-	const sf::Vector2f hitboxSize,
+	const sf::Vector2f& startPosition,
+	const sf::Vector2f& hitboxSize,
 	const VisualId initialVisualId,
 	std::vector<CollectibleEffect> initialEffects
 )
-	: 	Entity(initialVisualId),
+	:	Entity(initialVisualId),
 		m_position(startPosition),
 		m_bounds(startPosition - hitboxSize / 2.f, hitboxSize),
 		m_effects(std::move(initialEffects)),
@@ -46,11 +46,6 @@ sf::FloatRect Collectible::GetBounds() const
 bool Collectible::IsPendingRemoval() const
 {
 	return m_collected;
-}
-
-sf::FloatRect Collectible::GetTriggerBounds() const
-{
-	return m_bounds;
 }
 
 void Collectible::AddEffect(const CollectibleEffect& effect)

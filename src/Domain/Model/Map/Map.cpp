@@ -12,7 +12,7 @@ Map::Map(
 	std::vector<TileType> tiles,
 	std::vector<TileType> backgroundTiles
 )
-	: 	m_tiles(std::move(tiles)),
+	:	m_tiles(std::move(tiles)),
 		m_backgroundTiles(std::move(backgroundTiles)),
 		m_width(width),
 		m_height(height)
@@ -51,6 +51,16 @@ int Map::GetHeight() const
 std::size_t Map::GetIndex(const int col, const int row) const
 {
 	return static_cast<std::size_t>(row) * m_width + col;
+}
+
+void Map::SetTileAtCell(const int col, const int row, const TileType type)
+{
+	if (col < 0 || row < 0 || col >= m_width || row >= m_height)
+	{
+		return;
+	}
+
+	m_tiles[GetIndex(col, row)] = type;
 }
 
 std::optional<CellCoordinates> Map::WorldToCell(const float worldX, const float worldY) const

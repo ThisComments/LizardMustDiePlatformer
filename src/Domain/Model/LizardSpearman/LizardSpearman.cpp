@@ -6,13 +6,13 @@
 #include "Domain/World/EntityContext.h"
 
 LizardSpearman::LizardSpearman(
-	const sf::Vector2f startPosition,
+	const sf::Vector2f& startPosition,
 	const float minPatrolX,
 	const float maxPatrolX,
 	const SpearmanTuning& tuning,
 	Weapon initialWeapon
 )
-	: 	Enemy(startPosition, minPatrolX, maxPatrolX, tuning.base, std::move(initialWeapon)),
+	:	Enemy(startPosition, minPatrolX, maxPatrolX, tuning.base, std::move(initialWeapon)),
 		m_tuning(tuning)
 {
 }

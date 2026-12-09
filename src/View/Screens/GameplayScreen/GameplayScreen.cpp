@@ -1,10 +1,13 @@
 #include "View/Screens/GameplayScreen/GameplayScreen.h"
 
+#include <algorithm>
 #include <array>
 #include <cstddef>
 #include <random>
 #include <string_view>
 #include <vector>
+
+#include <SFML/Graphics/View.hpp>
 
 #include "Domain/Model/Player/PlayerInputEvent.h"
 #include "Infrastructure/ResourceManager/AssetPaths.h"
@@ -16,6 +19,8 @@ namespace
 	constexpr const char* COLLECT_SOUND = "collect";
 	constexpr const char* HERO_HEAL_SOUND = "hero_heal";
 	constexpr const char* MELEE_HIT_SOUND = "melee_hit";
+	constexpr const char* FRAGILE_TILE_STEP_SOUND = "fragile_tile_step";
+	constexpr const char* FRAGILE_TILE_BREAK_SOUND = "fragile_tile_break";
 
 	constexpr std::size_t LIZARD_ALERT_SOUND_COUNT = 12;
 
@@ -34,15 +39,14 @@ namespace
 		"lizard_alert_12"
 	};
 
-	constexpr std::size_t LIZARD_DEATH_SOUND_COUNT = 6;
+	constexpr std::size_t LIZARD_DEATH_SOUND_COUNT = 5;
 
 	constexpr std::array<const char*, LIZARD_DEATH_SOUND_COUNT> LIZARD_DEATH_SOUNDS = {
 		"lizard_death_1",
 		"lizard_death_2",
 		"lizard_death_3",
 		"lizard_death_4",
-		"lizard_death_5",
-		"lizard_death_6"
+		"lizard_death_5"
 	};
 
 	constexpr const char* VICTORY_SOUND = "victory";
@@ -61,19 +65,23 @@ GameplayScreen::GameplayScreen(
 	ResourceManager& resources,
 	AudioManager& audioManager,
 	const ProjectPaths& paths,
-	const sf::Vector2f viewSize,
+	const ViewConfig& viewConfig,
 	const LevelId levelId,
 	const int initialScore
 )
-	: 	m_audio(audioManager),
+	:	m_audio(audioManager),
 		m_level(levelId, paths),
 		m_world(m_level.TakeData(), m_level.GetGravity(), initialScore),
-		m_camera(viewSize, m_world.GetBounds()),
+		m_camera(viewConfig, m_world.GetBounds()),
 		m_worldRenderer(m_world, m_camera, resources, m_level.GetBackground()),
-		m_hud(resources, m_level.GetObjective()),
+		m_hud(
+			resources,
+			m_level.GetObjective(),
+			m_world.GetPlayer().GetAbilitySpec().effect.type
+		),
 		m_introBanner(
-			resources.GetFont(AssetPaths::UiFont),
-			viewSize,
+			resources.GetFont(AssetPaths::UI_FONT),
+			viewConfig.logicalSize,
 			m_level.GetTitle(),
 			m_level.GetObjective(),
 			m_hud.GetObjectiveCenter()
@@ -88,7 +96,11 @@ int GameplayScreen::GetScore() const
 	return m_world.GetStats().score;
 }
 
-ScreenCommand GameplayScreen::HandleEvent(const sf::Event& event, const sf::RenderWindow&)
+ScreenCommand GameplayScreen::HandleEvent(
+	const sf::Event& event,
+	const sf::RenderWindow&,
+	const sf::View&
+)
 {
 	const auto* keyPressed = event.getIf<sf::Event::KeyPressed>();
 	if (keyPressed && keyPressed->code == sf::Keyboard::Key::Escape)
@@ -125,11 +137,20 @@ ScreenCommand GameplayScreen::Update(const float deltaTime)
 
 void GameplayScreen::Render(sf::RenderWindow& window) const
 {
+	const sf::View uiView = window.getView();
+
 	m_worldRenderer.Render(window);
 
-	window.setView(window.getDefaultView());
+	window.setView(uiView);
 	m_hud.Render(window);
 	m_introBanner.Render(window);
+}
+
+void GameplayScreen::OnResize(const ViewConfig& viewConfig)
+{
+	m_camera.SetViewConfig(viewConfig);
+	m_camera.Update(m_world.GetPlayer().GetPosition());
+	m_introBanner.SetViewSize(viewConfig.logicalSize);
 }
 
 void GameplayScreen::OnEnter()
@@ -138,11 +159,15 @@ void GameplayScreen::OnEnter()
 
 	if (levelAudio.playMusic)
 	{
-		if (levelAudio.playlistTrackCount > 0)
+		const std::size_t trackCount = std::min(
+			levelAudio.playlistTrackCount,
+			levelAudio.playlistTracks.size()
+		);
+		if (trackCount > 0)
 		{
 			std::vector<std::string_view> trackIds;
-			trackIds.reserve(levelAudio.playlistTrackCount);
-			for (std::size_t i = 0; i < levelAudio.playlistTrackCount; ++i)
+			trackIds.reserve(trackCount);
+			for (std::size_t i = 0; i < trackCount; ++i)
 			{
 				if (levelAudio.playlistTracks[i] != nullptr && *levelAudio.playlistTracks[i] != '\0')
 				{
@@ -185,6 +210,14 @@ ScreenCommand GameplayScreen::ProcessWorldEvents()
 				m_audio.PlaySfx(HERO_DASH_SOUND);
 				break;
 
+			case WorldEventType::WeaponSound:
+			case WorldEventType::AbilitySound:
+				if (!event.sound.empty())
+				{
+					m_audio.PlaySfx(event.sound);
+				}
+				break;
+
 			case WorldEventType::PlayerDamaged:
 			case WorldEventType::LizardDamaged:
 				m_audio.PlaySfx(MELEE_HIT_SOUND);
@@ -206,13 +239,6 @@ ScreenCommand GameplayScreen::ProcessWorldEvents()
 				m_audio.PlaySfx(PickRandomSound(LIZARD_DEATH_SOUNDS.data(), LIZARD_DEATH_SOUND_COUNT));
 				break;
 
-			case WorldEventType::WeaponSound:
-				if (!event.sound.empty())
-				{
-					m_audio.PlaySfx(event.sound);
-				}
-				break;
-
 			case WorldEventType::VictoryReached:
 				m_audio.StopAllSfx();
 				m_audio.StopLoopedSfx();
@@ -225,6 +251,15 @@ ScreenCommand GameplayScreen::ProcessWorldEvents()
 				m_audio.StopLoopedSfx();
 				m_audio.PlaySfx(DEFEAT_SOUND);
 				command = ScreenCommand::Defeat;
+				break;
+
+			case WorldEventType::FragileTileTriggered:
+				m_audio.PlaySfx(FRAGILE_TILE_STEP_SOUND);
+				break;
+
+			case WorldEventType::FragileTileBroken:
+				m_audio.PlaySfx(FRAGILE_TILE_BREAK_SOUND);
+				m_worldRenderer.SpawnEffect(VisualId::TileExplosion, event.position);
 				break;
 		}
 	}

@@ -4,41 +4,40 @@
 #include <vector>
 
 #include <SFML/Graphics/Rect.hpp>
+#include <SFML/System/Vector2.hpp>
 
-#include "Domain/Model/Player/PlayerInputEvent.h"
 #include "Domain/Level/LevelData.h"
 #include "Domain/Model/Collectible/Collectible.h"
 #include "Domain/Model/Enemy/Enemy.h"
 #include "Domain/Model/Entity/Entity.h"
 #include "Domain/Model/Map/Map.h"
 #include "Domain/Model/Player/Player.h"
-#include "Domain/Systems/CollisionSystem/CollisionSystem.h"
-#include "Domain/Systems/CombatSystem/CombatSystem.h"
-#include "Domain/Systems/LiquidSystem/LiquidSystem.h"
-#include "Domain/Systems/TileContactSystem/TileContactSystem.h"
-#include "Domain/Systems/TriggerSystem/TriggerSystem.h"
+#include "Domain/Model/Player/PlayerInputEvent.h"
 #include "Domain/World/WorldEvent.h"
 #include "Domain/World/WorldStats.h"
 
 class World
 {
 private:
+	struct FragileTileTimer
+	{
+		int col = 0;
+		int row = 0;
+		float timeRemaining = 0.f;
+	};
+
 	static constexpr float DEFAULT_GRAVITY = 1800.f;
 
 	Map m_map;
 	sf::FloatRect m_bounds;
 	sf::FloatRect m_finishZone;
 	float m_gravity;
-	CollisionSystem m_collisionSystem;
-	LiquidSystem m_liquidSystem;
-	TileContactSystem m_tileContactSystem;
-	TriggerSystem m_triggerSystem;
-	CombatSystem m_combatSystem;
 
 	std::vector<std::unique_ptr<Entity>> m_entities;
 	std::vector<std::unique_ptr<Entity>> m_pendingSpawns;
 	Player* m_player;
 
+	std::vector<FragileTileTimer> m_fragileTileTimers;
 	WorldStats m_stats;
 	std::vector<WorldEvent> m_events;
 	bool m_resultReported;
@@ -46,12 +45,15 @@ private:
 	void CreateEntities(const LevelData& level);
 	std::unique_ptr<Collectible> CreateCollectible(
 		CollectibleType type,
-		sf::Vector2f position
+		const sf::Vector2f& position
 	) const;
 	std::unique_ptr<Enemy> CreateEnemy(const EnemySpawn& spawn) const;
 	void ProcessCollectibles();
 	void ActivateCollectible(Collectible& collectible);
 	void ApplyCollectibleEffect(const CollectibleEffect& effect);
+	void UpdateFragileTiles(float dt);
+	void TriggerFragileTilesUnderPlayer();
+	bool HasFragileTileTimer(int col, int row) const;
 	void SyncPlayerStats();
 	void ApplyPendingSpawns();
 	void RemoveFinishedEntities();

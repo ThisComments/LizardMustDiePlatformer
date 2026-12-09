@@ -113,46 +113,46 @@ namespace UiStyle
 		{
 			case ButtonTheme::Primary:
 				return {
-					sf::Color(160, 72, 34),
-					sf::Color(207, 110, 62),
-					sf::Color(225, 135, 85),
-					sf::Color(96, 37, 13)
+					sf::Color(160, 72, 34), // TODO: MAGIC_NUMBER
+					sf::Color(207, 110, 62), // TODO: MAGIC_NUMBER
+					sf::Color(225, 135, 85), // TODO: MAGIC_NUMBER
+					sf::Color(96, 37, 13) // TODO: MAGIC_NUMBER
 				};
 			case ButtonTheme::Success:
 				return {
-					sf::Color(46, 76, 31),
-					sf::Color(77, 122, 57),
-					sf::Color(105, 160, 80),
-					sf::Color(24, 40, 16)
+					sf::Color(46, 76, 31), // TODO: MAGIC_NUMBER
+					sf::Color(77, 122, 57), // TODO: MAGIC_NUMBER
+					sf::Color(105, 160, 80), // TODO: MAGIC_NUMBER
+					sf::Color(24, 40, 16) // TODO: MAGIC_NUMBER
 				};
 			case ButtonTheme::Alt:
 				return {
-					sf::Color(26, 60, 84),
-					sf::Color(42, 97, 135),
-					sf::Color(70, 130, 175),
-					sf::Color(11, 29, 43)
+					sf::Color(26, 60, 84), // TODO: MAGIC_NUMBER
+					sf::Color(42, 97, 135), // TODO: MAGIC_NUMBER
+					sf::Color(70, 130, 175), // TODO: MAGIC_NUMBER
+					sf::Color(11, 29, 43) // TODO: MAGIC_NUMBER
 				};
 			case ButtonTheme::Danger:
 				return {
-					sf::Color(112, 22, 16),
-					sf::Color(163, 44, 36),
-					sf::Color(200, 70, 60),
-					sf::Color(56, 8, 5)
+					sf::Color(112, 22, 16), // TODO: MAGIC_NUMBER
+					sf::Color(163, 44, 36), // TODO: MAGIC_NUMBER
+					sf::Color(200, 70, 60), // TODO: MAGIC_NUMBER
+					sf::Color(56, 8, 5) // TODO: MAGIC_NUMBER
 				};
 			case ButtonTheme::Gold:
 				return {
-					sf::Color(184, 134, 11),
-					sf::Color(212, 175, 55),
-					sf::Color(238, 203, 95),
-					sf::Color(92, 61, 36)
+					sf::Color(184, 134, 11), // TODO: MAGIC_NUMBER
+					sf::Color(212, 175, 55), // TODO: MAGIC_NUMBER
+					sf::Color(238, 203, 95), // TODO: MAGIC_NUMBER
+					sf::Color(92, 61, 36) // TODO: MAGIC_NUMBER
 				};
 		}
 
 		return {
-			sf::Color(160, 72, 34),
-			sf::Color(207, 110, 62),
-			sf::Color(225, 135, 85),
-			sf::Color(96, 37, 13)
+			sf::Color(160, 72, 34), // TODO: MAGIC_NUMBER
+			sf::Color(207, 110, 62), // TODO: MAGIC_NUMBER
+			sf::Color(225, 135, 85), // TODO: MAGIC_NUMBER
+			sf::Color(96, 37, 13) // TODO: MAGIC_NUMBER
 		};
 	}
 }

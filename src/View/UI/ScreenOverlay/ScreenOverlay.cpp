@@ -9,10 +9,15 @@ namespace
 	constexpr sf::Color OVERLAY_BASE_COLOR(0, 0, 0);
 }
 
-ScreenOverlay::ScreenOverlay(const sf::Vector2f screenSize)
-	: 	m_shape(screenSize)
+ScreenOverlay::ScreenOverlay(const sf::Vector2f& screenSize)
+	:	m_shape(screenSize)
 {
 	SetOpacity(UiStyle::OVERLAY_ALPHA);
+}
+
+void ScreenOverlay::SetSize(const sf::Vector2f& screenSize)
+{
+	m_shape.setSize(screenSize);
 }
 
 void ScreenOverlay::SetOpacity(const std::uint8_t alpha)
@@ -24,6 +29,5 @@ void ScreenOverlay::SetOpacity(const std::uint8_t alpha)
 
 void ScreenOverlay::Render(sf::RenderTarget& target) const
 {
-	target.setView(target.getDefaultView());
 	target.draw(m_shape);
 }

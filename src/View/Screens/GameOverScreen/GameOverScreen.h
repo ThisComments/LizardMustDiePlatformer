@@ -28,11 +28,21 @@ private:
 	GameOverReason m_reason;
 
 public:
-	GameOverScreen(const sf::Font& font, sf::Vector2f screenSize, GameOverReason reason, AudioManager& audio);
+	GameOverScreen(
+		const sf::Font& font,
+		const sf::Vector2f& screenSize,
+		GameOverReason reason,
+		AudioManager& audio
+	);
 
-	ScreenCommand HandleEvent(const sf::Event& event, const sf::RenderWindow& window) override;
+	ScreenCommand HandleEvent(
+		const sf::Event& event,
+		const sf::RenderWindow& window,
+		const sf::View& uiView
+	) override;
 	ScreenCommand Update(float deltaTime) override;
 	void Render(sf::RenderWindow& window) const override;
+	void OnResize(const ViewConfig& viewConfig) override;
 	void OnEnter() override;
 	bool IsOverlay() const override;
 };

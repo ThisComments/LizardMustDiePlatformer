@@ -23,6 +23,18 @@ file = "assets/audio/music/SKWLKR_-Lastfragment_-РУСЫ-ПРОТИВ-ЯЩЕР�
 id = "hyperborea_march-4"
 file = "assets/audio/music/Lastfragment_-РУСЫ-ПРОТИВ-ЯЩЕРОВ-SLAVIC.ogg"
 
+[[music.playlist]]
+id = "hyperborea_march-5"
+file = "assets/audio/music/SKWLKR_-Lastfragment_-РУСЫ-ПРОТИВ-ЯЩЕРОВ-BOYARE.ogg"
+
+[[music.playlist]]
+id = "hyperborea_march-6"
+file = "assets/audio/music/SKWLKR_-РУСЫ-ПРОТИВ-ЯЩЕРОВ-FAB.ogg"
+
+[[music.playlist]]
+id = "hyperborea_march-7"
+file = "assets/audio/music/UmCorn_-РУСЫ-ПРОТИВ-ЯЩЕРОВ-PLYASKI.ogg"
+
 [sounds.hero_jump]
 file = "assets/audio/effects/hero_jump.wav"
 volume = 100
@@ -163,7 +175,12 @@ file = "assets/audio/effects/lizard_death_5.wav"
 volume = 100
 voices = 2
 
-[sounds.lizard_death_6]
-file = "assets/audio/effects/lizard_death_6.wav"
+[sounds.fragile_tile_break]
+file = "assets/audio/effects/fragile_tile_break.wav"
 volume = 100
-voices = 2
+voices = 10
+
+[sounds.fragile_tile_step]
+file = "assets/audio/effects/fragile_tile_step.wav"
+volume = 100
+voices = 10

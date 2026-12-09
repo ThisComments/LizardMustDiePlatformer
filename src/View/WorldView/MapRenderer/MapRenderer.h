@@ -32,7 +32,7 @@ private:
 	) const;
 
 public:
-	MapRenderer(ResourceManager& resources);
+	explicit MapRenderer(ResourceManager& resources);
 
 	void DrawBackground(sf::RenderTarget& target, const Map& map, const sf::View& view) const;
 	void DrawSolids(sf::RenderTarget& target, const Map& map, const sf::View& view) const;

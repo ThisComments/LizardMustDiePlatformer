@@ -7,8 +7,8 @@
 #include <SFML/Graphics/Font.hpp>
 #include <SFML/Graphics/Texture.hpp>
 
-#include "Infrastructure/ResourceManager/ProjectPaths.h"
-#include "Infrastructure/ResourceManager/SpriteSheetAsset.h"
+#include "Infrastructure/ProjectPaths/ProjectPaths.h"
+#include "Infrastructure/SpriteSheetAsset/SpriteSheetAsset.h"
 
 class ResourceManager
 {
@@ -22,7 +22,7 @@ private:
 	Cache<sf::Font> m_fonts;
 
 public:
-	ResourceManager(ProjectPaths paths);
+	explicit ResourceManager(ProjectPaths paths);
 
 	ResourceManager(const ResourceManager&) = delete;
 	ResourceManager& operator=(const ResourceManager&) = delete;

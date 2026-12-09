@@ -1,19 +1,17 @@
 #pragma once
 
-#include <SFML/System/Vector2.hpp>
-
-#include "View/WorldView/CameraController/CameraController.h"
+#include "Domain/Level/LevelId.h"
+#include "Domain/World/World.h"
 #include "Infrastructure/AudioManager/AudioManager.h"
 #include "Infrastructure/KeyboardHandler/KeyboardHandler.h"
 #include "Infrastructure/Level/Level.h"
-#include "Domain/Level/LevelId.h"
-#include "Infrastructure/ResourceManager/ProjectPaths.h"
+#include "Infrastructure/ProjectPaths/ProjectPaths.h"
 #include "Infrastructure/ResourceManager/ResourceManager.h"
 #include "View/Screens/Screen.h"
 #include "View/UI/HUD/HUD.h"
 #include "View/UI/LevelIntroBanner/LevelIntroBanner.h"
+#include "View/WorldView/CameraController/CameraController.h"
 #include "View/WorldView/WorldRenderer/WorldRenderer.h"
-#include "Domain/World/World.h"
 
 class GameplayScreen final : public Screen
 {
@@ -35,16 +33,21 @@ public:
 		ResourceManager& resources,
 		AudioManager& audioManager,
 		const ProjectPaths& paths,
-		sf::Vector2f viewSize,
+		const ViewConfig& viewConfig,
 		LevelId levelId,
 		int initialScore = 0
 	);
 
 	int GetScore() const;
 
-	ScreenCommand HandleEvent(const sf::Event& event, const sf::RenderWindow& window) override;
+	ScreenCommand HandleEvent(
+		const sf::Event& event,
+		const sf::RenderWindow& window,
+		const sf::View& uiView
+	) override;
 	ScreenCommand Update(float deltaTime) override;
 	void Render(sf::RenderWindow& window) const override;
+	void OnResize(const ViewConfig& viewConfig) override;
 	void OnEnter() override;
 	void OnExit() override;
 };

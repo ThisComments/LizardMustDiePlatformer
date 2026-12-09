@@ -11,7 +11,7 @@ enum class PlayerInputEventType : std::uint8_t
 	JumpPressed = 4,
 	JumpReleased = 5,
 	DashPressed = 6,
-	HealPressed = 7,
+	AbilityPressed = 7,
 	AttackPressed = 8,
 };
 

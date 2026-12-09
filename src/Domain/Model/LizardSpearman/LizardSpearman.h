@@ -14,7 +14,7 @@ private:
 
 public:
 	LizardSpearman(
-		sf::Vector2f startPosition,
+		const sf::Vector2f& startPosition,
 		float minPatrolX,
 		float maxPatrolX,
 		const SpearmanTuning& tuning = EnemyConfig::SPEARMAN_TUNING,

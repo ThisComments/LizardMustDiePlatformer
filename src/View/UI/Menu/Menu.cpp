@@ -22,19 +22,23 @@ namespace
 		return key == sf::Keyboard::Key::Enter || key == sf::Keyboard::Key::Space;
 	}
 
-	sf::Vector2f ToUiCoordinates(const sf::Vector2i pixel, const sf::RenderWindow& window)
+	sf::Vector2f ToUiCoordinates(
+		const sf::Vector2i& pixel,
+		const sf::RenderWindow& window,
+		const sf::View& uiView
+	)
 	{
-		return window.mapPixelToCoords(pixel, window.getDefaultView());
+		return window.mapPixelToCoords(pixel, uiView);
 	}
 }
 
 Menu::Menu(
 	const sf::Font& font,
 	const std::vector<MenuItemSpec>& items,
-	const sf::Vector2f screenSize,
+	const sf::Vector2f& screenSize,
 	const float startY
 )
-	: 	m_selected(0)
+	:	m_selected(0)
 {
 	m_buttons.reserve(items.size());
 	for (std::size_t i = 0; i < items.size(); ++i)
@@ -51,9 +55,18 @@ Menu::Menu(
 	Reset();
 }
 
+void Menu::UpdateLayout(const sf::Vector2f& screenSize, const float startY)
+{
+	for (std::size_t i = 0; i < m_buttons.size(); ++i)
+	{
+		m_buttons[i].SetPosition(ScreenLayout::ButtonPosition(screenSize, i, startY));
+	}
+}
+
 std::optional<std::size_t> Menu::HandleEvent(
 	const sf::Event& event,
-	const sf::RenderWindow& window
+	const sf::RenderWindow& window,
+	const sf::View& uiView
 )
 {
 	if (const auto* keyPressed = event.getIf<sf::Event::KeyPressed>())
@@ -64,7 +77,7 @@ std::optional<std::size_t> Menu::HandleEvent(
 	if (const auto* mouseMoved = event.getIf<sf::Event::MouseMoved>())
 	{
 		const std::optional<std::size_t> hit =
-			FindButtonAt(ToUiCoordinates(mouseMoved->position, window));
+			FindButtonAt(ToUiCoordinates(mouseMoved->position, window, uiView));
 		if (hit)
 		{
 			Select(*hit);
@@ -81,7 +94,7 @@ std::optional<std::size_t> Menu::HandleEvent(
 
 		ClearPressed();
 		const std::optional<std::size_t> hit =
-			FindButtonAt(ToUiCoordinates(mousePressed->position, window));
+			FindButtonAt(ToUiCoordinates(mousePressed->position, window, uiView));
 		if (hit)
 		{
 			Select(*hit);
@@ -98,7 +111,7 @@ std::optional<std::size_t> Menu::HandleEvent(
 			return std::nullopt;
 		}
 
-		return HandleMouseReleased(ToUiCoordinates(mouseReleased->position, window));
+		return HandleMouseReleased(ToUiCoordinates(mouseReleased->position, window, uiView));
 	}
 
 	return std::nullopt;
@@ -116,7 +129,6 @@ void Menu::Reset()
 
 void Menu::Render(sf::RenderTarget& target) const
 {
-	target.setView(target.getDefaultView());
 	for (const Button& button : m_buttons)
 	{
 		button.Render(target);
@@ -144,7 +156,7 @@ void Menu::ClearPressed()
 	}
 }
 
-std::optional<std::size_t> Menu::FindButtonAt(const sf::Vector2f point) const
+std::optional<std::size_t> Menu::FindButtonAt(const sf::Vector2f& point) const
 {
 	for (std::size_t i = 0; i < m_buttons.size(); ++i)
 	{
@@ -179,7 +191,7 @@ std::optional<std::size_t> Menu::HandleKeyPressed(const sf::Keyboard::Key key)
 	return std::nullopt;
 }
 
-std::optional<std::size_t> Menu::HandleMouseReleased(const sf::Vector2f point)
+std::optional<std::size_t> Menu::HandleMouseReleased(const sf::Vector2f& point)
 {
 	const std::optional<std::size_t> pressed = m_pressed;
 	ClearPressed();

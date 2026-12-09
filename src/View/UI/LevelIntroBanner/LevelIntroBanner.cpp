@@ -33,12 +33,15 @@ namespace
 	constexpr float TITLE_POP_START_SCALE = 0.88f;
 	constexpr float OBJECTIVE_POP_START_SCALE = 0.90f;
 	constexpr float BANNER_CENTER_Y_RATIO = 0.43f;
+	constexpr float CENTER_DIVISOR = 2.f;
+	constexpr float SMOOTH_STEP_BASE = 3.f;
+	constexpr float SMOOTH_STEP_FACTOR = 2.f;
 	constexpr sf::Vector2f BANNER_SHADOW_OFFSET = { 3.f, 3.f };
 
 	float SmoothStep(const float value)
 	{
 		const float t = std::clamp(value, 0.f, 1.f);
-		return t * t * (3.f - 2.f * t);
+		return t * t * (SMOOTH_STEP_BASE - SMOOTH_STEP_FACTOR * t);
 	}
 
 	float Lerp(const float from, const float to, const float t)
@@ -46,7 +49,7 @@ namespace
 		return from + (to - from) * t;
 	}
 
-	sf::Vector2f Lerp(const sf::Vector2f from, const sf::Vector2f to, const float t)
+	sf::Vector2f Lerp(const sf::Vector2f& from, const sf::Vector2f& to, const float t)
 	{
 		return { Lerp(from.x, to.x, t), Lerp(from.y, to.y, t) };
 	}
@@ -61,12 +64,12 @@ namespace
 
 LevelIntroBanner::LevelIntroBanner(
 	const sf::Font& font,
-	const sf::Vector2f viewSize,
+	const sf::Vector2f& viewSize,
 	const std::string& levelTitle,
 	const std::string& levelObjective,
-	const sf::Vector2f hudObjectiveCenter
+	const sf::Vector2f& hudObjectiveCenter
 )
-	: 	m_viewSize(viewSize),
+	:	m_viewSize(viewSize),
 		m_hudTargetCenter(hudObjectiveCenter),
 		m_titleText(font, ToSfString(levelTitle), TITLE_FONT_SIZE),
 		m_objectiveText(font, ToSfString(levelObjective), OBJECTIVE_BANNER_FONT_SIZE),
@@ -77,6 +80,11 @@ LevelIntroBanner::LevelIntroBanner(
 {
 	CenterTextAt(m_titleText, { 0.f, 0.f });
 	CenterTextAt(m_objectiveText, { 0.f, 0.f });
+}
+
+void LevelIntroBanner::SetViewSize(const sf::Vector2f& viewSize)
+{
+	m_viewSize = viewSize;
 }
 
 void LevelIntroBanner::Update(const float dt)
@@ -103,36 +111,55 @@ void LevelIntroBanner::Render(sf::RenderTarget& target) const
 	}
 
 	const sf::Vector2f centerPos = {
-		m_viewSize.x / 2.f,
+		m_viewSize.x / CENTER_DIVISOR,
 		m_viewSize.y * BANNER_CENTER_Y_RATIO
 	};
 
 	if (m_hasTitle && m_elapsed < TITLE_TOTAL)
 	{
-		float alpha = 1.f;
-		float scale = 1.f;
-
-		if (m_elapsed < TITLE_FADE_IN)
-		{
-			alpha = SmoothStep(m_elapsed / TITLE_FADE_IN);
-			scale = Lerp(TITLE_POP_START_SCALE, 1.f, alpha);
-		}
-		else if (m_elapsed > TITLE_FADE_IN + TITLE_HOLD)
-		{
-			const float fadeTime = m_elapsed - (TITLE_FADE_IN + TITLE_HOLD);
-			alpha = SmoothStep(1.f - fadeTime / TITLE_FADE_OUT);
-		}
-
-		DrawBackdrop(target, centerPos.y, alpha);
-		DrawAnimatedText(target, m_titleText, centerPos, scale, UiStyle::GOLD_TEXT_COLOR, alpha);
+		RenderTitlePhase(target, centerPos);
 		return;
 	}
 
-	if (!m_hasObjective)
+	if (m_hasObjective)
 	{
-		return;
+		RenderObjectivePhase(target, centerPos);
+	}
+}
+
+bool LevelIntroBanner::IsFinished() const
+{
+	return m_finished;
+}
+
+void LevelIntroBanner::RenderTitlePhase(
+	sf::RenderTarget& target,
+	const sf::Vector2f& centerPos
+) const
+{
+	float alpha = 1.f;
+	float scale = 1.f;
+
+	if (m_elapsed < TITLE_FADE_IN)
+	{
+		alpha = SmoothStep(m_elapsed / TITLE_FADE_IN);
+		scale = Lerp(TITLE_POP_START_SCALE, 1.f, alpha);
+	}
+	else if (m_elapsed > TITLE_FADE_IN + TITLE_HOLD)
+	{
+		const float fadeTime = m_elapsed - (TITLE_FADE_IN + TITLE_HOLD);
+		alpha = SmoothStep(1.f - fadeTime / TITLE_FADE_OUT);
 	}
 
+	DrawBackdrop(target, centerPos.y, alpha);
+	DrawAnimatedText(target, m_titleText, centerPos, scale, UiStyle::GOLD_TEXT_COLOR, alpha);
+}
+
+void LevelIntroBanner::RenderObjectivePhase(
+	sf::RenderTarget& target,
+	const sf::Vector2f& centerPos
+) const
+{
 	const float objectiveTime = m_elapsed - TITLE_TOTAL;
 	const float flyStart = OBJECTIVE_FADE_IN + OBJECTIVE_HOLD;
 	const float targetScale =
@@ -176,11 +203,6 @@ void LevelIntroBanner::Render(sf::RenderTarget& target) const
 	DrawAnimatedText(target, m_objectiveText, position, scale, UiStyle::TEXT_COLOR, textAlpha);
 }
 
-bool LevelIntroBanner::IsFinished() const
-{
-	return m_finished;
-}
-
 void LevelIntroBanner::DrawBackdrop(
 	sf::RenderTarget& target,
 	const float centerY,
@@ -188,7 +210,7 @@ void LevelIntroBanner::DrawBackdrop(
 ) const
 {
 	const float clamped = std::clamp(alphaFactor, 0.f, 1.f);
-	const float top = centerY - BACKDROP_HEIGHT / 2.f;
+	const float top = centerY - BACKDROP_HEIGHT / CENTER_DIVISOR;
 
 	sf::RectangleShape strip({ m_viewSize.x, BACKDROP_HEIGHT });
 	strip.setPosition({ 0.f, top });
@@ -213,7 +235,7 @@ void LevelIntroBanner::DrawBackdrop(
 void LevelIntroBanner::DrawAnimatedText(
 	sf::RenderTarget& target,
 	const sf::Text& baseText,
-	const sf::Vector2f position,
+	const sf::Vector2f& position,
 	const float scale,
 	const sf::Color color,
 	const float alphaFactor

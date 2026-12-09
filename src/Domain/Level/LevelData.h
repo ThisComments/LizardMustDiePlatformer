@@ -8,14 +8,14 @@
 
 struct CollectibleSpawn
 {
-	CollectibleType type;
-	int col;
-	int row;
+	CollectibleType type = CollectibleType::Coin;
+	int col = 0;
+	int row = 0;
 };
 
 struct EnemySpawn
 {
-	EnemyType type;
+	EnemyType type = EnemyType::Spearman;
 	int col = 0;
 	int row = 0;
 	int patrolMinCol = 0;

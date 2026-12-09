@@ -2,40 +2,44 @@
 
 namespace AssetPaths
 {
-	constexpr const char* GroundTexture = "assets/textures/tiles/ground.png";
-	constexpr const char* IceTexture = "assets/textures/tiles/ice.png";
-	constexpr const char* StoneTexture = "assets/textures/tiles/stone.png";
-	constexpr const char* WoodPlanksTexture = "assets/textures/tiles/wood_planks.png";
-	constexpr const char* WoodWindowTexture = "assets/textures/tiles/wood_window.png";
-	constexpr const char* WaterTexture = "assets/textures/tiles/water.png";
-	constexpr const char* LavaTexture = "assets/textures/tiles/lava.png";
-	constexpr const char* FloatingIceSpikeTexture = "assets/textures/tiles/floating_ice_spike.png";
+	constexpr const char* GROUND_TEXTURE = "assets/textures/tiles/ground.png";
+	constexpr const char* ICE_TEXTURE = "assets/textures/tiles/ice.png";
+	constexpr const char* STONE_TEXTURE = "assets/textures/tiles/stone.png";
+	constexpr const char* WOOD_PLANKS_TEXTURE = "assets/textures/tiles/wood_planks.png";
+	constexpr const char* WOOD_WINDOW_TEXTURE = "assets/textures/tiles/wood_window.png";
+	constexpr const char* WATER_TEXTURE = "assets/textures/tiles/water.png";
+	constexpr const char* LAVA_TEXTURE = "assets/textures/tiles/lava.png";
+	constexpr const char* FLOATING_ICE_SPIKE_TEXTURE = "assets/textures/tiles/floating_ice_spike.png";
 
-	constexpr const char* SnowTexture = "assets/textures/tiles/snow.png";
-	constexpr const char* SnowBrickTexture = "assets/textures/tiles/snow_brick.png";
-	constexpr const char* LizardTechTexture = "assets/textures/tiles/lizard_tech.png";
-	constexpr const char* WoodWallBgTexture = WoodPlanksTexture;
-	constexpr const char* StoneWallBgTexture = StoneTexture;
-	constexpr const char* LizardTechBgTexture = LizardTechTexture;
+	constexpr const char* SNOW_TEXTURE = "assets/textures/tiles/snow.png";
+	constexpr const char* SNOW_BRICK_TEXTURE = "assets/textures/tiles/snow_brick.png";
+	constexpr const char* LIZARD_TECH_TEXTURE = "assets/textures/tiles/lizard_tech.png";
+	constexpr const char* WOOD_WALL_BG_TEXTURE = WOOD_PLANKS_TEXTURE;
+	constexpr const char* STONE_WALL_BG_TEXTURE = STONE_TEXTURE;
+	constexpr const char* LIZARD_TECH_BG_TEXTURE = LIZARD_TECH_TEXTURE;
+	constexpr const char* FRAGILE_TILE_TEXTURE = "assets/textures/tiles/fragile_tile.png";
+	constexpr const char* TILE_EXPLOSION_SHEET = "assets/textures/objects/tile_explosion_sheet.png";
 
-	constexpr const char* HeroSheet = "assets/textures/characters/bogatyr_sheet.png";
-	constexpr const char* HeroWeaponSheet = "assets/textures/weapons/bardiche_sheet.png";
-	constexpr const char* SpearmanSheet = "assets/textures/characters/lizard_spearman_sheet.png";
-	constexpr const char* SpearWeaponSheet = "assets/textures/weapons/spear_sheet.png";
-	constexpr const char* SpitterSheet = "assets/textures/characters/lizard_spitter_sheet.png";
-	constexpr const char* SpitterWeaponSheet = "assets/textures/weapons/spitter_gland_sheet.png";
-	constexpr const char* AcidProjectileSheet = "assets/textures/objects/acid_spit_sheet.png";
+	constexpr const char* HERO_SHEET = "assets/textures/characters/bogatyr_sheet.png";
+	constexpr const char* HERO_WEAPON_SHEET = "assets/textures/weapons/bardiche_sheet.png";
+	constexpr const char* SPEARMAN_SHEET = "assets/textures/characters/lizard_spearman_sheet.png";
+	constexpr const char* SPEAR_WEAPON_SHEET = "assets/textures/weapons/spear_sheet.png";
+	constexpr const char* SPITTER_SHEET = "assets/textures/characters/lizard_spitter_sheet.png";
+	constexpr const char* SPITTER_WEAPON_SHEET = "assets/textures/weapons/spitter_gland_sheet.png";
+	constexpr const char* ACID_PROJECTILE_SHEET = "assets/textures/objects/acid_spit_sheet.png";
 
-	constexpr const char* CoinSheet = "assets/textures/objects/coin.png";
-	constexpr const char* GemSheet = "assets/textures/objects/gem.png";
-	constexpr const char* SpeedPotion = "assets/textures/objects/speed_potion.png";
+	constexpr const char* COIN_SHEET = "assets/textures/objects/coin.png";
+	constexpr const char* GEM_SHEET = "assets/textures/objects/gem.png";
+	constexpr const char* SPEED_POTION = "assets/textures/objects/speed_potion.png";
 
-	constexpr const char* HealIconTexture = "assets/textures/ui/heal_icon.png";
-	constexpr const char* DashIconTexture = "assets/textures/ui/dash_icon.png";
+	constexpr const char* HEAL_ICON_TEXTURE = "assets/textures/ui/heal_icon.png";
+	constexpr const char* DASH_ICON_TEXTURE = "assets/textures/ui/dash_icon.png";
 
-	constexpr const char* ParallaxLayer1 = "assets/textures/backgrounds/hyperborea/layer1.png";
-	constexpr const char* ParallaxLayer2 = "assets/textures/backgrounds/hyperborea/layer2.png";
-	constexpr const char* ParallaxLayer3 = "assets/textures/backgrounds/hyperborea/layer3.png";
+	constexpr const char* PARALLAX_LAYER_1 = "assets/textures/backgrounds/hyperborea/layer1.png";
+	constexpr const char* PARALLAX_LAYER_2 = "assets/textures/backgrounds/hyperborea/layer2.png";
+	constexpr const char* PARALLAX_LAYER_3 = "assets/textures/backgrounds/hyperborea/layer3.png";
+	constexpr const char* PARALLAX_LAYER_4 = "assets/textures/backgrounds/hyperborea/layer4.png";
+	constexpr const char* PARALLAX_LAYER_5 = "assets/textures/backgrounds/hyperborea/layer5.png";
 
-	constexpr const char* UiFont = "assets/fonts/PressStart2P-Regular.ttf";
+	constexpr const char* UI_FONT = "assets/fonts/PressStart2P-Regular.ttf";
 }

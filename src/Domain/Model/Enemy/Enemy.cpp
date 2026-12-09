@@ -18,13 +18,13 @@ namespace
 }
 
 Enemy::Enemy(
-	const sf::Vector2f startPosition,
+	const sf::Vector2f& startPosition,
 	const float minPatrolX,
 	const float maxPatrolX,
 	const EnemyTuning& tuning,
 	Weapon initialWeapon
 )
-	: 	Actor(
+	:	Actor(
 			startPosition,
 			tuning.body,
 			ActorTeam::Enemy,
@@ -137,7 +137,7 @@ bool Enemy::CanSeePlayer(const EntityContext& context) const
 	return HasLineOfSight(context.map, context.playerPosition);
 }
 
-bool Enemy::HasLineOfSight(const Map& map, const sf::Vector2f targetPosition) const
+bool Enemy::HasLineOfSight(const Map& map, const sf::Vector2f& targetPosition) const
 {
 	const sf::Vector2f delta = targetPosition - position;
 	const float distance = std::hypot(delta.x, delta.y);
@@ -173,7 +173,7 @@ bool Enemy::HasPatrolSpan() const
 	return patrolMaxX - patrolMinX > PATROL_SPAN_THRESHOLD;
 }
 
-void Enemy::FaceTarget(const sf::Vector2f targetPosition)
+void Enemy::FaceTarget(const sf::Vector2f& targetPosition)
 {
 	facingDirection = targetPosition.x >= position.x ? 1.f : -1.f;
 }

@@ -11,8 +11,7 @@ struct LiquidResult
 	MovementModifiers modifiers;
 };
 
-class LiquidSystem
+namespace LiquidSystem
 {
-public:
-	LiquidResult Resolve(const sf::FloatRect& bounds, const Map& map) const;
-};
+	LiquidResult Resolve(const sf::FloatRect& bounds, const Map& map);
+}

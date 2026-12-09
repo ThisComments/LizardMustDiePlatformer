@@ -12,8 +12,9 @@ private:
 	sf::RectangleShape m_shape;
 
 public:
-	ScreenOverlay(sf::Vector2f screenSize);
+	explicit ScreenOverlay(const sf::Vector2f& screenSize);
 
+	void SetSize(const sf::Vector2f& screenSize);
 	void SetOpacity(std::uint8_t alpha);
 	void Render(sf::RenderTarget& target) const;
 };

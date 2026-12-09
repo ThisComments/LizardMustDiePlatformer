@@ -26,7 +26,7 @@ AnimationComponent::AnimationComponent(
 	const SpriteSheetAsset& sheetAsset,
 	const std::string_view initialClip
 )
-	: 	m_sheet(&sheetAsset),
+	:	m_sheet(&sheetAsset),
 		m_sprite(sheetAsset.GetTexture()),
 		m_clip(&FindClipOrThrow(sheetAsset, initialClip))
 {
@@ -90,7 +90,7 @@ void AnimationComponent::Update(const float dt)
 	ApplyFrame();
 }
 
-void AnimationComponent::SetPosition(const sf::Vector2f position)
+void AnimationComponent::SetPosition(const sf::Vector2f& position)
 {
 	m_sprite.setPosition(position);
 }

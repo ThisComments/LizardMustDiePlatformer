@@ -5,7 +5,7 @@
 #include <SFML/Window/Mouse.hpp>
 
 const std::array<KeyboardHandler::Binding, KeyboardHandler::BINDING_COUNT>
-	KeyboardHandler::BINDINGS = {{
+	KeyboardHandler::BINDINGS = { {
 		{ sf::Keyboard::Key::A, Action::MoveLeft },
 		{ sf::Keyboard::Key::Left, Action::MoveLeft },
 		{ sf::Keyboard::Key::D, Action::MoveRight },
@@ -14,11 +14,20 @@ const std::array<KeyboardHandler::Binding, KeyboardHandler::BINDING_COUNT>
 		{ sf::Keyboard::Key::W, Action::Jump },
 		{ sf::Keyboard::Key::Up, Action::Jump },
 		{ sf::Keyboard::Key::LShift, Action::Dash },
-		{ sf::Keyboard::Key::Q, Action::Heal }
-	}};
+		{ sf::Keyboard::Key::Q, Action::Ability }
+	} };
+
+const std::array<KeyboardHandler::Action, KeyboardHandler::ACTION_COUNT>
+	KeyboardHandler::ALL_ACTIONS = {
+		Action::MoveLeft,
+		Action::MoveRight,
+		Action::Jump,
+		Action::Dash,
+		Action::Ability
+	};
 
 KeyboardHandler::KeyboardHandler()
-	: 	m_keyDown{}
+	:	m_keyDown{}
 {
 }
 
@@ -119,15 +128,7 @@ void KeyboardHandler::OnKeyReleased(const sf::Keyboard::Key key)
 
 void KeyboardHandler::ReleaseAll()
 {
-	const Action actions[] = {
-		Action::MoveLeft,
-		Action::MoveRight,
-		Action::Jump,
-		Action::Dash,
-		Action::Heal
-	};
-
-	for (const Action action : actions)
+	for (const Action action : ALL_ACTIONS)
 	{
 		if (IsActionHeld(action))
 		{
@@ -154,8 +155,8 @@ void KeyboardHandler::EmitPressed(const Action action)
 		case Action::Dash:
 			m_events.push_back({ PlayerInputEventType::DashPressed });
 			break;
-		case Action::Heal:
-			m_events.push_back({ PlayerInputEventType::HealPressed });
+		case Action::Ability:
+			m_events.push_back({ PlayerInputEventType::AbilityPressed });
 			break;
 	}
 }
@@ -174,7 +175,7 @@ void KeyboardHandler::EmitReleased(const Action action)
 			m_events.push_back({ PlayerInputEventType::JumpReleased });
 			break;
 		case Action::Dash:
-		case Action::Heal:
+		case Action::Ability:
 			break;
 	}
 }

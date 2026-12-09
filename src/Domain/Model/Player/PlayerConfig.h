@@ -2,30 +2,36 @@
 
 #include "Domain/Model/Actor/ActorTuning.h"
 #include "Domain/Model/Entity/VisualId.h"
+#include "Domain/Model/Player/PlayerEffect.h"
 
 struct PlayerJumpTuning
 {
-	float jumpSpeed = -650.f;
-	float jumpReleaseGravityMultiplier = 2.f;
-	float verticalSpeedThreshold = 0.001f;
-	float riseAnimationThreshold = 1.f;
+	float jumpSpeed = 0.f;
+	float jumpReleaseGravityMultiplier = 0.f;
+	float verticalSpeedThreshold = 0.f;
+	float riseAnimationThreshold = 0.f;
 };
 
-struct PlayerAbilityTuning
+struct PlayerDashTuning
 {
-	float dashSpeed = 800.f;
-	float dashDuration = 0.15f;
-	float dashCooldown = 2.f;
-	float healCooldown = 8.f;
-	int healAmount = 40;
+	float speed = 0.f;
+	float duration = 0.f;
+	float cooldown = 0.f;
+};
+
+struct PlayerAbilitySpec
+{
+	PlayerEffect effect = { PlayerEffectType::None, 0.f, 0.f };
+	float cooldown = 0.f;
+	const char* soundEffect = "";
 };
 
 struct PlayerVisualTuning
 {
-	VisualId idle = VisualId::HeroIdle;
-	VisualId run = VisualId::HeroRun;
-	VisualId jump = VisualId::HeroJump;
-	VisualId fall = VisualId::HeroFall;
+	VisualId idle = VisualId::None;
+	VisualId run = VisualId::None;
+	VisualId jump = VisualId::None;
+	VisualId fall = VisualId::None;
 };
 
 struct PlayerTuning
@@ -33,7 +39,8 @@ struct PlayerTuning
 	ActorBodyTuning body;
 	ActorMovementTuning movement;
 	PlayerJumpTuning jump;
-	PlayerAbilityTuning abilities;
+	PlayerDashTuning dash;
+	PlayerAbilitySpec ability;
 	PlayerVisualTuning visuals;
 };
 
@@ -56,12 +63,19 @@ namespace PlayerConfig
 			.verticalSpeedThreshold = 0.001f,
 			.riseAnimationThreshold = 1.f
 		},
-		.abilities = {
-			.dashSpeed = 800.f,
-			.dashDuration = 0.15f,
-			.dashCooldown = 2.f,
-			.healCooldown = 8.f,
-			.healAmount = 40
+		.dash = {
+			.speed = 800.f,
+			.duration = 0.15f,
+			.cooldown = 2.f
+		},
+		.ability = {
+			.effect = {
+				.type = PlayerEffectType::Heal,
+				.value = 40.f,
+				.duration = 0.f
+			},
+			.cooldown = 8.f,
+			.soundEffect = "hero_heal"
 		},
 		.visuals = {
 			.idle = VisualId::HeroIdle,

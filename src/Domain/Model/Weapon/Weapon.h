@@ -37,10 +37,10 @@ struct WeaponSpec
 
 	struct Timing
 	{
-		float cooldown = 0.5f;
-		float duration = 0.3f;
-		float activeStart = 0.05f;
-		float activeEnd = 0.25f;
+		float cooldown = 0.f;
+		float duration = 0.f;
+		float activeStart = 0.f;
+		float activeEnd = 0.f;
 	} timing;
 
 	struct Projectile
@@ -48,7 +48,7 @@ struct WeaponSpec
 		float spawnTime = -1.f;
 		float speed = 0.f;
 		sf::Vector2f hitboxSize = { 0.f, 0.f };
-		float lifetime = 4.f;
+		float lifetime = 0.f;
 		VisualId visualId = VisualId::None;
 	} projectile;
 
@@ -112,11 +112,11 @@ public:
 	bool IsHitboxActive() const;
 
 	std::optional<sf::FloatRect> GetAttackHitbox(
-		sf::Vector2f ownerCenter,
+		const sf::Vector2f& ownerCenter,
 		float facingDirection
 	) const;
 	sf::Vector2f GetVisualPosition(
-		sf::Vector2f ownerCenter,
+		const sf::Vector2f& ownerCenter,
 		float facingDirection
 	) const;
 	VisualId GetCurrentVisualId() const;

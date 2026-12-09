@@ -8,15 +8,15 @@
 #include <SFML/Graphics/Color.hpp>
 #include <SFML/Graphics/RenderTarget.hpp>
 
+#include "Domain/Model/Entity/Entity.h"
+#include "Domain/World/World.h"
+#include "Infrastructure/Level/LevelConfig.h"
+#include "Infrastructure/ResourceManager/ResourceManager.h"
 #include "View/WorldView/AnimationComponent/AnimationComponent.h"
 #include "View/WorldView/CameraController/CameraController.h"
-#include "Infrastructure/Level/LevelConfig.h"
-#include "Domain/Model/Entity/Entity.h"
-#include "Infrastructure/ResourceManager/ResourceManager.h"
 #include "View/WorldView/MapRenderer/MapRenderer.h"
 #include "View/WorldView/ParallaxBackground/ParallaxBackground.h"
 #include "View/WorldView/WorldRenderer/RenderLayer.h"
-#include "Domain/World/World.h"
 
 class WorldRenderer
 {
@@ -47,7 +47,7 @@ private:
 	std::vector<EntityVisualState> m_finishingVisuals;
 	float m_nextPickupPhase;
 
-	bool IsEntityAliveInWorld(const Entity* targetEntity) const;
+	void SyncEntityVisual(const Entity& entity, float dt);
 	void UpdateWeaponVisual(
 		const Entity& entity,
 		EntityVisualState& state,
@@ -71,5 +71,6 @@ public:
 	);
 
 	void Update(float dt);
+	void SpawnEffect(VisualId visualId, const sf::Vector2f& position);
 	void Render(sf::RenderTarget& target) const;
 };

@@ -13,7 +13,6 @@
 
 struct AxisCollisionResult;
 struct LiquidResult;
-struct TileContactEffect;
 
 enum class ActorTeam : std::uint8_t
 {
@@ -31,6 +30,20 @@ private:
 		const LiquidResult& liquidResult,
 		float gravity
 	) const;
+	void ApplyMovingHorizontalVelocity(
+		float moveDirection,
+		float currentMaxSpeed,
+		float acceleration,
+		float friction,
+		bool isGrounded,
+		float dt
+	);
+	void ApplyIdleHorizontalDeceleration(
+		float currentMaxSpeed,
+		float friction,
+		bool isGrounded,
+		float dt
+	);
 
 protected:
 	void UpdateStatusTimers(float dt);
@@ -79,7 +92,7 @@ protected:
 
 public:
 	Actor(
-		sf::Vector2f startPosition,
+		const sf::Vector2f& startPosition,
 		const ActorBodyTuning& body,
 		ActorTeam initialTeam,
 		Weapon initialWeapon = Weapon(),
@@ -91,12 +104,13 @@ public:
 	sf::FloatRect GetBounds() const override;
 	float GetRenderDepth() const override;
 	bool IsFacingRight() const override;
-	float GetDamageTimer() const override;
-	float GetHealTimer() const override;
-	VisualId GetWeaponVisualId() const override;
-	sf::Vector2f GetWeaponVisualPosition() const override;
-	std::uint64_t GetWeaponAttackId() const override;
 	bool IsPendingRemoval() const override;
+
+	float GetDamageTimer() const;
+	float GetHealTimer() const;
+	VisualId GetWeaponVisualId() const;
+	sf::Vector2f GetWeaponVisualPosition() const;
+	std::uint64_t GetWeaponAttackId() const;
 
 	virtual sf::FloatRect GetHurtbox() const;
 	virtual bool IsHurtboxActive() const;
@@ -109,7 +123,7 @@ public:
 	bool TakeDamage(int amount);
 	void Kill();
 	bool Heal(int amount);
-	void ApplyKnockback(sf::Vector2f impulse);
+	void ApplyKnockback(const sf::Vector2f& impulse);
 
 	int GetHealth() const;
 	int GetMaxHealth() const;

@@ -4,15 +4,20 @@
 #include <SFML/Graphics/View.hpp>
 #include <SFML/System/Vector2.hpp>
 
+#include "View/ViewConfig.h"
+
 class CameraController
 {
 private:
 	sf::View m_view;
 	sf::FloatRect m_worldBounds;
 
-public:
-	CameraController(sf::Vector2f viewSize, const sf::FloatRect& worldBounds);
+	void ClampToWorldBounds();
 
-	void Update(sf::Vector2f targetPosition);
+public:
+	CameraController(const ViewConfig& viewConfig, const sf::FloatRect& worldBounds);
+
+	void SetViewConfig(const ViewConfig& viewConfig);
+	void Update(const sf::Vector2f& targetPosition);
 	const sf::View& GetView() const;
 };

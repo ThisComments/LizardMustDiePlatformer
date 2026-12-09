@@ -31,10 +31,10 @@ protected:
 	float alertCooldown;
 
 	bool CanSeePlayer(const EntityContext& context) const;
-	bool HasLineOfSight(const Map& map, sf::Vector2f targetPosition) const;
+	bool HasLineOfSight(const Map& map, const sf::Vector2f& targetPosition) const;
 	bool HasGroundAhead(const Map& map, float direction) const;
 	bool HasPatrolSpan() const;
-	void FaceTarget(sf::Vector2f targetPosition);
+	void FaceTarget(const sf::Vector2f& targetPosition);
 	void TryEmitAlert(EntityContext& context);
 	void UpdatePatrolDirection(const Map& map);
 	void ApplyMovementPhysics(float moveDirection, float maxSpeed, float dt);
@@ -47,7 +47,7 @@ protected:
 
 public:
 	Enemy(
-		sf::Vector2f startPosition,
+		const sf::Vector2f& startPosition,
 		float minPatrolX,
 		float maxPatrolX,
 		const EnemyTuning& tuning,

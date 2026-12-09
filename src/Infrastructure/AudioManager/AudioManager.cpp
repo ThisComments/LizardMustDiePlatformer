@@ -22,10 +22,14 @@ namespace
 {
 	float ClampVolume(const float volume)
 	{
-		return std::clamp(volume, 0.f, 100.f);
+		return std::clamp(volume, 0.f, 100.f); // TODO: MAGIC_NUMBER
 	}
 
-	const toml::node& RequireNode(const toml::table& table, const std::string& key, const std::string& where)
+	const toml::node& RequireNode(
+		const toml::table& table,
+		const std::string& key,
+		const std::string& where
+	)
 	{
 		const toml::node* node = table.get(key);
 		if (node == nullptr)
@@ -49,7 +53,11 @@ namespace
 		return *table;
 	}
 
-	std::string RequireString(const toml::table& table, const std::string& key, const std::string& where)
+	std::string RequireString(
+		const toml::table& table,
+		const std::string& key,
+		const std::string& where
+	)
 	{
 		const auto value = RequireNode(table, key, where).value<std::string>();
 		if (!value || value->empty())
@@ -92,18 +100,23 @@ namespace
 		const toml::node* node = table.get(key);
 		if (node == nullptr)
 		{
-			return 100.f;
+			return 100.f; // TODO: MAGIC_NUMBER
 		}
 
 		const float volume = ReadNumber(*node, where + "." + key);
-		if (volume < 0.f || volume > 100.f)
+		if (volume < 0.f || volume > 100.f) // TODO: MAGIC_NUMBER
 		{
 			throw std::runtime_error(where + "." + key + " must be within 0..100");
 		}
 		return volume;
 	}
 
-	bool ReadBool(const toml::table& table, const std::string& key, const bool fallback, const std::string& where)
+	bool ReadBool(
+		const toml::table& table,
+		const std::string& key,
+		const bool fallback,
+		const std::string& where
+	)
 	{
 		const toml::node* node = table.get(key);
 		if (node == nullptr)
@@ -128,7 +141,7 @@ namespace
 		}
 
 		const auto value = node->value<std::int64_t>();
-		if (!value || *value < 1 || *value > 16)
+		if (!value || *value < 1 || *value > 16) // TODO: MAGIC_NUMBER
 		{
 			throw std::runtime_error(where + ".voices must be an integer within 1..16");
 		}
@@ -137,7 +150,13 @@ namespace
 
 	std::filesystem::path ToPath(const std::string& value)
 	{
-		return std::filesystem::u8path(value);
+		return std::filesystem::path(value);
+	}
+
+	std::string PathStemUtf8(const std::filesystem::path& file)
+	{
+		const auto stem = file.stem().u8string();
+		return std::string(stem.begin(), stem.end());
 	}
 
 	bool IsRegularFile(const std::filesystem::path& path)
@@ -164,43 +183,43 @@ AudioManager::SoundEffect::SoundEffect(
 	const std::size_t voiceCount,
 	const float volume
 )
-	: 	baseVolume(volume)
+	: m_baseVolume(volume)
 {
-	if (!buffer.loadFromFile(file))
+	if (!m_buffer.loadFromFile(file))
 	{
 		throw std::runtime_error("Cannot load sound effect: " + file.string());
 	}
 
-	voices.reserve(voiceCount);
+	m_voices.reserve(voiceCount);
 	for (std::size_t i = 0; i < voiceCount; ++i)
 	{
-		voices.emplace_back(buffer);
+		m_voices.emplace_back(m_buffer);
 	}
 }
 
 void AudioManager::SoundEffect::Play(const float volumeScale)
 {
-	for (sf::Sound& voice : voices)
+	for (sf::Sound& voice : m_voices)
 	{
 		if (voice.getStatus() != sf::Sound::Status::Playing)
 		{
-			voice.setVolume(baseVolume * volumeScale);
+			voice.setVolume(m_baseVolume * volumeScale);
 			voice.play();
 			return;
 		}
 	}
 
-	if (!voices.empty())
+	if (!m_voices.empty())
 	{
-		voices[nextVoice].setVolume(baseVolume * volumeScale);
-		voices[nextVoice].play();
-		nextVoice = (nextVoice + 1) % voices.size();
+		m_voices[m_nextVoice].setVolume(m_baseVolume * volumeScale);
+		m_voices[m_nextVoice].play();
+		m_nextVoice = (m_nextVoice + 1) % m_voices.size();
 	}
 }
 
 void AudioManager::SoundEffect::Stop()
 {
-	for (sf::Sound& voice : voices)
+	for (sf::Sound& voice : m_voices)
 	{
 		voice.stop();
 	}
@@ -208,10 +227,20 @@ void AudioManager::SoundEffect::Stop()
 
 void AudioManager::SoundEffect::SetVolumeScale(const float scale)
 {
-	for (sf::Sound& voice : voices)
+	for (sf::Sound& voice : m_voices)
 	{
-		voice.setVolume(baseVolume * scale);
+		voice.setVolume(m_baseVolume * scale);
 	}
+}
+
+const sf::SoundBuffer& AudioManager::SoundEffect::GetBuffer() const
+{
+	return m_buffer;
+}
+
+float AudioManager::SoundEffect::GetBaseVolume() const
+{
+	return m_baseVolume;
 }
 
 AudioManager::AudioManager(const ProjectPaths& paths)
@@ -241,11 +270,24 @@ void AudioManager::LoadSettings(const ProjectPaths& paths)
 		throw std::runtime_error("Invalid audio TOML " + settingsPath.string() + ": " + error.what());
 	}
 
+	LoadVolumeSettings(root);
+	LoadPlaylistSettings(root, paths);
+	LoadSoundSettings(root, paths);
+
+	ResetActiveTracks();
+	BuildPlaylistOrder();
+}
+
+void AudioManager::LoadVolumeSettings(const toml::table& root)
+{
 	const toml::table& volume = RequireTable(root, "volume", "audio settings");
 	m_masterVolume = ReadVolume(volume, "master", "volume");
 	m_musicVolume = ReadVolume(volume, "music", "volume");
 	m_effectsVolume = ReadVolume(volume, "effects", "volume");
+}
 
+void AudioManager::LoadPlaylistSettings(const toml::table& root, const ProjectPaths& paths)
+{
 	const toml::table& music = RequireTable(root, "music", "audio settings");
 	m_repeatPlaylist = ReadBool(music, "repeat_playlist", true, "music");
 	m_shuffle = ReadBool(music, "shuffle", false, "music");
@@ -271,9 +313,9 @@ void AudioManager::LoadSettings(const ProjectPaths& paths)
 			throw std::runtime_error("music.playlist contains duplicate id '" + id + "'");
 		}
 
-		const std::filesystem::path file = paths.Resolve(ToPath(
-			RequireString(*track, "file", "music.playlist[]")
-		));
+		const std::filesystem::path file = paths.Resolve(
+			ToPath(RequireString(*track, "file", "music.playlist[]"))
+		);
 		if (!IsRegularFile(file))
 		{
 			std::cerr << "Warning: music track not found, skipping: " << file.string() << '\n';
@@ -284,11 +326,14 @@ void AudioManager::LoadSettings(const ProjectPaths& paths)
 		m_playlist.push_back({
 			id,
 			file,
-			title.empty() ? file.stem().u8string() : title,
+			title.empty() ? PathStemUtf8(file) : title,
 			artist
 		});
 	}
+}
 
+void AudioManager::LoadSoundSettings(const toml::table& root, const ProjectPaths& paths)
+{
 	const toml::table& sounds = RequireTable(root, "sounds", "audio settings");
 	for (const auto& [key, node] : sounds)
 	{
@@ -299,7 +344,9 @@ void AudioManager::LoadSettings(const ProjectPaths& paths)
 			throw std::runtime_error("sounds." + name + " must be a table");
 		}
 
-		const std::filesystem::path file = paths.Resolve(ToPath(RequireString(*sound, "file", "sounds." + name)));
+		const std::filesystem::path file = paths.Resolve(
+			ToPath(RequireString(*sound, "file", "sounds." + name))
+		);
 		const float volumeValue = ReadVolume(*sound, "volume", "sounds." + name);
 		const std::size_t voiceCount = ReadVoiceCount(*sound, "sounds." + name);
 		if (!IsRegularFile(file))
@@ -317,9 +364,6 @@ void AudioManager::LoadSettings(const ProjectPaths& paths)
 			std::cerr << "Warning: sound effect '" << name << "' skipped: " << error.what() << '\n';
 		}
 	}
-
-	ResetActiveTracks();
-	BuildPlaylistOrder();
 }
 
 void AudioManager::PlaySfx(const std::string& name)
@@ -331,7 +375,7 @@ void AudioManager::PlaySfx(const std::string& name)
 		return;
 	}
 
-	it->second.Play(m_effectsVolume / 100.f * m_masterVolume / 100.f);
+	it->second.Play(m_effectsVolume / 100.f * m_masterVolume / 100.f); // TODO: MAGIC_NUMBER
 }
 
 void AudioManager::StopAllSfx()
@@ -353,10 +397,10 @@ void AudioManager::PlayLoopedSfx(const std::string& name)
 		return;
 	}
 
-	m_loopedSfxBaseVolume = it->second.baseVolume;
-	m_loopedSfx.emplace(it->second.buffer);
+	m_loopedSfxBaseVolume = it->second.GetBaseVolume();
+	m_loopedSfx.emplace(it->second.GetBuffer());
 	m_loopedSfx->setLooping(true);
-	m_loopedSfx->setVolume(m_loopedSfxBaseVolume * m_effectsVolume / 100.f * m_masterVolume / 100.f);
+	m_loopedSfx->setVolume(m_loopedSfxBaseVolume * m_effectsVolume / 100.f * m_masterVolume / 100.f); // TODO: MAGIC_NUMBER
 	m_loopedSfx->play();
 }
 
@@ -529,9 +573,9 @@ void AudioManager::Update()
 
 void AudioManager::ApplyVolumes()
 {
-	const float masterScale = m_masterVolume / 100.f;
+	const float masterScale = m_masterVolume / 100.f; // TODO: MAGIC_NUMBER
 	m_music.setVolume(m_musicVolume * masterScale);
-	const float effectsScale = m_effectsVolume / 100.f * masterScale;
+	const float effectsScale = m_effectsVolume / 100.f * masterScale; // TODO: MAGIC_NUMBER
 	for (auto& [name, effect] : m_effects)
 	{
 		effect.SetVolumeScale(effectsScale);
@@ -578,7 +622,7 @@ bool AudioManager::StartTrack(const std::size_t position)
 
 		m_playlistPosition = candidate;
 		m_music.setLooping(false);
-		m_music.setVolume(m_musicVolume * m_masterVolume / 100.f);
+		m_music.setVolume(m_musicVolume * m_masterVolume / 100.f); // TODO: MAGIC_NUMBER
 		m_music.play();
 		m_hasCurrentTrack = true;
 		return true;

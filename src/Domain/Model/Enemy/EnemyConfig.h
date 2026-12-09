@@ -5,9 +5,9 @@
 
 struct EnemyPerceptionTuning
 {
-	float aggroRange = 320.f;
-	float verticalAggroTolerance = 90.f;
-	float alertRepeatCooldown = 6.f;
+	float aggroRange = 0.f;
+	float verticalAggroTolerance = 0.f;
+	float alertRepeatCooldown = 0.f;
 };
 
 struct EnemyVisualTuning
@@ -23,22 +23,22 @@ struct EnemyTuning
 	ActorMovementTuning movement;
 	EnemyPerceptionTuning perception;
 	EnemyVisualTuning visuals;
-	float deathDuration = 0.6f;
+	float deathDuration = 0.f;
 };
 
 struct SpearmanTuning
 {
 	EnemyTuning base;
-	float chaseSpeed = 205.f;
-	float attackTriggerRange = 104.f;
-	float stopChaseRange = 76.f;
+	float chaseSpeed = 0.f;
+	float attackTriggerRange = 0.f;
+	float stopChaseRange = 0.f;
 };
 
 struct SpitterTuning
 {
 	EnemyTuning base;
-	float retreatSpeed = 135.f;
-	float minDistance = 200.f;
+	float retreatSpeed = 0.f;
+	float minDistance = 0.f;
 };
 
 namespace EnemyConfig

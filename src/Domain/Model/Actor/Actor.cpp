@@ -1,8 +1,12 @@
 #include "Domain/Model/Actor/Actor.h"
 
 #include <algorithm>
+#include <cmath>
 #include <utility>
 
+#include "Domain/Systems/CollisionSystem/CollisionSystem.h"
+#include "Domain/Systems/LiquidSystem/LiquidSystem.h"
+#include "Domain/Systems/TileContactSystem/TileContactSystem.h"
 #include "Domain/World/EntityContext.h"
 
 namespace
@@ -16,13 +20,13 @@ namespace
 }
 
 Actor::Actor(
-	const sf::Vector2f startPosition,
+	const sf::Vector2f& startPosition,
 	const ActorBodyTuning& body,
 	const ActorTeam initialTeam,
 	Weapon initialWeapon,
 	const VisualId initialVisualId
 )
-	: 	Entity(initialVisualId),
+	:	Entity(initialVisualId),
 		position(startPosition),
 		collisionSize(body.collisionSize),
 		velocity({ 0.f, 0.f }),
@@ -160,7 +164,7 @@ bool Actor::Heal(const int amount)
 	return true;
 }
 
-void Actor::ApplyKnockback(const sf::Vector2f impulse)
+void Actor::ApplyKnockback(const sf::Vector2f& impulse)
 {
 	velocity.x = impulse.x;
 	velocity.y = std::min(velocity.y, impulse.y);
@@ -199,12 +203,12 @@ void Actor::UpdateStatusTimers(const float dt)
 
 void Actor::RefreshEnvironment(const EntityContext& context)
 {
-	const AxisCollisionResult groundProbe = context.collisionSystem.ResolveVertical(
+	const AxisCollisionResult groundProbe = CollisionSystem::ResolveVertical(
 		GetBounds(),
 		context.map,
 		0.f
 	);
-	const LiquidResult liquidResult = context.liquidSystem.Resolve(GetBounds(), context.map);
+	const LiquidResult liquidResult = LiquidSystem::Resolve(GetBounds(), context.map);
 	environment = BuildEnvironmentState(groundProbe, liquidResult, context.gravity);
 }
 
@@ -213,9 +217,8 @@ void Actor::ApplyPhysicsStep(const float dt, EntityContext& context)
 	hitWallThisStep = false;
 	MoveHorizontally(dt, context);
 	const AxisCollisionResult verticalResult = MoveVertically(dt, context);
-	const LiquidResult liquidResult = context.liquidSystem.Resolve(GetBounds(), context.map);
-	const TileContactEffect contactEffect =
-		context.tileContactSystem.Resolve(GetBounds(), context.map);
+	const LiquidResult liquidResult = LiquidSystem::Resolve(GetBounds(), context.map);
+	const TileContactEffect contactEffect = TileContactSystem::Resolve(GetBounds(), context.map);
 
 	environment = BuildEnvironmentState(verticalResult, liquidResult, context.gravity);
 
@@ -248,35 +251,63 @@ void Actor::ApplyHorizontalMovement(
 	}
 
 	const float currentMaxSpeed = maxSpeed * movementSpeedScale;
+	if (moveDirection != 0.f)
+	{
+		ApplyMovingHorizontalVelocity(
+			moveDirection,
+			currentMaxSpeed,
+			acceleration,
+			friction,
+			isGrounded,
+			dt
+		);
+		return;
+	}
+
+	ApplyIdleHorizontalDeceleration(currentMaxSpeed, friction, isGrounded, dt);
+}
+
+void Actor::ApplyMovingHorizontalVelocity(
+	const float moveDirection,
+	const float currentMaxSpeed,
+	const float acceleration,
+	const float friction,
+	const bool isGrounded,
+	const float dt
+)
+{
 	const float surfaceAccelerationScale = isGrounded
 		? environment.groundAccelerationScale
 		: AIR_ACCELERATION_SCALE;
 	const float effectiveAcceleration = acceleration * surfaceAccelerationScale;
-	const bool isMoving = moveDirection != 0.f;
+	const bool sameDirection = velocity.x * moveDirection > 0.f;
+	const float currentSpeed = std::abs(velocity.x);
 
-	if (isMoving)
+	if (sameDirection && currentSpeed > currentMaxSpeed)
 	{
-		const bool sameDirection = velocity.x * moveDirection > 0.f;
-		const float currentSpeed = std::abs(velocity.x);
-
-		if (sameDirection && currentSpeed > currentMaxSpeed)
-		{
-			const float overspeedDrag = isGrounded
-				? friction
-				: std::max(AIR_OVERSPEED_DRAG, friction * 0.5f);
-			const float reducedSpeed = std::max(currentMaxSpeed, currentSpeed - overspeedDrag * dt);
-			velocity.x = moveDirection * reducedSpeed;
-		}
-		else
-		{
-			velocity.x += moveDirection * effectiveAcceleration * dt;
-			if (sameDirection && std::abs(velocity.x) > currentMaxSpeed)
-			{
-				velocity.x = moveDirection * currentMaxSpeed;
-			}
-		}
+		const float overspeedDrag = isGrounded
+			? friction
+			: std::max(AIR_OVERSPEED_DRAG, friction * 0.5f); // TODO: MAGIC_NUMBER
+		const float reducedSpeed = std::max(currentMaxSpeed, currentSpeed - overspeedDrag * dt);
+		velocity.x = moveDirection * reducedSpeed;
+		return;
 	}
-	else if (isGrounded)
+
+	velocity.x += moveDirection * effectiveAcceleration * dt;
+	if (sameDirection && std::abs(velocity.x) > currentMaxSpeed)
+	{
+		velocity.x = moveDirection * currentMaxSpeed;
+	}
+}
+
+void Actor::ApplyIdleHorizontalDeceleration(
+	const float currentMaxSpeed,
+	const float friction,
+	const bool isGrounded,
+	const float dt
+)
+{
+	if (isGrounded)
 	{
 		if (velocity.x > 0.f)
 		{
@@ -286,8 +317,10 @@ void Actor::ApplyHorizontalMovement(
 		{
 			velocity.x = std::min(0.f, velocity.x + friction * dt);
 		}
+		return;
 	}
-	else if (std::abs(velocity.x) > currentMaxSpeed)
+
+	if (std::abs(velocity.x) > currentMaxSpeed)
 	{
 		if (velocity.x > 0.f)
 		{
@@ -363,7 +396,7 @@ void Actor::OnTileDamage(const int amount, EntityContext& context)
 	{
 		context.events.push_back({ WorldEventType::PlayerDamaged, amount });
 	}
-	if (team == ActorTeam::Enemy)
+	else if (team == ActorTeam::Enemy)
 	{
 		context.events.push_back({ WorldEventType::LizardDamaged, amount });
 	}
@@ -382,7 +415,7 @@ void Actor::Kill()
 
 void Actor::MoveHorizontally(const float dt, const EntityContext& context)
 {
-	const AxisCollisionResult result = context.collisionSystem.ResolveHorizontal(
+	const AxisCollisionResult result = CollisionSystem::ResolveHorizontal(
 		GetBounds(),
 		context.map,
 		velocity.x * dt
@@ -397,7 +430,7 @@ void Actor::MoveHorizontally(const float dt, const EntityContext& context)
 
 AxisCollisionResult Actor::MoveVertically(const float dt, const EntityContext& context)
 {
-	const AxisCollisionResult result = context.collisionSystem.ResolveVertical(
+	const AxisCollisionResult result = CollisionSystem::ResolveVertical(
 		GetBounds(),
 		context.map,
 		velocity.y * dt

@@ -12,5 +12,5 @@ loop = true
 [animations.attack]
 first_frame = 12
 frame_count = 12
-fps = 32.0
+fps = 24.0
 loop = false

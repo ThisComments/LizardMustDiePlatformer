@@ -8,11 +8,10 @@
 class Collectible;
 class Player;
 
-class TriggerSystem
+namespace TriggerSystem
 {
-public:
 	std::vector<Collectible*> FindTriggeredCollectibles(
 		const Player& player,
 		const std::vector<std::unique_ptr<Entity>>& entities
-	) const;
-};
+	);
+}

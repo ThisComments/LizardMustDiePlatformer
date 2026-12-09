@@ -2,7 +2,7 @@
 
 #include <cstdint>
 
-enum class TileType: std::uint8_t
+enum class TileType : std::uint8_t
 {
 	Empty = 0,
 	Ground = 1,
@@ -20,6 +20,7 @@ enum class TileType: std::uint8_t
 	WoodWindow = 13,
 	LizardTechBg = 14,
 	FloatingIceSpike = 15,
+	FragileTile = 16,
 };
 
-constexpr int TILE_TYPE_COUNT = 16;
+constexpr int TILE_TYPE_COUNT = 17;

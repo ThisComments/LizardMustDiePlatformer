@@ -1,5 +1,7 @@
 #include "View/Screens/GameOverScreen/GameOverScreen.h"
 
+#include <cstddef>
+#include <optional>
 #include <vector>
 
 #include "View/UI/ScreenLayout.h"
@@ -22,13 +24,24 @@ namespace
 	constexpr const char* FINAL_VICTORY_HINT = "Enter — новый поход    R — заново    Esc — в избу";
 	constexpr const char* DEFEAT_HINT = "R — новый поход    Esc — вернуться в избу";
 
-	float CalculateGameOverMenuY(const sf::Vector2f screenSize)
+	constexpr float MENU_OFFSET_Y = 275.f;
+	constexpr float CARD_TITLE_OFFSET_Y = 62.f;
+	constexpr float DIVIDER_OFFSET_Y = 108.f;
+	constexpr float DIVIDER_HORIZONTAL_MARGIN = 80.f;
+	constexpr float BANNER_HORIZONTAL_MARGIN = 90.f;
+	constexpr float BANNER_HEIGHT = 105.f;
+	constexpr float BANNER_OFFSET_X = 45.f;
+	constexpr float BANNER_OFFSET_Y = 135.f;
+	constexpr float HINT_OFFSET_Y = 45.f;
+	constexpr float CENTER_DIVISOR = 2.f;
+
+	float CalculateGameOverMenuY(const sf::Vector2f& screenSize)
 	{
 		const sf::Vector2f cardPos = ScreenLayout::CardPosition(
 			screenSize,
 			ScreenLayout::GAME_OVER_CARD_SIZE
 		);
-		return cardPos.y + 275.f;
+		return cardPos.y + MENU_OFFSET_Y;
 	}
 
 	std::vector<MenuItemSpec> BuildMenuItems(const GameOverReason reason)
@@ -120,11 +133,11 @@ namespace
 
 GameOverScreen::GameOverScreen(
 	const sf::Font& font,
-	const sf::Vector2f screenSize,
+	const sf::Vector2f& screenSize,
 	const GameOverReason reason,
 	AudioManager& audio
 )
-	: 	m_font(font),
+	:	m_font(font),
 		m_screenSize(screenSize),
 		m_overlay(screenSize),
 		m_audio(audio),
@@ -133,7 +146,11 @@ GameOverScreen::GameOverScreen(
 {
 }
 
-ScreenCommand GameOverScreen::HandleEvent(const sf::Event& event, const sf::RenderWindow& window)
+ScreenCommand GameOverScreen::HandleEvent(
+	const sf::Event& event,
+	const sf::RenderWindow& window,
+	const sf::View& uiView
+)
 {
 	if (const auto* keyPressed = event.getIf<sf::Event::KeyPressed>())
 	{
@@ -148,7 +165,7 @@ ScreenCommand GameOverScreen::HandleEvent(const sf::Event& event, const sf::Rend
 		}
 	}
 
-	const std::optional<std::size_t> activated = m_menu.HandleEvent(event, window);
+	const std::optional<std::size_t> activated = m_menu.HandleEvent(event, window, uiView);
 	if (!activated)
 	{
 		return ScreenCommand::None;
@@ -189,17 +206,23 @@ void GameOverScreen::Render(sf::RenderWindow& window) const
 		m_font,
 		GetTitle(m_reason),
 		UiStyle::CARD_TITLE_FONT_SIZE,
-		{ m_screenSize.x / 2.f, cardPos.y + 62.f },
+		{ m_screenSize.x / CENTER_DIVISOR, cardPos.y + CARD_TITLE_OFFSET_Y },
 		isVictory ? UiStyle::VICTORY_COLOR : UiStyle::DEFEAT_COLOR
 	);
 	DrawDivider(
 		window,
-		{ m_screenSize.x / 2.f, cardPos.y + 108.f },
-		ScreenLayout::GAME_OVER_CARD_SIZE.x - 80.f
+		{ m_screenSize.x / CENTER_DIVISOR, cardPos.y + DIVIDER_OFFSET_Y },
+		ScreenLayout::GAME_OVER_CARD_SIZE.x - DIVIDER_HORIZONTAL_MARGIN
 	);
 
-	const sf::Vector2f bannerSize = { ScreenLayout::GAME_OVER_CARD_SIZE.x - 90.f, 105.f };
-	const sf::Vector2f bannerPos = { cardPos.x + 45.f, cardPos.y + 135.f };
+	const sf::Vector2f bannerSize = {
+		ScreenLayout::GAME_OVER_CARD_SIZE.x - BANNER_HORIZONTAL_MARGIN,
+		BANNER_HEIGHT
+	};
+	const sf::Vector2f bannerPos = {
+		cardPos.x + BANNER_OFFSET_X,
+		cardPos.y + BANNER_OFFSET_Y
+	};
 	DrawInsetPanel(
 		window,
 		bannerPos,
@@ -213,7 +236,7 @@ void GameOverScreen::Render(sf::RenderWindow& window) const
 		m_font,
 		GetMessage(m_reason),
 		UiStyle::MESSAGE_FONT_SIZE,
-		bannerPos + bannerSize / 2.f,
+		bannerPos + bannerSize / CENTER_DIVISOR,
 		isVictory ? UiStyle::TEXT_COLOR : UiStyle::DEFEAT_MESSAGE_COLOR
 	);
 
@@ -224,9 +247,16 @@ void GameOverScreen::Render(sf::RenderWindow& window) const
 		m_font,
 		GetHint(m_reason),
 		UiStyle::HINT_FONT_SIZE,
-		{ m_screenSize.x / 2.f, cardPos.y + ScreenLayout::GAME_OVER_CARD_SIZE.y + 45.f },
+		{ m_screenSize.x / CENTER_DIVISOR, cardPos.y + ScreenLayout::GAME_OVER_CARD_SIZE.y + HINT_OFFSET_Y },
 		UiStyle::MUTED_TEXT_COLOR
 	);
+}
+
+void GameOverScreen::OnResize(const ViewConfig& viewConfig)
+{
+	m_screenSize = viewConfig.logicalSize;
+	m_overlay.SetSize(m_screenSize);
+	m_menu.UpdateLayout(m_screenSize, CalculateGameOverMenuY(m_screenSize));
 }
 
 void GameOverScreen::OnEnter()

@@ -10,14 +10,14 @@
 #include <SFML/System/Vector2.hpp>
 
 sf::String ToSfString(const std::string& utf8Text);
-void CenterTextAt(sf::Text& text, sf::Vector2f center);
-void AlignTextLeftCenter(sf::Text& text, sf::Vector2f leftCenter);
+void CenterTextAt(sf::Text& text, const sf::Vector2f& center);
+void AlignTextLeftCenter(sf::Text& text, const sf::Vector2f& leftCenter);
 void DrawCenteredText(
 	sf::RenderTarget& target,
 	const sf::Font& font,
 	const std::string& content,
 	unsigned characterSize,
-	sf::Vector2f center,
+	const sf::Vector2f& center,
 	sf::Color color
 );
 void DrawShadowedCenteredText(
@@ -25,7 +25,7 @@ void DrawShadowedCenteredText(
 	const sf::Font& font,
 	const std::string& content,
 	unsigned characterSize,
-	sf::Vector2f center,
+	const sf::Vector2f& center,
 	sf::Color color,
 	sf::Color shadowColor
 );
@@ -33,15 +33,15 @@ void DrawTextWithShadow(
 	sf::RenderTarget& target,
 	const sf::Text& text,
 	sf::Color shadowColor,
-	sf::Vector2f shadowOffset
+	const sf::Vector2f& shadowOffset
 );
-void DrawCard(sf::RenderTarget& target, sf::Vector2f position, sf::Vector2f size);
+void DrawCard(sf::RenderTarget& target, const sf::Vector2f& position, const sf::Vector2f& size);
 void DrawInsetPanel(
 	sf::RenderTarget& target,
-	sf::Vector2f position,
-	sf::Vector2f size,
+	const sf::Vector2f& position,
+	const sf::Vector2f& size,
 	sf::Color fillColor,
 	sf::Color outlineColor
 );
-void DrawDivider(sf::RenderTarget& target, sf::Vector2f center, float width);
-void DrawPatternedBackground(sf::RenderTarget& target, sf::Vector2f screenSize);
+void DrawDivider(sf::RenderTarget& target, const sf::Vector2f& center, float width);
+void DrawPatternedBackground(sf::RenderTarget& target, const sf::Vector2f& screenSize);

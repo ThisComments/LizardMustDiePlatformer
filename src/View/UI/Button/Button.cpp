@@ -2,14 +2,21 @@
 
 #include "View/UI/TextUtils/TextUtils.h"
 
+namespace
+{
+	constexpr sf::Vector2f BUTTON_TEXT_SHADOW_OFFSET = { 2.f, 2.f };
+	constexpr float BEVEL_BORDER_COUNT = 2.f;
+	constexpr float CENTER_DIVISOR = 2.f;
+}
+
 Button::Button(
 	const sf::Font& font,
 	const std::string& label,
-	const sf::Vector2f position,
-	const sf::Vector2f size,
+	const sf::Vector2f& position,
+	const sf::Vector2f& size,
 	const ButtonTheme theme
 )
-	: 	m_basePosition(position),
+	:	m_basePosition(position),
 		m_size(size),
 		m_theme(theme),
 		m_shape(size),
@@ -18,6 +25,12 @@ Button::Button(
 		m_isPressed(false)
 {
 	m_shape.setOutlineThickness(-UiStyle::BUTTON_OUTLINE_THICKNESS);
+	ApplyState();
+}
+
+void Button::SetPosition(const sf::Vector2f& position)
+{
+	m_basePosition = position;
 	ApplyState();
 }
 
@@ -33,7 +46,7 @@ void Button::SetPressed(const bool isPressed)
 	ApplyState();
 }
 
-bool Button::Contains(const sf::Vector2f point) const
+bool Button::Contains(const sf::Vector2f& point) const
 {
 	return m_shape.getGlobalBounds().contains(point);
 }
@@ -49,7 +62,7 @@ void Button::Render(sf::RenderTarget& target) const
 		target,
 		m_label,
 		UiStyle::TEXT_SHADOW_COLOR,
-		{ 2.f, 2.f }
+		BUTTON_TEXT_SHADOW_OFFSET
 	);
 }
 
@@ -68,7 +81,7 @@ Button::State Button::GetState() const
 	return State::Normal;
 }
 
-void Button::UpdateGeometry(const sf::Vector2f offset)
+void Button::UpdateGeometry(const sf::Vector2f& offset)
 {
 	const sf::Vector2f pos = m_basePosition + offset;
 	const float border = UiStyle::BUTTON_OUTLINE_THICKNESS;
@@ -76,19 +89,19 @@ void Button::UpdateGeometry(const sf::Vector2f offset)
 
 	m_shape.setPosition(pos);
 
-	m_topBevel.setSize({ m_size.x - border * 2.f, bevel });
+	m_topBevel.setSize({ m_size.x - border * BEVEL_BORDER_COUNT, bevel });
 	m_topBevel.setPosition({ pos.x + border, pos.y + border });
 
-	m_leftBevel.setSize({ bevel, m_size.y - border * 2.f });
+	m_leftBevel.setSize({ bevel, m_size.y - border * BEVEL_BORDER_COUNT });
 	m_leftBevel.setPosition({ pos.x + border, pos.y + border });
 
-	m_bottomBevel.setSize({ m_size.x - border * 2.f, bevel });
+	m_bottomBevel.setSize({ m_size.x - border * BEVEL_BORDER_COUNT, bevel });
 	m_bottomBevel.setPosition({ pos.x + border, pos.y + m_size.y - border - bevel });
 
-	m_rightBevel.setSize({ bevel, m_size.y - border * 2.f });
+	m_rightBevel.setSize({ bevel, m_size.y - border * BEVEL_BORDER_COUNT });
 	m_rightBevel.setPosition({ pos.x + m_size.x - border - bevel, pos.y + border });
 
-	CenterTextAt(m_label, pos + m_size / 2.f);
+	CenterTextAt(m_label, pos + m_size / CENTER_DIVISOR);
 }
 
 void Button::ApplyState()

@@ -6,8 +6,8 @@
 #include "Infrastructure/LevelRepository/LevelRepository.h"
 
 Level::Level(const LevelId levelId, const ProjectPaths& paths)
-	: 	m_spec(LevelConfig::GetSpec(levelId)),
-		m_data(LevelRepository().Load(paths.Levels() / m_spec.mapFile))
+	:	m_spec(LevelConfig::GetSpec(levelId)),
+		m_data(LevelRepository::Load(paths.Levels() / m_spec.mapFile))
 {
 }
 

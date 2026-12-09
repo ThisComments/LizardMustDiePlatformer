@@ -15,12 +15,12 @@ struct ParallaxLayerConfig
 	bool isHorizontalRepeat = false;
 };
 
-constexpr std::size_t MAX_PARALLAX_LAYERS = 3;
+constexpr std::size_t MAX_PARALLAX_LAYERS = 5;
 constexpr std::size_t MAX_LEVEL_PLAYLIST_TRACKS = 8;
 
 struct LevelBackgroundConfig
 {
-	sf::Color skyColor = sf::Color(135, 206, 235);
+	sf::Color skyColor = sf::Color(0, 0, 0);
 	std::array<ParallaxLayerConfig, MAX_PARALLAX_LAYERS> parallaxLayers{};
 	std::size_t parallaxLayerCount = 0;
 };
@@ -35,11 +35,11 @@ struct LevelAudioConfig
 
 struct LevelSpec
 {
-	LevelId id = LevelId::Level_1;
+	LevelId id = LevelId::Level1;
 	const char* mapFile = "";
 	const char* title = "";
 	const char* objective = "";
-	float gravity = 1800.f;
+	float gravity = 0.f;
 	LevelAudioConfig audio;
 	LevelBackgroundConfig background;
 };
@@ -48,16 +48,17 @@ namespace LevelConfig
 {
 	constexpr LevelBackgroundConfig HYPERBOREA_BACKGROUND = {
 		.skyColor = sf::Color(135, 206, 235),
-		.parallaxLayers = {{
-			{ AssetPaths::ParallaxLayer1, 0.8f, true },
-			{ AssetPaths::ParallaxLayer2, 0.5f, true },
-			{ AssetPaths::ParallaxLayer3, 0.2f, false }
-		}},
-		.parallaxLayerCount = 3
+		.parallaxLayers = { {
+			{ AssetPaths::PARALLAX_LAYER_1, 0.8f, true },
+			{ AssetPaths::PARALLAX_LAYER_2, 0.6f, true },
+			{ AssetPaths::PARALLAX_LAYER_3, 0.4f, true },
+			{ AssetPaths::PARALLAX_LAYER_4, 0.2f, true }
+		} },
+		.parallaxLayerCount = 4
 	};
 
 	constexpr LevelSpec LEVEL_1_SPEC = {
-		.id = LevelId::Level_1,
+		.id = LevelId::Level1,
 		.mapFile = "level1_hyperborea.txt",
 		.title = "ГИПЕРБОРЕЯ",
 		.objective = "ЦЕЛЬ: ДОЙТИ ДО ДИРИЖАБЛЯ",
@@ -72,7 +73,7 @@ namespace LevelConfig
 	};
 
 	constexpr LevelSpec LEVEL_2_SPEC = {
-		.id = LevelId::Level_2,
+		.id = LevelId::Level2,
 		.mapFile = "level2_airship.txt",
 		.title = "ДИРИЖАБЛЬ ЯЩЕРОВ",
 		.objective = "ЦЕЛЬ: ЗАХВАТИТЬ ДИРИЖАБЛЬ",
@@ -87,7 +88,7 @@ namespace LevelConfig
 	};
 
 	constexpr LevelSpec LEVEL_3_SPEC = {
-		.id = LevelId::Level_3,
+		.id = LevelId::Level3,
 		.mapFile = "level3_atlantis.txt",
 		.title = "АТЛАНТИДА",
 		.objective = "ЦЕЛЬ: ПРОЙТИ АТЛАНТИДУ",
@@ -105,13 +106,13 @@ namespace LevelConfig
 	{
 		switch (levelId)
 		{
-			case LevelId::Level_1:
+			case LevelId::Level1:
 				return LEVEL_1_SPEC;
 
-			case LevelId::Level_2:
+			case LevelId::Level2:
 				return LEVEL_2_SPEC;
 
-			case LevelId::Level_3:
+			case LevelId::Level3:
 				return LEVEL_3_SPEC;
 		}
 
@@ -120,23 +121,23 @@ namespace LevelConfig
 
 	constexpr bool IsFinalLevel(const LevelId levelId)
 	{
-		return levelId == LevelId::Level_3;
+		return levelId == LevelId::Level3;
 	}
 
 	constexpr LevelId GetNextLevel(const LevelId levelId)
 	{
 		switch (levelId)
 		{
-			case LevelId::Level_1:
-				return LevelId::Level_2;
+			case LevelId::Level1:
+				return LevelId::Level2;
 
-			case LevelId::Level_2:
-				return LevelId::Level_3;
+			case LevelId::Level2:
+				return LevelId::Level3;
 
-			case LevelId::Level_3:
-				return LevelId::Level_1;
+			case LevelId::Level3:
+				return LevelId::Level1;
 		}
 
-		return LevelId::Level_1;
+		return LevelId::Level1;
 	}
 }

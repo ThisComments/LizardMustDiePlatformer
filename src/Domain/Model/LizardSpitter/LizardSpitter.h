@@ -11,11 +11,12 @@ private:
 	SpitterTuning m_tuning;
 
 	void SpawnAcidProjectile(EntityContext& context);
+	void TryRetreat(const EntityContext& context, float& moveDirection, float& maxSpeed);
 	void UpdateAI(float dt, EntityContext& context) override;
 
 public:
 	LizardSpitter(
-		sf::Vector2f startPosition,
+		const sf::Vector2f& startPosition,
 		float minPatrolX,
 		float maxPatrolX,
 		const SpitterTuning& tuning = EnemyConfig::SPITTER_TUNING,

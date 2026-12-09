@@ -7,7 +7,7 @@
 #include <SFML/Graphics/Sprite.hpp>
 #include <SFML/System/Vector2.hpp>
 
-#include "Infrastructure/ResourceManager/SpriteSheetAsset.h"
+#include "Infrastructure/SpriteSheetAsset/SpriteSheetAsset.h"
 
 class AnimationComponent
 {
@@ -19,7 +19,7 @@ private:
 	float m_timer = 0.f;
 	bool m_finished = false;
 	bool m_facingRight = true;
-	
+
 	void ApplyFrame();
 	void ApplyScale();
 
@@ -29,7 +29,7 @@ public:
 	void Play(std::string_view clipName, bool forceRestart = false);
 	void Update(float dt);
 
-	void SetPosition(sf::Vector2f position);
+	void SetPosition(const sf::Vector2f& position);
 	void SetFacingRight(bool isFacingRight);
 	void SetColor(sf::Color color);
 

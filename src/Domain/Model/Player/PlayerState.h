@@ -19,7 +19,6 @@ struct PlayerInputState
 {
 	bool moveLeftHeld = false;
 	bool moveRightHeld = false;
-	float facingDirection = 1.f;
 
 	float MoveDirection() const
 	{
@@ -44,7 +43,7 @@ struct PlayerDashState
 
 struct PlayerAbilityState
 {
-	float healCooldownRemaining = 0.f;
+	float cooldownRemaining = 0.f;
 };
 
 struct PlayerState
@@ -53,7 +52,7 @@ struct PlayerState
 	PlayerInputState input;
 	PlayerJumpState jump;
 	PlayerDashState dash;
-	PlayerAbilityState abilities;
+	PlayerAbilityState ability;
 
 	bool IsGrounded() const
 	{
@@ -68,5 +67,18 @@ struct PlayerState
 	float MoveDirection() const
 	{
 		return input.MoveDirection();
+	}
+};
+
+struct PlayerFrameActions
+{
+	bool jumpStarted = false;
+	bool dashStarted = false;
+	bool abilityStarted = false;
+	bool attackStarted = false;
+
+	bool AnyMovementStarted() const
+	{
+		return jumpStarted || dashStarted;
 	}
 };

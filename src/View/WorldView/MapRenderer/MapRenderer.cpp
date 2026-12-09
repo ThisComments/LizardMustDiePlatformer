@@ -1,42 +1,45 @@
 #include "View/WorldView/MapRenderer/MapRenderer.h"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
+#include <cstddef>
 
 #include <SFML/Graphics/Color.hpp>
 
-#include "Infrastructure/ResourceManager/AssetPaths.h"
 #include "Domain/Model/Map/TileProperties.h"
+#include "Infrastructure/ResourceManager/AssetPaths.h"
 
 namespace
 {
 	constexpr sf::Color BACKGROUND_TILE_TINT(145, 145, 165, 255);
 
+	constexpr std::array<const char*, TILE_TYPE_COUNT> TEXTURE_PATHS = {
+		nullptr,
+		AssetPaths::GROUND_TEXTURE,
+		AssetPaths::STONE_TEXTURE,
+		AssetPaths::WOOD_PLANKS_TEXTURE,
+		AssetPaths::WATER_TEXTURE,
+		AssetPaths::ICE_TEXTURE,
+		AssetPaths::LAVA_TEXTURE,
+		AssetPaths::SNOW_TEXTURE,
+		AssetPaths::SNOW_BRICK_TEXTURE,
+		AssetPaths::LIZARD_TECH_TEXTURE,
+		AssetPaths::WOOD_WALL_BG_TEXTURE,
+		AssetPaths::STONE_WALL_BG_TEXTURE,
+		nullptr,
+		AssetPaths::WOOD_WINDOW_TEXTURE,
+		AssetPaths::LIZARD_TECH_BG_TEXTURE,
+		AssetPaths::FLOATING_ICE_SPIKE_TEXTURE,
+		AssetPaths::FRAGILE_TILE_TEXTURE
+	};
+
 	const char* ResolveTexturePath(const TileType tileType)
 	{
-		static constexpr const char* texturePaths[TILE_TYPE_COUNT] = 
+		const std::size_t index = static_cast<std::size_t>(tileType);
+		if (index < TEXTURE_PATHS.size())
 		{
-			nullptr,
-			AssetPaths::GroundTexture,
-			AssetPaths::StoneTexture,
-			AssetPaths::WoodPlanksTexture,
-			AssetPaths::WaterTexture,
-			AssetPaths::IceTexture,
-			AssetPaths::LavaTexture,
-			AssetPaths::SnowTexture,
-			AssetPaths::SnowBrickTexture,
-			AssetPaths::LizardTechTexture,
-			AssetPaths::WoodWallBgTexture,
-			AssetPaths::StoneWallBgTexture,
-			nullptr,
-			AssetPaths::WoodWindowTexture,
-			AssetPaths::LizardTechBgTexture,
-			AssetPaths::FloatingIceSpikeTexture
-		};
-
-		if (static_cast<std::size_t>(tileType) < TILE_TYPE_COUNT && static_cast<std::size_t>(tileType) >= 0)
-		{
-			return texturePaths[static_cast<std::size_t>(tileType)];
+			return TEXTURE_PATHS[index];
 		}
 
 		return nullptr;
@@ -47,16 +50,22 @@ MapRenderer::MapRenderer(ResourceManager& resources)
 {
 	for (std::size_t index = 0; index < m_tileSprites.size(); ++index)
 	{
-		const TileProperties& properties = GetTileProperties(static_cast<TileType>(index));
-		if (ResolveTexturePath(static_cast<TileType>(index)) == nullptr)
+		const TileType tileType = static_cast<TileType>(index);
+		const char* texturePath = ResolveTexturePath(tileType);
+		if (texturePath == nullptr)
 		{
 			continue;
 		}
 
-		const sf::Texture& texture = resources.GetTexture(ResolveTexturePath(static_cast<TileType>(index)));
-		const sf::Vector2f textureSize(texture.getSize());
+		const TileProperties& properties = GetTileProperties(tileType);
+		const sf::Texture* texture = resources.TryGetTexture(texturePath);
+		if (texture == nullptr)
+		{
+			continue;
+		}
+		const sf::Vector2f textureSize(texture->getSize());
 
-		sf::Sprite sprite(texture);
+		sf::Sprite sprite(*texture);
 		sprite.setScale({
 			static_cast<float>(TILE_SIZE) / textureSize.x,
 			static_cast<float>(TILE_SIZE) / textureSize.y
@@ -69,17 +78,29 @@ MapRenderer::MapRenderer(ResourceManager& resources)
 	}
 }
 
-void MapRenderer::DrawBackground(sf::RenderTarget& target, const Map& map, const sf::View& view) const
+void MapRenderer::DrawBackground(
+	sf::RenderTarget& target,
+	const Map& map,
+	const sf::View& view
+) const
 {
 	DrawPass(target, map, view, MapTilePass::Background);
 }
 
-void MapRenderer::DrawSolids(sf::RenderTarget& target, const Map& map, const sf::View& view) const
+void MapRenderer::DrawSolids(
+	sf::RenderTarget& target,
+	const Map& map,
+	const sf::View& view
+) const
 {
 	DrawPass(target, map, view, MapTilePass::Solids);
 }
 
-void MapRenderer::DrawLiquids(sf::RenderTarget& target, const Map& map, const sf::View& view) const
+void MapRenderer::DrawLiquids(
+	sf::RenderTarget& target,
+	const Map& map,
+	const sf::View& view
+) const
 {
 	DrawPass(target, map, view, MapTilePass::Liquids);
 }

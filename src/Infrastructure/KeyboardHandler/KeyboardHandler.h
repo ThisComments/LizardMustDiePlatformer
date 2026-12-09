@@ -19,7 +19,7 @@ private:
 		MoveRight,
 		Jump,
 		Dash,
-		Heal
+		Ability
 	};
 
 	struct Binding
@@ -29,7 +29,9 @@ private:
 	};
 
 	static constexpr std::size_t BINDING_COUNT = 9;
+	static constexpr std::size_t ACTION_COUNT = 5;
 	static const std::array<Binding, BINDING_COUNT> BINDINGS;
+	static const std::array<Action, ACTION_COUNT> ALL_ACTIONS;
 
 	std::array<bool, BINDING_COUNT> m_keyDown;
 	std::vector<PlayerInputEvent> m_events;

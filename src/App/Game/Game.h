@@ -4,7 +4,7 @@
 #include <SFML/System/Clock.hpp>
 
 #include "Infrastructure/AudioManager/AudioManager.h"
-#include "Infrastructure/ResourceManager/ProjectPaths.h"
+#include "Infrastructure/ProjectPaths/ProjectPaths.h"
 #include "Infrastructure/ResourceManager/ResourceManager.h"
 #include "View/Screens/ScreenManager/ScreenManager.h"
 
@@ -19,11 +19,11 @@ private:
 	ScreenManager m_screenManager;
 
 	void ProcessEvents();
-	void Update(float deltaTime);
+	void Update(float dt);
 	void Render();
 
 public:
-	Game(ProjectPaths paths);
+	explicit Game(ProjectPaths paths);
 
 	void Run();
 };

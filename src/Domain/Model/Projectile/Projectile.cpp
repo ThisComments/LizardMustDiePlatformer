@@ -4,106 +4,107 @@
 #include "Domain/World/EntityContext.h"
 
 Projectile::Projectile(
-	const sf::Vector2f startPosition,
-	const sf::Vector2f initialVelocity,
+	const sf::Vector2f& startPosition,
+	const sf::Vector2f& initialVelocity,
 	const ProjectileSpec& spec
 )
-	: 	Entity(spec.visualId),
-		position(startPosition),
-		velocity(initialVelocity),
-		hitboxSize(spec.hitboxSize),
-		knockback(spec.knockback),
-		damage(spec.damage),
-		ownerTeam(spec.ownerTeam),
-		lifetime(spec.lifetime),
-		destroyed(false)
+	:	Entity(spec.visualId),
+		m_position(startPosition),
+		m_velocity(initialVelocity),
+		m_hitboxSize(spec.hitboxSize),
+		m_knockback(spec.knockback),
+		m_damage(spec.damage),
+		m_ownerTeam(spec.ownerTeam),
+		m_lifetime(spec.lifetime),
+		m_destroyed(false)
 {
 }
 
 void Projectile::Update(const float dt, EntityContext& context)
 {
-	if (destroyed || dt <= 0.f)
+	if (m_destroyed || dt <= 0.f)
 	{
 		return;
 	}
 
-	lifetime -= dt;
-	if (lifetime <= 0.f)
+	m_lifetime -= dt;
+	if (m_lifetime <= 0.f)
 	{
-		destroyed = true;
+		m_destroyed = true;
 		return;
 	}
 
-	position += velocity * dt;
+	m_position += m_velocity * dt;
 
 	if (CollidesWithMap(context.map))
 	{
-		destroyed = true;
+		m_destroyed = true;
 	}
 }
 
 sf::Vector2f Projectile::GetPosition() const
 {
-	return position;
+	return m_position;
 }
 
 sf::FloatRect Projectile::GetBounds() const
 {
 	return sf::FloatRect(
-		{ position.x - hitboxSize.x / 2.f, position.y - hitboxSize.y / 2.f },
-		hitboxSize
+		{ m_position.x - m_hitboxSize.x / 2.f, m_position.y - m_hitboxSize.y / 2.f },
+		m_hitboxSize
 	);
 }
 
 bool Projectile::IsFacingRight() const
 {
-	return velocity.x >= 0.f;
+	return m_velocity.x >= 0.f;
 }
 
 bool Projectile::IsPendingRemoval() const
 {
-	return destroyed;
+	return m_destroyed;
 }
 
 int Projectile::GetDamage() const
 {
-	return damage;
+	return m_damage;
 }
 
 ActorTeam Projectile::GetOwnerTeam() const
 {
-	return ownerTeam;
+	return m_ownerTeam;
 }
 
 sf::Vector2f Projectile::GetVelocity() const
 {
-	return velocity;
+	return m_velocity;
 }
 
 sf::Vector2f Projectile::GetKnockback() const
 {
-	return knockback;
+	return m_knockback;
 }
 
 void Projectile::MarkDestroyed()
 {
-	destroyed = true;
+	m_destroyed = true;
 }
 
 bool Projectile::CollidesWithMap(const Map& map) const
 {
 	const float mapWidth = static_cast<float>(map.GetWidth() * TILE_SIZE);
 	const float mapHeight = static_cast<float>(map.GetHeight() * TILE_SIZE);
-	if (position.x < 0.f || position.y < 0.f || position.x >= mapWidth || position.y >= mapHeight)
+	if (m_position.x < 0.f || m_position.y < 0.f || m_position.x >= mapWidth || m_position.y >= mapHeight)
 	{
 		return true;
 	}
 
 	const sf::FloatRect bounds = GetBounds();
+	const float edgeInset = 0.001f; // TODO: MAGIC_NUMBER
 	const float left = bounds.position.x;
-	const float right = left + bounds.size.x;
+	const float right = left + bounds.size.x - edgeInset;
 	const float top = bounds.position.y;
-	const float bottom = top + bounds.size.y;
+	const float bottom = top + bounds.size.y - edgeInset;
 
 	return map.IsSolid(left, top) ||
 		map.IsSolid(right, top) ||

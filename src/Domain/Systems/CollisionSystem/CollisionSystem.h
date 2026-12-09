@@ -4,8 +4,6 @@
 
 #include "Domain/Model/Map/Map.h"
 
-struct TileProperties;
-
 struct AxisCollisionResult
 {
 	float allowedMovement = 0.f;
@@ -16,12 +14,8 @@ struct AxisCollisionResult
 	float groundAccelerationScale = 1.f;
 };
 
-class CollisionSystem
+namespace CollisionSystem
 {
-public:
-	AxisCollisionResult ResolveHorizontal(const sf::FloatRect& bounds, const Map& map, float deltaX) const;
-	AxisCollisionResult ResolveVertical(const sf::FloatRect& bounds, const Map& map, float deltaY) const;
-
-private:
-	const TileProperties* GetSolidTile(const Map& map, int col, int row) const;
-};
+	AxisCollisionResult ResolveHorizontal(const sf::FloatRect& bounds, const Map& map, float deltaX);
+	AxisCollisionResult ResolveVertical(const sf::FloatRect& bounds, const Map& map, float deltaY);
+}

@@ -13,10 +13,10 @@ namespace
 			.anchorOffset = { 16.f, -4.f }
 		},
 		.timing = {
-			.cooldown = 2.f,
-			.duration = 1.f,
-			.activeStart = 0.2f,
-			.activeEnd = 0.7f
+			.cooldown = 1.f,
+			.duration = 0.75f,
+			.activeStart = 0.19f,
+			.activeEnd = 0.56f
 		},
 		.projectile = {
 			.spawnTime = -1.f,
@@ -46,7 +46,7 @@ namespace
 		},
 		.timing = {
 			.cooldown = 1.35f,
-			.duration = 0.44f,
+			.duration = 0.5f,
 			.activeStart = 0.14f,
 			.activeEnd = 0.32f
 		},
@@ -77,8 +77,8 @@ namespace
 			.anchorOffset = { 18.f, -10.f }
 		},
 		.timing = {
-			.cooldown = 2.15f,
-			.duration = 0.56f,
+			.cooldown = 2.f,
+			.duration = 0.5f,
 			.activeStart = 0.f,
 			.activeEnd = 0.f
 		},

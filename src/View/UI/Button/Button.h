@@ -35,19 +35,20 @@ private:
 
 	State GetState() const;
 	void ApplyState();
-	void UpdateGeometry(sf::Vector2f offset);
+	void UpdateGeometry(const sf::Vector2f& offset);
 
 public:
 	Button(
 		const sf::Font& font,
 		const std::string& label,
-		sf::Vector2f position,
-		sf::Vector2f size,
+		const sf::Vector2f& position,
+		const sf::Vector2f& size,
 		ButtonTheme theme = ButtonTheme::Primary
 	);
 
+	void SetPosition(const sf::Vector2f& position);
 	void SetSelected(bool isSelected);
 	void SetPressed(bool isPressed);
-	bool Contains(sf::Vector2f point) const;
+	bool Contains(const sf::Vector2f& point) const;
 	void Render(sf::RenderTarget& target) const;
 };

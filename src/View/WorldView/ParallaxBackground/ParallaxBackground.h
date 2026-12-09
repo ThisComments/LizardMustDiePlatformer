@@ -6,6 +6,7 @@
 #include <SFML/Graphics/RenderTarget.hpp>
 #include <SFML/Graphics/Texture.hpp>
 #include <SFML/Graphics/View.hpp>
+#include <SFML/System/Vector2.hpp>
 
 #include "Infrastructure/Level/LevelConfig.h"
 #include "Infrastructure/ResourceManager/ResourceManager.h"
@@ -41,7 +42,7 @@ private:
 public:
 	ParallaxBackground(
 		ResourceManager& resources,
-		sf::Vector2f worldSize,
+		const sf::Vector2f& worldSize,
 		const LevelBackgroundConfig& backgroundConfig
 	);
 

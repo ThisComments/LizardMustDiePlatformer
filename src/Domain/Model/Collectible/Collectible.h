@@ -7,16 +7,15 @@
 
 #include "Domain/Model/Collectible/CollectibleType.h"
 #include "Domain/Model/Entity/Entity.h"
-#include "Domain/Model/Entity/Triggerable.h"
 
 struct CollectibleSpec
 {
-	sf::Vector2f hitboxSize = { 40.f, 40.f };
+	sf::Vector2f hitboxSize = { 0.f, 0.f };
 	VisualId visualId = VisualId::None;
 	CollectibleEffect effect;
 };
 
-class Collectible final : public Entity, public Triggerable
+class Collectible final : public Entity
 {
 private:
 	sf::Vector2f m_position;
@@ -25,11 +24,11 @@ private:
 	bool m_collected;
 
 public:
-	Collectible(sf::Vector2f startPosition, const CollectibleSpec& spec);
+	Collectible(const sf::Vector2f& startPosition, const CollectibleSpec& spec);
 
 	Collectible(
-		sf::Vector2f startPosition,
-		sf::Vector2f hitboxSize,
+		const sf::Vector2f& startPosition,
+		const sf::Vector2f& hitboxSize,
 		VisualId initialVisualId,
 		std::vector<CollectibleEffect> initialEffects
 	);
@@ -39,8 +38,6 @@ public:
 	sf::Vector2f GetPosition() const override;
 	sf::FloatRect GetBounds() const override;
 	bool IsPendingRemoval() const override;
-
-	sf::FloatRect GetTriggerBounds() const override;
 
 	void AddEffect(const CollectibleEffect& effect);
 	const std::vector<CollectibleEffect>& GetEffects() const;

@@ -9,7 +9,7 @@ sf::String ToSfString(const std::string& utf8Text)
 	return sf::String::fromUtf8(utf8Text.begin(), utf8Text.end());
 }
 
-void CenterTextAt(sf::Text& text, const sf::Vector2f center)
+void CenterTextAt(sf::Text& text, const sf::Vector2f& center)
 {
 	const sf::FloatRect bounds = text.getLocalBounds();
 	text.setOrigin({
@@ -19,7 +19,7 @@ void CenterTextAt(sf::Text& text, const sf::Vector2f center)
 	text.setPosition(center);
 }
 
-void AlignTextLeftCenter(sf::Text& text, const sf::Vector2f leftCenter)
+void AlignTextLeftCenter(sf::Text& text, const sf::Vector2f& leftCenter)
 {
 	const sf::FloatRect bounds = text.getLocalBounds();
 	text.setOrigin({
@@ -34,7 +34,7 @@ void DrawCenteredText(
 	const sf::Font& font,
 	const std::string& content,
 	const unsigned characterSize,
-	const sf::Vector2f center,
+	const sf::Vector2f& center,
 	const sf::Color color
 )
 {
@@ -54,7 +54,7 @@ void DrawShadowedCenteredText(
 	const sf::Font& font,
 	const std::string& content,
 	const unsigned characterSize,
-	const sf::Vector2f center,
+	const sf::Vector2f& center,
 	const sf::Color color,
 	const sf::Color shadowColor
 )
@@ -74,7 +74,7 @@ void DrawTextWithShadow(
 	sf::RenderTarget& target,
 	const sf::Text& text,
 	const sf::Color shadowColor,
-	const sf::Vector2f shadowOffset
+	const sf::Vector2f& shadowOffset
 )
 {
 	sf::Text shadow = text;
@@ -86,8 +86,8 @@ void DrawTextWithShadow(
 
 void DrawCard(
 	sf::RenderTarget& target,
-	const sf::Vector2f position,
-	const sf::Vector2f size
+	const sf::Vector2f& position,
+	const sf::Vector2f& size
 )
 {
 	sf::RectangleShape dropShadow(size);
@@ -128,8 +128,8 @@ void DrawCard(
 
 void DrawInsetPanel(
 	sf::RenderTarget& target,
-	const sf::Vector2f position,
-	const sf::Vector2f size,
+	const sf::Vector2f& position,
+	const sf::Vector2f& size,
 	const sf::Color fillColor,
 	const sf::Color outlineColor
 )
@@ -144,13 +144,13 @@ void DrawInsetPanel(
 	const float border = UiStyle::PANEL_OUTLINE_THICKNESS;
 	sf::RectangleShape innerShadow({ size.x - border * 2.f, border });
 	innerShadow.setPosition({ position.x + border, position.y + border });
-	innerShadow.setFillColor(sf::Color(0, 0, 0, 140));
+	innerShadow.setFillColor(sf::Color(0, 0, 0, 140)); // TODO: MAGIC_NUMBER
 	target.draw(innerShadow);
 }
 
 void DrawDivider(
 	sf::RenderTarget& target,
-	const sf::Vector2f center,
+	const sf::Vector2f& center,
 	const float width
 )
 {
@@ -160,7 +160,7 @@ void DrawDivider(
 	target.draw(line);
 }
 
-void DrawPatternedBackground(sf::RenderTarget& target, const sf::Vector2f screenSize)
+void DrawPatternedBackground(sf::RenderTarget& target, const sf::Vector2f& screenSize)
 {
 	sf::RectangleShape background(screenSize);
 	background.setFillColor(UiStyle::SCREEN_BACKGROUND_COLOR);

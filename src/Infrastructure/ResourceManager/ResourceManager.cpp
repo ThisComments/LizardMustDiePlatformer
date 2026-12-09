@@ -23,7 +23,11 @@ namespace
 		return texture;
 	}
 
-	const toml::node& RequireNode(const toml::table& table, const std::string& key, const std::string& where)
+	const toml::node& RequireNode(
+		const toml::table& table,
+		const std::string& key,
+		const std::string& where
+	)
 	{
 		const toml::node* node = table.get(key);
 		if (node == nullptr)
@@ -56,7 +60,7 @@ namespace
 	{
 		const toml::node& node = RequireNode(table, key, where);
 		const std::optional<std::int64_t> value = node.value<std::int64_t>();
-		if (!value || *value < minValue || *value > 1000000)
+		if (!value || *value < minValue || *value > 1000000) // TODO: MAGIC_NUMBER
 		{
 			throw std::runtime_error(where + "." + key + " must be an integer within " +
 				std::to_string(minValue) + "..1000000");
@@ -128,25 +132,8 @@ namespace
 		return clip;
 	}
 
-	std::unique_ptr<SpriteSheetAsset> LoadSpriteSheet(
-		const std::filesystem::path& imagePath,
-		const std::filesystem::path& relativePath
-	)
+	sf::Vector2i ReadFrameSize(const toml::table& root)
 	{
-		sf::Texture texture = LoadTexture(imagePath);
-		std::filesystem::path configPath = imagePath;
-		configPath.replace_extension(".toml");
-
-		toml::table root;
-		try
-		{
-			root = toml::parse_file(configPath.string());
-		}
-		catch (const toml::parse_error& error)
-		{
-			throw std::runtime_error("Invalid animation TOML " + configPath.string() + ": " + error.what());
-		}
-
 		const toml::array* frameSizeValues = RequireNode(root, "frame_size", "sprite sheet").as_array();
 		if (frameSizeValues == nullptr || frameSizeValues->size() != 2)
 		{
@@ -156,28 +143,18 @@ namespace
 		const auto frameWidth = (*frameSizeValues)[0].value<std::int64_t>();
 		const auto frameHeight = (*frameSizeValues)[1].value<std::int64_t>();
 		if (!frameWidth || !frameHeight || *frameWidth < 1 || *frameHeight < 1 ||
-			*frameWidth > 1000000 || *frameHeight > 1000000)
+			*frameWidth > 1000000 || *frameHeight > 1000000) // TODO: MAGIC_NUMBER
 		{
 			throw std::runtime_error("sprite sheet.frame_size must contain two positive integers");
 		}
 
-		const int columns = static_cast<int>(RequireInteger(root, "columns", "sprite sheet", 1));
-		const sf::Vector2f origin = RequireVector2f(root, "origin");
-		if (origin.x < 0.f || origin.x > 1.f || origin.y < 0.f || origin.y > 1.f)
-		{
-			throw std::runtime_error("sprite sheet.origin coordinates must be within 0..1");
-		}
+		return { static_cast<int>(*frameWidth), static_cast<int>(*frameHeight) };
+	}
 
-		float drawScale = 1.f;
-		if (const toml::node* scaleNode = root.get("draw_scale"))
-		{
-			drawScale = RequireNumber(*scaleNode, "sprite sheet.draw_scale");
-			if (drawScale <= 0.f)
-			{
-				throw std::runtime_error("sprite sheet.draw_scale must be greater than zero");
-			}
-		}
-
+	std::map<std::string, SpriteSheetAsset::Clip, std::less<>> ReadAnimationClips(
+		const toml::table& root
+	)
+	{
 		const toml::table& animationTable = RequireTable(root, "animations", "sprite sheet");
 		if (animationTable.empty())
 		{
@@ -195,9 +172,19 @@ namespace
 			}
 			clips.emplace(name, ReadClip(*clipTable, name));
 		}
+		return clips;
+	}
 
-		const long long frameWidthPixels = *frameWidth;
-		const long long frameHeightPixels = *frameHeight;
+	void ValidateSpriteSheetFrames(
+		const sf::Texture& texture,
+		const sf::Vector2i& frameSize,
+		const int columns,
+		const std::map<std::string, SpriteSheetAsset::Clip, std::less<>>& clips,
+		const std::filesystem::path& configPath
+	)
+	{
+		const long long frameWidthPixels = frameSize.x;
+		const long long frameHeightPixels = frameSize.y;
 		if (static_cast<long long>(columns) * frameWidthPixels > texture.getSize().x)
 		{
 			throw std::runtime_error("Animation columns do not fit texture width: " + configPath.string());
@@ -209,14 +196,56 @@ namespace
 			const long long lastRow = lastFrame / columns;
 			if ((lastRow + 1) * frameHeightPixels > texture.getSize().y)
 			{
-				throw std::runtime_error("Animation '" + name + "' does not fit texture height: " +
-					configPath.string());
+				throw std::runtime_error(
+					"Animation '" + name + "' does not fit texture height: " + configPath.string()
+				);
+			}
+		}
+	}
+
+	std::unique_ptr<SpriteSheetAsset> LoadSpriteSheet(
+		const std::filesystem::path& imagePath,
+		const std::filesystem::path& relativePath
+	)
+	{
+		sf::Texture texture = LoadTexture(imagePath);
+		std::filesystem::path configPath = imagePath;
+		configPath.replace_extension(".toml"); // TODO: MAGIC_NUMBER
+
+		toml::table root;
+		try
+		{
+			root = toml::parse_file(configPath.string());
+		}
+		catch (const toml::parse_error& error)
+		{
+			throw std::runtime_error("Invalid animation TOML " + configPath.string() + ": " + error.what());
+		}
+
+		const sf::Vector2i frameSize = ReadFrameSize(root);
+		const int columns = static_cast<int>(RequireInteger(root, "columns", "sprite sheet", 1));
+		const sf::Vector2f origin = RequireVector2f(root, "origin");
+		if (origin.x < 0.f || origin.x > 1.f || origin.y < 0.f || origin.y > 1.f)
+		{
+			throw std::runtime_error("sprite sheet.origin coordinates must be within 0..1");
+		}
+
+		float drawScale = 1.f;
+		if (const toml::node* scaleNode = root.get("draw_scale"))
+		{
+			drawScale = RequireNumber(*scaleNode, "sprite sheet.draw_scale");
+			if (drawScale <= 0.f)
+			{
+				throw std::runtime_error("sprite sheet.draw_scale must be greater than zero");
 			}
 		}
 
+		std::map<std::string, SpriteSheetAsset::Clip, std::less<>> clips = ReadAnimationClips(root);
+		ValidateSpriteSheetFrames(texture, frameSize, columns, clips, configPath);
+
 		return std::make_unique<SpriteSheetAsset>(
 			std::move(texture),
-			sf::Vector2i(static_cast<int>(*frameWidth), static_cast<int>(*frameHeight)),
+			frameSize,
 			columns,
 			origin,
 			drawScale,
@@ -227,7 +256,7 @@ namespace
 }
 
 ResourceManager::ResourceManager(ProjectPaths paths)
-	: 	m_paths(std::move(paths))
+	:	m_paths(std::move(paths))
 {
 }
 

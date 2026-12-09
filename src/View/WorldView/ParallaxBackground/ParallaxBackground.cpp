@@ -7,10 +7,10 @@
 
 ParallaxBackground::ParallaxBackground(
 	ResourceManager& resources,
-	const sf::Vector2f worldSize,
+	const sf::Vector2f& worldSize,
 	const LevelBackgroundConfig& backgroundConfig
 )
-	: 	m_worldSize(worldSize)
+	:	m_worldSize(worldSize)
 {
 	const std::size_t layerCount = std::min(
 		backgroundConfig.parallaxLayerCount,

@@ -14,16 +14,19 @@
 #include <SFML/Graphics/Texture.hpp>
 #include <SFML/System/Vector2.hpp>
 
-#include "Infrastructure/ResourceManager/ResourceManager.h"
+#include "Domain/Model/Player/PlayerEffect.h"
 #include "Domain/World/WorldStats.h"
+#include "Infrastructure/ResourceManager/ResourceManager.h"
 
 class HUD
 {
 private:
-	struct HudIcon
+	class HudIcon
 	{
-		std::optional<sf::Sprite> sprite;
+	private:
+		std::optional<sf::Sprite> m_sprite;
 
+	public:
 		void SetFromTexture(const sf::Texture* texture, const sf::FloatRect& targetBounds);
 		void SetFromSpriteSheet(
 			const SpriteSheetAsset& sheet,
@@ -35,21 +38,30 @@ private:
 		void Render(sf::RenderTarget& target) const;
 	};
 
-	struct AbilitySlotWidget
+	class AbilitySlotWidget
 	{
-		sf::RectangleShape box;
-		sf::RectangleShape iconSlot;
-		HudIcon icon;
-		sf::Text titleText;
-		sf::Text statusText;
+	private:
+		sf::RectangleShape m_box;
+		sf::RectangleShape m_iconSlot;
+		HudIcon m_icon;
+		sf::Text m_titleText;
+		sf::Text m_statusText;
 
+		sf::FloatRect GetIconBounds() const;
+
+	public:
 		AbilitySlotWidget(
 			const sf::Font& font,
-			const sf::Texture* iconTexture,
 			const std::string& titleLabel,
-			sf::Vector2f position
+			const sf::Vector2f& position
 		);
 
+		void SetIconFromTexture(const sf::Texture* texture);
+		void SetIconFromSpriteSheet(
+			const SpriteSheetAsset& sheet,
+			std::string_view clipName,
+			int frameOffset = 0
+		);
 		void UpdateCooldown(float cooldown);
 		void Render(sf::RenderTarget& target) const;
 	};
@@ -64,11 +76,20 @@ private:
 	sf::Text m_healthText;
 	sf::Text m_goldValueText;
 	sf::Text m_objectiveText;
-	AbilitySlotWidget m_healWidget;
+	AbilitySlotWidget m_abilityWidget;
 	AbilitySlotWidget m_dashWidget;
 
+	void InitHealthBar();
+	void InitGoldBox(ResourceManager& resources);
+	void InitObjectiveBox(const std::string& levelObjective);
+	void InitAbilityIcon(ResourceManager& resources, PlayerEffectType abilityType);
+
 public:
-	HUD(ResourceManager& resources, const std::string& levelObjective);
+	HUD(
+		ResourceManager& resources,
+		const std::string& levelObjective,
+		PlayerEffectType abilityType = PlayerEffectType::Heal
+	);
 
 	void SetObjective(const std::string& levelObjective);
 	sf::Vector2f GetObjectiveCenter() const;

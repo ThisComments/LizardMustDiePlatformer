@@ -3,7 +3,7 @@
 #include <iostream>
 
 #include "App/Game/Game.h"
-#include "Infrastructure/ResourceManager/ProjectPaths.h"
+#include "Infrastructure/ProjectPaths/ProjectPaths.h"
 
 int main(int, char* argv[])
 {

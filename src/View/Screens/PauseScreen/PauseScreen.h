@@ -21,12 +21,19 @@ private:
 	std::string m_trackTitle;
 	std::string m_trackArtist;
 
-public:
-	PauseScreen(const sf::Font& font, sf::Vector2f screenSize, AudioManager& audio);
+	void DrawTrackPanel(sf::RenderWindow& window, const sf::Vector2f& cardPos) const;
 
-	ScreenCommand HandleEvent(const sf::Event& event, const sf::RenderWindow& window) override;
+public:
+	PauseScreen(const sf::Font& font, const sf::Vector2f& screenSize, AudioManager& audio);
+
+	ScreenCommand HandleEvent(
+		const sf::Event& event,
+		const sf::RenderWindow& window,
+		const sf::View& uiView
+	) override;
 	ScreenCommand Update(float deltaTime) override;
 	void Render(sf::RenderWindow& window) const override;
+	void OnResize(const ViewConfig& viewConfig) override;
 	void OnEnter() override;
 	void OnExit() override;
 	bool IsOverlay() const override;

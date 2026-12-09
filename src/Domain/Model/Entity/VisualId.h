@@ -25,5 +25,6 @@ enum class VisualId : std::uint8_t
 	Coin = 18,
 	Gem = 19,
 	SpeedPotion = 20,
+	TileExplosion = 21,
 	Count
 };

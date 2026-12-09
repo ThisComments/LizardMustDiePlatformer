@@ -12,7 +12,7 @@ struct ProjectileSpec
 	sf::Vector2f hitboxSize = { 0.f, 0.f };
 	int damage = 0;
 	sf::Vector2f knockback = { 0.f, 0.f };
-	float lifetime = 4.f;
+	float lifetime = 0.f;
 	ActorTeam ownerTeam = ActorTeam::Enemy;
 	VisualId visualId = VisualId::None;
 };
@@ -20,21 +20,21 @@ struct ProjectileSpec
 class Projectile final : public Entity
 {
 private:
-	sf::Vector2f position;
-	sf::Vector2f velocity;
-	sf::Vector2f hitboxSize;
-	sf::Vector2f knockback;
-	int damage;
-	ActorTeam ownerTeam;
-	float lifetime;
-	bool destroyed;
+	sf::Vector2f m_position;
+	sf::Vector2f m_velocity;
+	sf::Vector2f m_hitboxSize;
+	sf::Vector2f m_knockback;
+	int m_damage;
+	ActorTeam m_ownerTeam;
+	float m_lifetime;
+	bool m_destroyed;
 
 	bool CollidesWithMap(const Map& map) const;
 
 public:
 	Projectile(
-		sf::Vector2f startPosition,
-		sf::Vector2f initialVelocity,
+		const sf::Vector2f& startPosition,
+		const sf::Vector2f& initialVelocity,
 		const ProjectileSpec& spec
 	);
 

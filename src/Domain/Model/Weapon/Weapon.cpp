@@ -4,12 +4,10 @@
 #include <cmath>
 #include <limits>
 
-Weapon::Weapon()
-{
-}
+Weapon::Weapon() = default;
 
 Weapon::Weapon(const WeaponSpec& weaponSpec)
-	: 	m_spec(weaponSpec),
+	:	m_spec(weaponSpec),
 		m_soundEffect(weaponSpec.audio.soundEffect != nullptr ? weaponSpec.audio.soundEffect : "")
 {
 }
@@ -121,7 +119,7 @@ bool Weapon::IsHitboxActive() const
 }
 
 std::optional<sf::FloatRect> Weapon::GetAttackHitbox(
-	const sf::Vector2f ownerCenter,
+	const sf::Vector2f& ownerCenter,
 	const float facingDirection
 ) const
 {
@@ -141,7 +139,7 @@ std::optional<sf::FloatRect> Weapon::GetAttackHitbox(
 }
 
 sf::Vector2f Weapon::GetVisualPosition(
-	const sf::Vector2f ownerCenter,
+	const sf::Vector2f& ownerCenter,
 	const float facingDirection
 ) const
 {

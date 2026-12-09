@@ -8,13 +8,13 @@
 #include "Domain/World/EntityContext.h"
 
 LizardSpitter::LizardSpitter(
-	const sf::Vector2f startPosition,
+	const sf::Vector2f& startPosition,
 	const float minPatrolX,
 	const float maxPatrolX,
 	const SpitterTuning& tuning,
 	Weapon initialWeapon
 )
-	: 	Enemy(startPosition, minPatrolX, maxPatrolX, tuning.base, std::move(initialWeapon)),
+	:	Enemy(startPosition, minPatrolX, maxPatrolX, tuning.base, std::move(initialWeapon)),
 		m_tuning(tuning)
 {
 }
@@ -25,7 +25,7 @@ void LizardSpitter::SpawnAcidProjectile(EntityContext& context)
 	sf::Vector2f direction = context.playerPosition - spawnPos;
 	const float length = std::hypot(direction.x, direction.y);
 
-	if (length > 0.001f)
+	if (length > 0.001f) // TODO: MAGIC_NUMBER
 	{
 		direction /= length;
 	}
@@ -51,6 +51,30 @@ void LizardSpitter::SpawnAcidProjectile(EntityContext& context)
 		)
 	);
 	context.events.push_back({ WorldEventType::WeaponSound, 0, weapon.GetSoundEffect() });
+}
+
+void LizardSpitter::TryRetreat(
+	const EntityContext& context,
+	float& moveDirection,
+	float& maxSpeed
+)
+{
+	const float retreatDirection = -facingDirection;
+	const bool withinBounds =
+		(retreatDirection < 0.f && position.x > patrolMinX) ||
+		(retreatDirection > 0.f && position.x < patrolMaxX);
+
+	if (withinBounds &&
+		!hitWallThisStep &&
+		(!environment.isGrounded || HasGroundAhead(context.map, retreatDirection)))
+	{
+		enemyState = EnemyState::Patrol;
+		moveDirection = retreatDirection;
+		maxSpeed = m_tuning.retreatSpeed;
+		return;
+	}
+
+	enemyState = EnemyState::Idle;
 }
 
 void LizardSpitter::UpdateAI(const float dt, EntityContext& context)
@@ -80,23 +104,7 @@ void LizardSpitter::UpdateAI(const float dt, EntityContext& context)
 		}
 		else if (horizontalDistance < m_tuning.minDistance)
 		{
-			const float retreatDirection = -facingDirection;
-			const bool withinBounds =
-				(retreatDirection < 0.f && position.x > patrolMinX) ||
-				(retreatDirection > 0.f && position.x < patrolMaxX);
-
-			if (withinBounds &&
-				!hitWallThisStep &&
-				(!environment.isGrounded || HasGroundAhead(context.map, retreatDirection)))
-			{
-				enemyState = EnemyState::Patrol;
-				moveDirection = retreatDirection;
-				maxSpeed = m_tuning.retreatSpeed;
-			}
-			else
-			{
-				enemyState = EnemyState::Idle;
-			}
+			TryRetreat(context, moveDirection, maxSpeed);
 		}
 		else
 		{

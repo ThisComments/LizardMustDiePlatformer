@@ -3,6 +3,8 @@
 #include <cstdint>
 #include <string>
 
+#include <SFML/System/Vector2.hpp>
+
 enum class WorldEventType : std::uint8_t
 {
 	PlayerJumped = 0,
@@ -14,6 +16,9 @@ enum class WorldEventType : std::uint8_t
 	LizardAlert,
 	LizardDied,
 	WeaponSound,
+	AbilitySound,
+	FragileTileTriggered,
+	FragileTileBroken,
 	VictoryReached,
 	PlayerDefeated,
 };
@@ -23,4 +28,5 @@ struct WorldEvent
 	WorldEventType type;
 	int value = 0;
 	std::string sound;
+	sf::Vector2f position = { 0.f, 0.f };
 };

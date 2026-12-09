@@ -6,48 +6,51 @@
 
 #include "Domain/Model/Map/TileProperties.h"
 
-LiquidResult LiquidSystem::Resolve(const sf::FloatRect& bounds, const Map& map) const
+namespace LiquidSystem
 {
-	LiquidResult result;
-	int highestOverlapPriority = 0;
-
-	const float tileSize = static_cast<float>(TILE_SIZE);
-	const int firstCol = std::max(0, static_cast<int>(std::floor(bounds.position.x / tileSize)));
-	const int firstRow = std::max(0, static_cast<int>(std::floor(bounds.position.y / tileSize)));
-	const int lastCol = std::min(
-		map.GetWidth() - 1,
-		static_cast<int>(std::floor((bounds.position.x + bounds.size.x) / tileSize))
-	);
-	const int lastRow = std::min(
-		map.GetHeight() - 1,
-		static_cast<int>(std::floor((bounds.position.y + bounds.size.y) / tileSize))
-	);
-
-	for (int row = firstRow; row <= lastRow; ++row)
+	LiquidResult Resolve(const sf::FloatRect& bounds, const Map& map)
 	{
-		for (int col = firstCol; col <= lastCol; ++col)
+		LiquidResult result;
+		int highestOverlapPriority = 0;
+
+		const float tileSize = static_cast<float>(TILE_SIZE);
+		const int firstCol = std::max(0, static_cast<int>(std::floor(bounds.position.x / tileSize)));
+		const int firstRow = std::max(0, static_cast<int>(std::floor(bounds.position.y / tileSize)));
+		const int lastCol = std::min(
+			map.GetWidth() - 1,
+			static_cast<int>(std::floor((bounds.position.x + bounds.size.x) / tileSize))
+		);
+		const int lastRow = std::min(
+			map.GetHeight() - 1,
+			static_cast<int>(std::floor((bounds.position.y + bounds.size.y) / tileSize))
+		);
+
+		for (int row = firstRow; row <= lastRow; ++row)
 		{
-			const sf::FloatRect tileBounds(
-				{ static_cast<float>(col) * tileSize, static_cast<float>(row) * tileSize },
-				{ tileSize, tileSize }
-			);
-
-			if (!bounds.findIntersection(tileBounds))
+			for (int col = firstCol; col <= lastCol; ++col)
 			{
-				continue;
-			}
+				const sf::FloatRect tileBounds(
+					{ static_cast<float>(col) * tileSize, static_cast<float>(row) * tileSize },
+					{ tileSize, tileSize }
+				);
 
-			const std::optional<TileLiquidProperties>& liquid =
-				GetTileProperties(map.GetTileAtCell(col, row)).liquid;
-			if (liquid &&
-				(!result.isInLiquid || liquid->overlapPriority > highestOverlapPriority))
-			{
-				result.isInLiquid = true;
-				result.modifiers = liquid->movementModifiers;
-				highestOverlapPriority = liquid->overlapPriority;
+				if (!bounds.findIntersection(tileBounds))
+				{
+					continue;
+				}
+
+				const std::optional<TileLiquidProperties>& liquid =
+					GetTileProperties(map.GetTileAtCell(col, row)).liquid;
+				if (liquid &&
+					(!result.isInLiquid || liquid->overlapPriority > highestOverlapPriority))
+				{
+					result.isInLiquid = true;
+					result.modifiers = liquid->movementModifiers;
+					highestOverlapPriority = liquid->overlapPriority;
+				}
 			}
 		}
-	}
 
-	return result;
+		return result;
+	}
 }

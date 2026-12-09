@@ -1,6 +1,6 @@
 #pragma once
 
-#include <cstdint>
+#include <cstddef>
 #include <optional>
 #include <vector>
 
@@ -10,8 +10,8 @@ constexpr int TILE_SIZE = 50;
 
 struct CellCoordinates
 {
-	int col;
-	int row;
+	int col = 0;
+	int row = 0;
 };
 
 class Map
@@ -35,6 +35,7 @@ public:
 	int GetWidth() const;
 	int GetHeight() const;
 
+	void SetTileAtCell(int col, int row, TileType type);
 	std::optional<CellCoordinates> WorldToCell(float worldX, float worldY) const;
 	TileType GetTileAtCell(int col, int row) const;
 	TileType GetBackgroundTileAtCell(int col, int row) const;
