@@ -114,6 +114,44 @@ cmake --build build
 
 Все пути к ресурсам в коде и TOML-конфигурациях задаются относительно корневого каталога игры.
 
+### Кроссплатформенная компиляция (Linux → Windows)
+
+Сборка `game.exe` для Windows выполняется с хоста на Linux через кросс-компилятор `MinGW-w64`, `CMake`, `Ninja` и `vcpkg` (`x64-mingw-dynamic`) с использованием `CMakePresets.json` и файла тулчейна `mingw-w64.cmake`.
+
+#### Требования для кросс-сборки
+
+- Кросс-компилятор `x86_64-w64-mingw32-g++` (`MinGW-w64`)
+- `CMake` (с поддержкой `CMakePresets.json` версии 3+) и `Ninja`
+- `vcpkg` с установленными пакетами для триплета `x64-mingw-dynamic`:
+  - `sfml` (при необходимости отключается сборка неиспользуемого модуля `sfml-network` из-за регистра системных библиотек `crypt32` / `dnsapi` на case-sensitive файловой системе Linux)
+  - `tomlplusplus`
+  - `taglib`
+- Переменная окружения `VCPKG_ROOT`, указывающая на корень `vcpkg` (например, `/home/user/vcpkg`)
+
+#### Сборка через пресет `win-mingw`
+
+```bash
+export VCPKG_ROOT=/home/user/vcpkg
+cmake --preset win-mingw
+cmake --build --preset win-mingw
+```
+
+#### Подготовка папки для запуска на Windows
+
+Каталог `build-win/` содержит промежуточные артефакты сборки, поэтому для отправки на Windows собирается отдельная папка `dist-win/`:
+
+1. Скопируйте `build-win/game.exe` и каталоги данных (`assets/`, `settings/`, `levels/`).
+
+2. Скопируйте нужные `.dll` из `vcpkg/installed/x64-mingw-dynamic/bin/` и динамического рантайма `MinGW-w64` (`libgcc_s_seh-1.dll`, `libstdc++-6.dll`, `libwinpthread-1.dll` при необходимости), включая транзитивные зависимости (`libfreetype.dll`, `libbrotlidec.dll`, `libbrotlicommon.dll`, `libbz2.dll`, `libpng16.dll`, `libz.dll`, `libharfbuzz-0.dll`, `libSheenBidi.dll`, `libFLAC.dll`, `libogg.dll`, `libvorbis.dll`, `libvorbisenc.dll`, `libvorbisfile.dll`).
+
+Проверить список подключаемых DLL можно командой:
+
+```bash
+x86_64-w64-mingw32-objdump -p build-win/game.exe | grep "DLL Name:"
+```
+
+Системные библиотеки Windows (`KERNEL32.dll`, `msvcrt.dll`, `USER32.dll`, `GDI32.dll`, `OPENGL32.dll`, `WINMM.dll`, `ADVAPI32.dll`) копировать не нужно.
+
 ## Инструменты разработки
 
 ### Редактор уровней
