@@ -21,6 +21,7 @@ namespace
 	constexpr const char* MELEE_HIT_SOUND = "melee_hit";
 	constexpr const char* FRAGILE_TILE_STEP_SOUND = "fragile_tile_step";
 	constexpr const char* FRAGILE_TILE_BREAK_SOUND = "fragile_tile_break";
+	constexpr const char* CHEST_OPEN_SOUND = "chest_open";
 
 	constexpr std::size_t LIZARD_ALERT_SOUND_COUNT = 12;
 
@@ -88,6 +89,7 @@ GameplayScreen::GameplayScreen(
 		)
 {
 	m_hud.Update(m_world.GetStats());
+	m_worldRenderer.SetInteractPrompt(m_world.GetStats().interactPromptPosition);
 	m_camera.Update(m_world.GetPlayer().GetPosition());
 }
 
@@ -113,17 +115,18 @@ ScreenCommand GameplayScreen::HandleEvent(
 	return ScreenCommand::None;
 }
 
-ScreenCommand GameplayScreen::Update(const float deltaTime)
+ScreenCommand GameplayScreen::Update(const float dt)
 {
 	for (const PlayerInputEvent& inputEvent : m_keyboardHandler.TakeEvents())
 	{
 		m_world.PushPlayerInput(inputEvent);
 	}
 
-	m_world.Update(deltaTime);
+	m_world.Update(dt);
 	m_camera.Update(m_world.GetPlayer().GetPosition());
-	m_worldRenderer.Update(deltaTime);
-	m_introBanner.Update(deltaTime);
+	m_worldRenderer.Update(dt);
+	m_worldRenderer.SetInteractPrompt(m_world.GetStats().interactPromptPosition);
+	m_introBanner.Update(dt);
 
 	const ScreenCommand command = ProcessWorldEvents();
 	m_hud.Update(m_world.GetStats());
@@ -260,6 +263,14 @@ ScreenCommand GameplayScreen::ProcessWorldEvents()
 			case WorldEventType::FragileTileBroken:
 				m_audio.PlaySfx(FRAGILE_TILE_BREAK_SOUND);
 				m_worldRenderer.SpawnEffect(VisualId::TileExplosion, event.position);
+				break;
+
+			case WorldEventType::ChestOpened:
+				m_audio.PlaySfx(CHEST_OPEN_SOUND);
+				break;
+
+			case WorldEventType::BossPhaseChanged:
+			case WorldEventType::BossDefeated:
 				break;
 		}
 	}

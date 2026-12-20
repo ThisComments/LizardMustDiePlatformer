@@ -59,7 +59,7 @@ namespace LevelConfig
 
 	constexpr LevelSpec LEVEL_1_SPEC = {
 		.id = LevelId::Level1,
-		.mapFile = "level1_hyperborea.txt",
+		.mapFile = "boss_level.txt",
 		.title = "ГИПЕРБОРЕЯ",
 		.objective = "ЦЕЛЬ: ДОЙТИ ДО ДИРИЖАБЛЯ",
 		.gravity = 1800.f,

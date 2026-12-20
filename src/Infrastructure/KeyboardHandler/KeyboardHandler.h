@@ -19,7 +19,10 @@ private:
 		MoveRight,
 		Jump,
 		Dash,
-		Ability
+		Ability,
+		Interact,
+		UseConsumable,
+		DropThrough
 	};
 
 	struct Binding
@@ -28,8 +31,8 @@ private:
 		Action action;
 	};
 
-	static constexpr std::size_t BINDING_COUNT = 9;
-	static constexpr std::size_t ACTION_COUNT = 5;
+	static constexpr std::size_t BINDING_COUNT = 13;
+	static constexpr std::size_t ACTION_COUNT = 8;
 	static const std::array<Binding, BINDING_COUNT> BINDINGS;
 	static const std::array<Action, ACTION_COUNT> ALL_ACTIONS;
 

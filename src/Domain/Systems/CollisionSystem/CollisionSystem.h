@@ -17,5 +17,10 @@ struct AxisCollisionResult
 namespace CollisionSystem
 {
 	AxisCollisionResult ResolveHorizontal(const sf::FloatRect& bounds, const Map& map, float deltaX);
-	AxisCollisionResult ResolveVertical(const sf::FloatRect& bounds, const Map& map, float deltaY);
+	AxisCollisionResult ResolveVertical(
+		const sf::FloatRect& bounds,
+		const Map& map,
+		float deltaY,
+		bool ignoreOneWay = false
+	);
 }

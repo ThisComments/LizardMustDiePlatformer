@@ -2,6 +2,7 @@
 
 #include <array>
 #include <cstddef>
+#include <cstdint>
 #include <optional>
 
 #include <SFML/System/Vector2.hpp>
@@ -9,9 +10,17 @@
 #include "Domain/Common/PhysicsTypes.h"
 #include "Domain/Model/Map/TileType.h"
 
+enum class TileCollisionType : std::uint8_t
+{
+	Background = 0,
+	Solid,
+	OneWay,
+	Liquid,
+};
+
 struct TileCollisionProperties
 {
-	bool isSolid = false;
+	TileCollisionType type = TileCollisionType::Background;
 	float friction = 0.f;
 	float accelerationScale = 1.f;
 };
@@ -20,11 +29,6 @@ struct TileLiquidProperties
 {
 	MovementModifiers movementModifiers = DEFAULT_MOVEMENT_MODIFIERS;
 	int overlapPriority = 0;
-};
-
-struct TileVisualProperties
-{
-	bool isBackground = false;
 };
 
 struct TileContactEffect
@@ -42,7 +46,6 @@ struct TileProperties
 {
 	TileCollisionProperties collision;
 	std::optional<TileLiquidProperties> liquid;
-	TileVisualProperties visual;
 	TileContactEffect contactEffect;
 	std::optional<TileFragileProperties> fragile;
 };
@@ -67,41 +70,44 @@ constexpr MovementModifiers WATER_MOVEMENT_MODIFIERS = { 0.3f, 0.6f, true, false
 constexpr MovementModifiers LAVA_MOVEMENT_MODIFIERS = { 1.f, 0.4f, false, false };
 constexpr sf::Vector2f ICE_SPIKE_KNOCKBACK = { 0.f, -450.f };
 
-const std::array<TileProperties, TILE_TYPE_COUNT> TILE_PROPERTIES = { {
-	{ {}, std::nullopt, {}, {}, std::nullopt },
-	{ { true, GROUND_FRICTION, DEFAULT_SURFACE_ACCELERATION_SCALE }, std::nullopt, { false }, {}, std::nullopt },
-	{ { true, STONE_FRICTION, DEFAULT_SURFACE_ACCELERATION_SCALE }, std::nullopt, { false }, {}, std::nullopt },
-	{ { true, WOOD_PLANKS_FRICTION, DEFAULT_SURFACE_ACCELERATION_SCALE }, std::nullopt, { false }, {}, std::nullopt },
-	{ {}, TileLiquidProperties{ WATER_MOVEMENT_MODIFIERS, 0 }, { false }, {}, std::nullopt },
-	{ { true, ICE_FRICTION, ICE_ACCELERATION_SCALE }, std::nullopt, { false }, {}, std::nullopt },
+inline constexpr std::array<TileProperties, TILE_TYPE_COUNT> TILE_PROPERTIES = { {
+	{ { TileCollisionType::Background, 0.f, DEFAULT_SURFACE_ACCELERATION_SCALE }, std::nullopt, {}, std::nullopt },
+	{ { TileCollisionType::Solid, GROUND_FRICTION, DEFAULT_SURFACE_ACCELERATION_SCALE }, std::nullopt, {}, std::nullopt },
+	{ { TileCollisionType::Solid, STONE_FRICTION, DEFAULT_SURFACE_ACCELERATION_SCALE }, std::nullopt, {}, std::nullopt },
+	{ { TileCollisionType::Solid, WOOD_PLANKS_FRICTION, DEFAULT_SURFACE_ACCELERATION_SCALE }, std::nullopt, {}, std::nullopt },
+	{ { TileCollisionType::Liquid, 0.f, DEFAULT_SURFACE_ACCELERATION_SCALE }, TileLiquidProperties{ WATER_MOVEMENT_MODIFIERS, 0 }, {}, std::nullopt },
+	{ { TileCollisionType::Solid, ICE_FRICTION, ICE_ACCELERATION_SCALE }, std::nullopt, {}, std::nullopt },
 	{
-		{},
+		{ TileCollisionType::Liquid, 0.f, DEFAULT_SURFACE_ACCELERATION_SCALE },
 		TileLiquidProperties{ LAVA_MOVEMENT_MODIFIERS, 1 },
-		{ false },
 		{ LAVA_CONTACT_DAMAGE, {} },
 		std::nullopt
 	},
-	{ { true, SNOW_FRICTION, SNOW_ACCELERATION_SCALE }, std::nullopt, { false }, {}, std::nullopt },
-	{ { true, STONE_FRICTION, DEFAULT_SURFACE_ACCELERATION_SCALE }, std::nullopt, { false }, {}, std::nullopt },
-	{ { true, STONE_FRICTION, DEFAULT_SURFACE_ACCELERATION_SCALE }, std::nullopt, { false }, {}, std::nullopt },
-	{ {}, std::nullopt, { true }, {}, std::nullopt },
-	{ {}, std::nullopt, { true }, {}, std::nullopt },
-	{ { true, 0.f, DEFAULT_SURFACE_ACCELERATION_SCALE }, std::nullopt, {}, {}, std::nullopt },
-	{ {}, std::nullopt, { true }, {}, std::nullopt },
-	{ {}, std::nullopt, { true }, {}, std::nullopt },
+	{ { TileCollisionType::Solid, SNOW_FRICTION, SNOW_ACCELERATION_SCALE }, std::nullopt, {}, std::nullopt },
+	{ { TileCollisionType::Solid, STONE_FRICTION, DEFAULT_SURFACE_ACCELERATION_SCALE }, std::nullopt, {}, std::nullopt },
+	{ { TileCollisionType::Solid, STONE_FRICTION, DEFAULT_SURFACE_ACCELERATION_SCALE }, std::nullopt, {}, std::nullopt },
+	{ { TileCollisionType::Background, 0.f, DEFAULT_SURFACE_ACCELERATION_SCALE }, std::nullopt, {}, std::nullopt },
+	{ { TileCollisionType::Background, 0.f, DEFAULT_SURFACE_ACCELERATION_SCALE }, std::nullopt, {}, std::nullopt },
+	{ { TileCollisionType::Solid, 0.f, DEFAULT_SURFACE_ACCELERATION_SCALE }, std::nullopt, {}, std::nullopt },
+	{ { TileCollisionType::Background, 0.f, DEFAULT_SURFACE_ACCELERATION_SCALE }, std::nullopt, {}, std::nullopt },
+	{ { TileCollisionType::Background, 0.f, DEFAULT_SURFACE_ACCELERATION_SCALE }, std::nullopt, {}, std::nullopt },
 	{
-		{ true, 0.f, DEFAULT_SURFACE_ACCELERATION_SCALE },
+		{ TileCollisionType::Solid, 0.f, DEFAULT_SURFACE_ACCELERATION_SCALE },
 		std::nullopt,
-		{ false },
 		{ ICE_SPIKE_CONTACT_DAMAGE, ICE_SPIKE_KNOCKBACK },
 		std::nullopt
 	},
 	{
-		{ true, FRAGILE_TILE_FRICTION, DEFAULT_SURFACE_ACCELERATION_SCALE },
+		{ TileCollisionType::Solid, FRAGILE_TILE_FRICTION, DEFAULT_SURFACE_ACCELERATION_SCALE },
 		std::nullopt,
-		{ false },
 		{},
 		TileFragileProperties{ FRAGILE_TILE_BREAK_DELAY }
+	},
+	{
+		{ TileCollisionType::OneWay, WOOD_PLANKS_FRICTION, DEFAULT_SURFACE_ACCELERATION_SCALE },
+		std::nullopt,
+		{},
+		std::nullopt
 	},
 } };
 

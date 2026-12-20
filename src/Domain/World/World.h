@@ -7,6 +7,7 @@
 #include <SFML/System/Vector2.hpp>
 
 #include "Domain/Level/LevelData.h"
+#include "Domain/Model/Chest/Chest.h"
 #include "Domain/Model/Collectible/Collectible.h"
 #include "Domain/Model/Enemy/Enemy.h"
 #include "Domain/Model/Entity/Entity.h"
@@ -15,6 +16,8 @@
 #include "Domain/Model/Player/PlayerInputEvent.h"
 #include "Domain/World/WorldEvent.h"
 #include "Domain/World/WorldStats.h"
+
+class LizardBoss;
 
 class World
 {
@@ -36,6 +39,7 @@ private:
 	std::vector<std::unique_ptr<Entity>> m_entities;
 	std::vector<std::unique_ptr<Entity>> m_pendingSpawns;
 	Player* m_player;
+	LizardBoss* m_boss;
 
 	std::vector<FragileTileTimer> m_fragileTileTimers;
 	WorldStats m_stats;
@@ -43,14 +47,11 @@ private:
 	bool m_resultReported;
 
 	void CreateEntities(const LevelData& level);
-	std::unique_ptr<Collectible> CreateCollectible(
-		CollectibleType type,
-		const sf::Vector2f& position
-	) const;
 	std::unique_ptr<Enemy> CreateEnemy(const EnemySpawn& spawn) const;
 	void ProcessCollectibles();
+	void ProcessInteractions();
 	void ActivateCollectible(Collectible& collectible);
-	void ApplyCollectibleEffect(const CollectibleEffect& effect);
+	void ApplyCollectibleEffect(const EffectSpec& effect);
 	void UpdateFragileTiles(float dt);
 	void TriggerFragileTilesUnderPlayer();
 	bool HasFragileTileTimer(int col, int row) const;

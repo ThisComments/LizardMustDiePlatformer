@@ -14,7 +14,11 @@ const std::array<KeyboardHandler::Binding, KeyboardHandler::BINDING_COUNT>
 		{ sf::Keyboard::Key::W, Action::Jump },
 		{ sf::Keyboard::Key::Up, Action::Jump },
 		{ sf::Keyboard::Key::LShift, Action::Dash },
-		{ sf::Keyboard::Key::Q, Action::Ability }
+		{ sf::Keyboard::Key::Q, Action::Ability },
+		{ sf::Keyboard::Key::F, Action::Interact },
+		{ sf::Keyboard::Key::V, Action::UseConsumable },
+		{ sf::Keyboard::Key::S, Action::DropThrough },
+		{ sf::Keyboard::Key::Down, Action::DropThrough }
 	} };
 
 const std::array<KeyboardHandler::Action, KeyboardHandler::ACTION_COUNT>
@@ -23,7 +27,10 @@ const std::array<KeyboardHandler::Action, KeyboardHandler::ACTION_COUNT>
 		Action::MoveRight,
 		Action::Jump,
 		Action::Dash,
-		Action::Ability
+		Action::Ability,
+		Action::Interact,
+		Action::UseConsumable,
+		Action::DropThrough
 	};
 
 KeyboardHandler::KeyboardHandler()
@@ -158,6 +165,15 @@ void KeyboardHandler::EmitPressed(const Action action)
 		case Action::Ability:
 			m_events.push_back({ PlayerInputEventType::AbilityPressed });
 			break;
+		case Action::Interact:
+			m_events.push_back({ PlayerInputEventType::InteractPressed });
+			break;
+		case Action::UseConsumable:
+			m_events.push_back({ PlayerInputEventType::UseConsumablePressed });
+			break;
+		case Action::DropThrough:
+			m_events.push_back({ PlayerInputEventType::DropThroughPressed });
+			break;
 	}
 }
 
@@ -176,6 +192,9 @@ void KeyboardHandler::EmitReleased(const Action action)
 			break;
 		case Action::Dash:
 		case Action::Ability:
+		case Action::Interact:
+		case Action::UseConsumable:
+		case Action::DropThrough:
 			break;
 	}
 }

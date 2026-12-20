@@ -26,13 +26,16 @@ namespace AssetPaths
 	constexpr const char* SPEAR_WEAPON_SHEET = "assets/textures/weapons/spear_sheet.png";
 	constexpr const char* SPITTER_SHEET = "assets/textures/characters/lizard_spitter_sheet.png";
 	constexpr const char* SPITTER_WEAPON_SHEET = "assets/textures/weapons/spitter_gland_sheet.png";
+	constexpr const char* BOSS_SHEET = "assets/textures/characters/lizard_boss_sheet.png";
 	constexpr const char* ACID_PROJECTILE_SHEET = "assets/textures/objects/acid_spit_sheet.png";
 
 	constexpr const char* COIN_SHEET = "assets/textures/objects/coin.png";
-	constexpr const char* GEM_SHEET = "assets/textures/objects/gem.png";
 	constexpr const char* SPEED_POTION = "assets/textures/objects/speed_potion.png";
+	constexpr const char* HEAL_POTION = "assets/textures/objects/heal_potion.png";
+	constexpr const char* CHEST_SHEET = "assets/textures/objects/chest_sheet.png";
 
 	constexpr const char* HEAL_ICON_TEXTURE = "assets/textures/ui/heal_icon.png";
+	constexpr const char* DAMAGE_ICON_TEXTURE = "assets/textures/ui/damage_icon.png";
 	constexpr const char* DASH_ICON_TEXTURE = "assets/textures/ui/dash_icon.png";
 
 	constexpr const char* PARALLAX_LAYER_1 = "assets/textures/backgrounds/hyperborea/layer1.png";

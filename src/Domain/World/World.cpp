@@ -1,17 +1,20 @@
 #include "Domain/World/World.h"
 
 #include <algorithm>
-#include <utility>
 #include <cmath>
+#include <utility>
 
-#include "Domain/Model/Map/TileProperties.h"
-#include "Domain/Systems/CollisionSystem/CollisionSystem.h"
+#include "Domain/Model/Chest/ChestConfig.h"
 #include "Domain/Model/Collectible/CollectibleConfig.h"
 #include "Domain/Model/Enemy/EnemyConfig.h"
+#include "Domain/Model/Interactable/Interactable.h"
+#include "Domain/Model/LizardBoss/LizardBoss.h"
 #include "Domain/Model/LizardSpearman/LizardSpearman.h"
 #include "Domain/Model/LizardSpitter/LizardSpitter.h"
+#include "Domain/Model/Map/TileProperties.h"
 #include "Domain/Model/Player/PlayerConfig.h"
 #include "Domain/Model/Weapon/WeaponConfig.h"
+#include "Domain/Systems/CollisionSystem/CollisionSystem.h"
 #include "Domain/Systems/CombatSystem/CombatSystem.h"
 #include "Domain/Systems/TriggerSystem/TriggerSystem.h"
 #include "Domain/World/EntityContext.h"
@@ -68,6 +71,7 @@ World::World(LevelData level, const float gravity, const int initialScore)
 		m_finishZone(ZoneToWorldRect(level.finishZone)),
 		m_gravity(gravity),
 		m_player(nullptr),
+		m_boss(nullptr),
 		m_resultReported(false)
 {
 	m_stats.score = std::max(0, initialScore);
@@ -89,11 +93,18 @@ void World::CreateEntities(const LevelData& level)
 	for (const CollectibleSpawn& spawn : level.collectibles)
 	{
 		const sf::Vector2f center = CellToWorldCenter({ spawn.col, spawn.row });
-		std::unique_ptr<Collectible> collectible = CreateCollectible(spawn.type, center);
-		if (collectible != nullptr)
-		{
-			m_pendingSpawns.push_back(std::move(collectible));
-		}
+		m_pendingSpawns.push_back(
+			std::make_unique<Collectible>(center, CollectibleConfig::GetSpec(spawn.type))
+		);
+	}
+
+	for (const ChestSpawn& spawn : level.chests)
+	{
+		const sf::Vector2f center = CellToStandingCenter(
+			{ spawn.col, spawn.row },
+			ChestConfig::COLLISION_SIZE.y
+		);
+		m_pendingSpawns.push_back(std::make_unique<Chest>(center));
 	}
 
 	for (const EnemySpawn& spawn : level.enemies)
@@ -101,17 +112,13 @@ void World::CreateEntities(const LevelData& level)
 		std::unique_ptr<Enemy> enemy = CreateEnemy(spawn);
 		if (enemy != nullptr)
 		{
+			if (spawn.type == EnemyType::Boss)
+			{
+				m_boss = static_cast<LizardBoss*>(enemy.get());
+			}
 			m_pendingSpawns.push_back(std::move(enemy));
 		}
 	}
-}
-
-std::unique_ptr<Collectible> World::CreateCollectible(
-	const CollectibleType type,
-	const sf::Vector2f& position
-) const
-{
-	return std::make_unique<Collectible>(position, CollectibleConfig::GetSpec(type));
 }
 
 std::unique_ptr<Enemy> World::CreateEnemy(const EnemySpawn& spawn) const
@@ -144,6 +151,17 @@ std::unique_ptr<Enemy> World::CreateEnemy(const EnemySpawn& spawn) const
 				patrolMaxX,
 				EnemyConfig::SPITTER_TUNING,
 				WeaponConfig::CreateBlowgun()
+			);
+
+		case EnemyType::Boss:
+			return std::make_unique<LizardBoss>(
+				CellToStandingCenter(
+					{ spawn.col, spawn.row },
+					BossConfig::DEFAULT_TUNING.base.body.collisionSize.y
+				),
+				patrolMinX,
+				patrolMaxX,
+				BossConfig::DEFAULT_TUNING
 			);
 	}
 
@@ -185,6 +203,7 @@ void World::Update(const float dt)
 	UpdateFragileTiles(dt);
 	CombatSystem::Resolve(m_entities, m_events);
 	ProcessCollectibles();
+	ProcessInteractions();
 
 	ApplyPendingSpawns();
 	RemoveFinishedEntities();
@@ -204,6 +223,28 @@ void World::ProcessCollectibles()
 	}
 }
 
+void World::ProcessInteractions()
+{
+	if (!m_player->ConsumeInteractRequest())
+	{
+		return;
+	}
+
+	const InteractableTarget target = TriggerSystem::FindNearestInteractable(*m_player, m_entities);
+	if (target.interactable == nullptr)
+	{
+		return;
+	}
+
+	InteractionContext context{
+		*m_player,
+		m_map,
+		m_events,
+		m_pendingSpawns
+	};
+	target.interactable->Interact(context);
+}
+
 void World::ActivateCollectible(Collectible& collectible)
 {
 	if (collectible.IsCollected())
@@ -211,7 +252,7 @@ void World::ActivateCollectible(Collectible& collectible)
 		return;
 	}
 
-	for (const CollectibleEffect& effect : collectible.GetEffects())
+	for (const EffectSpec& effect : collectible.GetEffects())
 	{
 		ApplyCollectibleEffect(effect);
 	}
@@ -219,48 +260,38 @@ void World::ActivateCollectible(Collectible& collectible)
 	collectible.MarkCollected();
 }
 
-void World::ApplyCollectibleEffect(const CollectibleEffect& effect)
+void World::ApplyCollectibleEffect(const EffectSpec& effect)
 {
 	switch (effect.type)
 	{
-		case CollectibleEffectType::None:
+		case EffectType::None:
 			break;
 
-		case CollectibleEffectType::Score:
+		case EffectType::Score:
 		{
-			const int points = static_cast<int>(effect.value);
-			m_stats.score += points;
-			m_events.push_back({ WorldEventType::CollectibleCollected, points });
+			const int scoreValue = static_cast<int>(std::round(effect.value));
+			if (scoreValue > 0)
+			{
+				m_stats.score += scoreValue;
+				m_events.push_back({ WorldEventType::CollectibleCollected, scoreValue });
+			}
 			break;
 		}
 
-		case CollectibleEffectType::Heal:
-		{
-			const PlayerEffect healEffect = {
-				PlayerEffectType::Heal,
-				effect.value,
-				effect.duration
-			};
-			if (m_player->ApplyEffect(healEffect))
+		case EffectType::Heal:
+			if (m_player->ApplyEffect(effect))
 			{
 				m_events.push_back({ WorldEventType::PlayerHealed, static_cast<int>(effect.value) });
 			}
 			break;
-		}
 
-		case CollectibleEffectType::SpeedBoost:
-		{
-			const PlayerEffect speedEffect = {
-				PlayerEffectType::SpeedBoost,
-				effect.value,
-				effect.duration
-			};
-			if (m_player->ApplyEffect(speedEffect))
+		case EffectType::SpeedBoost:
+		case EffectType::DamageBoost:
+			if (m_player->ApplyEffect(effect))
 			{
 				m_events.push_back({ WorldEventType::CollectibleCollected, 0 });
 			}
 			break;
-		}
 	}
 }
 
@@ -360,9 +391,41 @@ void World::SyncPlayerStats()
 {
 	m_stats.playerHealth = m_player->GetHealth();
 	m_stats.playerMaxHealth = m_player->GetMaxHealth();
+	m_stats.healPotionCount = m_player->GetItemCount(CollectibleType::HealPotion);
 	m_stats.abilityCooldown = m_player->GetAbilityCooldown();
 	m_stats.dashCooldown = m_player->GetDashCooldown();
 	m_stats.abilityType = m_player->GetAbilitySpec().effect.type;
+
+	const InteractableTarget nearest = TriggerSystem::FindNearestInteractable(*m_player, m_entities);
+	if (nearest.interactable != nullptr)
+	{
+		const sf::FloatRect bounds = nearest.entity != nullptr
+			? nearest.entity->GetBounds()
+			: nearest.interactable->GetInteractionBounds();
+		m_stats.interactPromptPosition = sf::Vector2f{
+			bounds.position.x + bounds.size.x / 2.f,
+			bounds.position.y
+		};
+	}
+	else
+	{
+		m_stats.interactPromptPosition.reset();
+	}
+
+	if (m_boss != nullptr && m_boss->IsAlive())
+	{
+		m_stats.bossActive = true;
+		m_stats.bossHealth = m_boss->GetHealth();
+		m_stats.bossMaxHealth = m_boss->GetMaxHealth();
+		m_stats.bossPhase = static_cast<std::uint8_t>(m_boss->GetPhase());
+	}
+	else
+	{
+		m_stats.bossActive = false;
+		m_stats.bossHealth = 0;
+		m_stats.bossMaxHealth = 0;
+		m_stats.bossPhase = 0;
+	}
 }
 
 std::vector<WorldEvent> World::DrainEvents()
@@ -383,6 +446,11 @@ void World::ApplyPendingSpawns()
 
 void World::RemoveFinishedEntities()
 {
+	if (m_boss != nullptr && m_boss->IsPendingRemoval())
+	{
+		m_boss = nullptr;
+	}
+
 	m_entities.erase(
 		std::remove_if(
 			m_entities.begin(),
@@ -408,7 +476,8 @@ void World::ReportResult()
 		m_resultReported = true;
 		m_events.push_back({ WorldEventType::PlayerDefeated, 0 });
 	}
-	else if (m_player->GetBounds().findIntersection(m_finishZone))
+	else if ((m_boss != nullptr && !m_boss->IsAlive()) ||
+		m_player->GetBounds().findIntersection(m_finishZone))
 	{
 		m_resultReported = true;
 		m_events.push_back({ WorldEventType::VictoryReached, 0 });

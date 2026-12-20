@@ -13,6 +13,12 @@ struct CollectibleSpawn
 	int row = 0;
 };
 
+struct ChestSpawn
+{
+	int col = 0;
+	int row = 0;
+};
+
 struct EnemySpawn
 {
 	EnemyType type = EnemyType::Spearman;
@@ -36,5 +42,6 @@ struct LevelData
 	CellCoordinates playerSpawn = { 0, 0 };
 	TileZone finishZone;
 	std::vector<CollectibleSpawn> collectibles;
+	std::vector<ChestSpawn> chests;
 	std::vector<EnemySpawn> enemies;
 };

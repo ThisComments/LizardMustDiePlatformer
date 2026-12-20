@@ -19,13 +19,16 @@ enum class WorldEventType : std::uint8_t
 	AbilitySound,
 	FragileTileTriggered,
 	FragileTileBroken,
+	ChestOpened,
+	BossPhaseChanged,
+	BossDefeated,
 	VictoryReached,
 	PlayerDefeated,
 };
 
 struct WorldEvent
 {
-	WorldEventType type;
+	WorldEventType type = WorldEventType::PlayerJumped;
 	int value = 0;
 	std::string sound;
 	sf::Vector2f position = { 0.f, 0.f };

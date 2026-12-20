@@ -31,6 +31,7 @@ namespace
 		AssetPaths::WOOD_WINDOW_TEXTURE,
 		AssetPaths::LIZARD_TECH_BG_TEXTURE,
 		AssetPaths::FLOATING_ICE_SPIKE_TEXTURE,
+		AssetPaths::FRAGILE_TILE_TEXTURE,
 		AssetPaths::FRAGILE_TILE_TEXTURE
 	};
 
@@ -70,7 +71,7 @@ MapRenderer::MapRenderer(ResourceManager& resources)
 			static_cast<float>(TILE_SIZE) / textureSize.x,
 			static_cast<float>(TILE_SIZE) / textureSize.y
 		});
-		if (properties.visual.isBackground)
+		if (properties.collision.type == TileCollisionType::Background)
 		{
 			sprite.setColor(BACKGROUND_TILE_TINT);
 		}

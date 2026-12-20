@@ -21,6 +21,7 @@ enum class TileType : std::uint8_t
 	LizardTechBg = 14,
 	FloatingIceSpike = 15,
 	FragileTile = 16,
+	OneWayPlatform = 17,
 };
 
-constexpr int TILE_TYPE_COUNT = 17;
+constexpr int TILE_TYPE_COUNT = 18;

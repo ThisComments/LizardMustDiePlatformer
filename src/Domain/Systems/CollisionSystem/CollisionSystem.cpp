@@ -9,7 +9,6 @@ namespace
 {
 	constexpr float COLLISION_EPSILON = 0.001f;
 	constexpr float GROUND_CONTACT_TOLERANCE = 0.05f;
-	constexpr float DEFAULT_AIR_ACCELERATION_SCALE = 1.f;
 
 	struct TileRange
 	{
@@ -34,7 +33,7 @@ namespace
 		float overlap = 0.f;
 		float gap = 0.f;
 		float friction = 0.f;
-		float accelerationScale = DEFAULT_AIR_ACCELERATION_SCALE;
+		float accelerationScale = 1.f;
 	};
 
 	TileRange ComputeTileRange(
@@ -78,7 +77,23 @@ namespace
 	const TileProperties* GetSolidTile(const Map& map, const int col, const int row)
 	{
 		const TileProperties& properties = GetTileProperties(map.GetTileAtCell(col, row));
-		return properties.collision.isSolid ? &properties : nullptr;
+		return properties.collision.type == TileCollisionType::Solid ? &properties : nullptr;
+	}
+
+	const TileProperties* GetLandingTile(
+		const Map& map,
+		const int col,
+		const int row,
+		const bool ignoreOneWay
+	)
+	{
+		const TileProperties& properties = GetTileProperties(map.GetTileAtCell(col, row));
+		const TileCollisionType type = properties.collision.type;
+		if (type == TileCollisionType::Solid || (!ignoreOneWay && type == TileCollisionType::OneWay))
+		{
+			return &properties;
+		}
+		return nullptr;
 	}
 
 	void TestHorizontalRow(
@@ -131,7 +146,8 @@ namespace
 	VerticalSweepResult FindVerticalSweepCollision(
 		const sf::FloatRect& bounds,
 		const Map& map,
-		const float deltaY
+		const float deltaY,
+		const bool ignoreOneWay
 	)
 	{
 		VerticalSweepResult sweep;
@@ -169,7 +185,10 @@ namespace
 
 			for (int col = cols.first; col <= cols.last; ++col)
 			{
-				if (!GetSolidTile(map, col, row))
+				const TileProperties* tile = movingDown
+					? GetLandingTile(map, col, row, ignoreOneWay)
+					: GetSolidTile(map, col, row);
+				if (!tile)
 				{
 					continue;
 				}
@@ -177,6 +196,13 @@ namespace
 				const float tileLeft = static_cast<float>(col) * tileSize;
 				const float tileRight = tileLeft + tileSize;
 				if (Overlap(left, right, tileLeft, tileRight) <= COLLISION_EPSILON)
+				{
+					continue;
+				}
+
+				if (movingDown &&
+					tile->collision.type == TileCollisionType::OneWay &&
+					bottom > tileTop + COLLISION_EPSILON)
 				{
 					continue;
 				}
@@ -199,7 +225,11 @@ namespace
 		return sweep;
 	}
 
-	GroundSurfaceContact ResolveGroundSurface(const sf::FloatRect& bounds, const Map& map)
+	GroundSurfaceContact ResolveGroundSurface(
+		const sf::FloatRect& bounds,
+		const Map& map,
+		const bool ignoreOneWay
+	)
 	{
 		GroundSurfaceContact best;
 
@@ -233,7 +263,7 @@ namespace
 
 			for (int col = cols.first; col <= cols.last; ++col)
 			{
-				const TileProperties* tile = GetSolidTile(map, col, row);
+				const TileProperties* tile = GetLandingTile(map, col, row, ignoreOneWay);
 				if (!tile)
 				{
 					continue;
@@ -317,7 +347,8 @@ namespace CollisionSystem
 	AxisCollisionResult ResolveVertical(
 		const sf::FloatRect& bounds,
 		const Map& map,
-		const float deltaY
+		const float deltaY,
+		const bool ignoreOneWay
 	)
 	{
 		AxisCollisionResult result;
@@ -331,7 +362,7 @@ namespace CollisionSystem
 
 		if (deltaY == 0.f)
 		{
-			const GroundSurfaceContact ground = ResolveGroundSurface(bounds, map);
+			const GroundSurfaceContact ground = ResolveGroundSurface(bounds, map, ignoreOneWay);
 			if (ground.found)
 			{
 				result.isGrounded = true;
@@ -342,7 +373,7 @@ namespace CollisionSystem
 		}
 
 		const bool movingDown = deltaY > 0.f;
-		const VerticalSweepResult sweep = FindVerticalSweepCollision(bounds, map, deltaY);
+		const VerticalSweepResult sweep = FindVerticalSweepCollision(bounds, map, deltaY, ignoreOneWay);
 		if (!sweep.collided)
 		{
 			return result;
@@ -357,7 +388,7 @@ namespace CollisionSystem
 			sf::FloatRect landedBounds = bounds;
 			landedBounds.position.y += result.allowedMovement;
 
-			const GroundSurfaceContact ground = ResolveGroundSurface(landedBounds, map);
+			const GroundSurfaceContact ground = ResolveGroundSurface(landedBounds, map, ignoreOneWay);
 			if (ground.found)
 			{
 				result.isGrounded = true;

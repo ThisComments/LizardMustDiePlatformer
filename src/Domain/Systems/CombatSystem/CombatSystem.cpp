@@ -10,7 +10,7 @@
 
 namespace
 {
-	void ApplyHit(
+	bool ApplyHit(
 		Actor& target,
 		const int damage,
 		const sf::Vector2f& knockbackImpulse,
@@ -19,7 +19,7 @@ namespace
 	{
 		if (!target.TakeDamage(damage))
 		{
-			return;
+			return false;
 		}
 
 		target.ApplyKnockback(knockbackImpulse);
@@ -27,18 +27,20 @@ namespace
 		if (target.GetTeam() == ActorTeam::Player)
 		{
 			events.push_back({ WorldEventType::PlayerDamaged, damage });
-			return;
+			return true;
 		}
 
 		events.push_back({ WorldEventType::LizardDamaged, damage });
 
 		if (!target.IsAlive())
 		{
-			if (auto* enemy = dynamic_cast<Enemy*>(&target))
+			if (Enemy* enemy = target.AsEnemy())
 			{
 				enemy->HandleDeath(events);
 			}
 		}
+
+		return true;
 	}
 
 	void ResolveMeleeAttacks(
@@ -71,18 +73,20 @@ namespace
 					continue;
 				}
 
-				if (!target->IsHurtboxActive() || weapon.HasHitTarget(target))
+				if (!target->IsAlive() || attacker->HasHitTarget(target))
 				{
 					continue;
 				}
 
-				if (!attackHitbox->findIntersection(target->GetHurtbox()))
+				if (!attackHitbox->findIntersection(target->GetBounds()))
 				{
 					continue;
 				}
 
-				weapon.MarkTargetHit(target);
-				ApplyHit(*target, weapon.GetDamage(), knockbackImpulse, events);
+				if (ApplyHit(*target, weapon.GetDamage(), knockbackImpulse, events))
+				{
+					attacker->MarkTargetHit(target);
+				}
 			}
 		}
 	}
@@ -107,12 +111,12 @@ namespace
 
 			for (Actor* target : actors)
 			{
-				if (target->GetTeam() == projectile->GetOwnerTeam() || !target->IsHurtboxActive())
+				if (target->GetTeam() == projectile->GetOwnerTeam() || !target->IsAlive())
 				{
 					continue;
 				}
 
-				if (!projectileBounds.findIntersection(target->GetHurtbox()))
+				if (!projectileBounds.findIntersection(target->GetBounds()))
 				{
 					continue;
 				}
@@ -142,11 +146,11 @@ namespace CombatSystem
 				continue;
 			}
 
-			if (auto* actor = dynamic_cast<Actor*>(entity.get()))
+			if (Actor* actor = entity->AsActor())
 			{
 				actors.push_back(actor);
 			}
-			else if (auto* projectile = dynamic_cast<Projectile*>(entity.get()))
+			else if (Projectile* projectile = entity->AsProjectile())
 			{
 				projectiles.push_back(projectile);
 			}

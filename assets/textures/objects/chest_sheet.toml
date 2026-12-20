@@ -1,0 +1,22 @@
+frame_size = [32, 32]
+columns = 1
+origin = [0.5, 1]
+draw_scale = 2
+
+[animations.closed]
+first_frame = 0
+frame_count = 1
+fps = 1
+loop = false
+
+[animations.open]
+first_frame = 1
+frame_count = 1
+fps = 1
+loop = false
+
+[animations.close]
+first_frame = 2
+frame_count = 1
+fps = 1
+loop = false

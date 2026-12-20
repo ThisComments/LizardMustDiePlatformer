@@ -48,6 +48,7 @@ namespace
 		{ 't', TileType::LizardTechBg },
 		{ '^', TileType::FloatingIceSpike },
 		{ 'F', TileType::FragileTile },
+		{ '-', TileType::OneWayPlatform },
 	} };
 
 	constexpr const char* OBJECTS_SECTION = "[objects]";
@@ -70,13 +71,13 @@ namespace
 		{
 			return CollectibleType::Coin;
 		}
-		if (name == "gem")
-		{
-			return CollectibleType::Gem;
-		}
 		if (name == "speed_potion")
 		{
 			return CollectibleType::SpeedPotion;
+		}
+		if (name == "heal_potion")
+		{
+			return CollectibleType::HealPotion;
 		}
 		return std::nullopt;
 	}
@@ -90,6 +91,10 @@ namespace
 		if (name == "spitter")
 		{
 			return EnemyType::Spitter;
+		}
+		if (name == "boss")
+		{
+			return EnemyType::Boss;
 		}
 		return std::nullopt;
 	}
@@ -229,7 +234,7 @@ namespace
 				);
 			}
 
-			if (GetTileProperties(*type).visual.isBackground)
+			if (GetTileProperties(*type).collision.type == TileCollisionType::Background)
 			{
 				grid.tiles.push_back(TileType::Empty);
 				grid.backgroundTiles.push_back(*type);
@@ -303,7 +308,7 @@ namespace
 
 		const std::optional<TileType> bgType = FindTileType(symbolToken[0]);
 		if (!bgType ||
-			(*bgType != TileType::Empty && !GetTileProperties(*bgType).visual.isBackground))
+			(*bgType != TileType::Empty && GetTileProperties(*bgType).collision.type != TileCollisionType::Background))
 		{
 			throw std::runtime_error(
 				Location(sourceName, lineNumber) +
@@ -327,6 +332,7 @@ namespace
 		CellCoordinates playerSpawn = { 0, 0 };
 		TileZone finishZone;
 		std::vector<CollectibleSpawn> collectibles;
+		std::vector<ChestSpawn> chests;
 		std::vector<EnemySpawn> enemies;
 		bool hasPlayerSpawn = false;
 		bool hasFinishZone = false;
@@ -361,6 +367,12 @@ namespace
 			else if (typeName == "bg")
 			{
 				ParseBackgroundDirective(lineStream, grid, sourceName, lineNum);
+			}
+			else if (typeName == "chest")
+			{
+				const CellCoordinates cell =
+					ParseCellCoordinates(lineStream, grid.width, grid.height, sourceName, lineNum);
+				chests.push_back({ cell.col, cell.row });
 			}
 			else if (const std::optional<EnemyType> enemyType = FindEnemyType(typeName))
 			{
@@ -398,6 +410,7 @@ namespace
 			playerSpawn,
 			finishZone,
 			std::move(collectibles),
+			std::move(chests),
 			std::move(enemies)
 		};
 	}
