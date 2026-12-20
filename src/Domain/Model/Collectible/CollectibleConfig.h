@@ -5,32 +5,41 @@
 namespace CollectibleConfig
 {
 	constexpr CollectibleSpec COIN_SPEC = {
+		.type = CollectibleType::Coin,
 		.hitboxSize = { 40.f, 40.f },
 		.visualId = VisualId::Coin,
+		.pickupMode = PickupMode::Touch,
+		.useMode = CollectibleUseMode::Immediate,
 		.effect = {
-			.type = CollectibleEffectType::Score,
+			.type = EffectType::Score,
 			.value = 10.f,
 			.duration = 0.f
 		}
 	};
 
-	constexpr CollectibleSpec GEM_SPEC = {
+	constexpr CollectibleSpec SPEED_POTION_SPEC = {
+		.type = CollectibleType::SpeedPotion,
 		.hitboxSize = { 40.f, 40.f },
-		.visualId = VisualId::Gem,
+		.visualId = VisualId::SpeedPotion,
+		.pickupMode = PickupMode::Interact,
+		.useMode = CollectibleUseMode::Immediate,
 		.effect = {
-			.type = CollectibleEffectType::Score,
-			.value = 50.f,
-			.duration = 0.f
+			.type = EffectType::SpeedBoost,
+			.value = 1.5f,
+			.duration = 5.f
 		}
 	};
 
-	constexpr CollectibleSpec SPEED_POTION_SPEC = {
+	constexpr CollectibleSpec HEAL_POTION_SPEC = {
+		.type = CollectibleType::HealPotion,
 		.hitboxSize = { 40.f, 40.f },
-		.visualId = VisualId::SpeedPotion,
+		.visualId = VisualId::HealPotion,
+		.pickupMode = PickupMode::Interact,
+		.useMode = CollectibleUseMode::Inventory,
 		.effect = {
-			.type = CollectibleEffectType::SpeedBoost,
-			.value = 1.5f,
-			.duration = 5.f
+			.type = EffectType::Heal,
+			.value = 40.f,
+			.duration = 0.f
 		}
 	};
 
@@ -41,11 +50,11 @@ namespace CollectibleConfig
 			case CollectibleType::Coin:
 				return COIN_SPEC;
 
-			case CollectibleType::Gem:
-				return GEM_SPEC;
-
 			case CollectibleType::SpeedPotion:
 				return SPEED_POTION_SPEC;
+
+			case CollectibleType::HealPotion:
+				return HEAL_POTION_SPEC;
 		}
 
 		return COIN_SPEC;

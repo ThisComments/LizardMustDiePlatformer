@@ -13,9 +13,12 @@ enum class PlayerInputEventType : std::uint8_t
 	DashPressed = 6,
 	AbilityPressed = 7,
 	AttackPressed = 8,
+	InteractPressed = 9,
+	UseConsumablePressed = 10,
+	DropThroughPressed = 11,
 };
 
 struct PlayerInputEvent
 {
-	PlayerInputEventType type;
+	PlayerInputEventType type = PlayerInputEventType::MoveLeftPressed;
 };

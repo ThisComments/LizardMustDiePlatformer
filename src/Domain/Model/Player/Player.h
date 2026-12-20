@@ -5,10 +5,10 @@
 #include <SFML/System/Vector2.hpp>
 
 #include "Domain/Model/Actor/Actor.h"
+#include "Domain/Model/Collectible/CollectibleType.h"
+#include "Domain/Model/Inventory/Inventory.h"
 #include "Domain/Model/Player/PlayerConfig.h"
-#include "Domain/Model/Player/PlayerEffect.h"
 #include "Domain/Model/Player/PlayerInputEvent.h"
-#include "Domain/Model/Player/PlayerModifiers.h"
 #include "Domain/Model/Player/PlayerState.h"
 #include "Domain/Model/Weapon/WeaponConfig.h"
 
@@ -18,18 +18,19 @@ private:
 	PlayerTuning m_tuning;
 	PlayerState m_state;
 	std::deque<PlayerInputEvent> m_inputQueue;
-	PlayerModifiers m_modifiers;
-	PlayerTemporaryEffects m_temporaryEffects;
+	Inventory m_inventory;
+	bool m_interactRequested = false;
+	float m_dropThroughTimer = 0.f;
 
 	PlayerFrameActions ProcessInputQueue();
 	void HandleInputEvent(const PlayerInputEvent& event, PlayerFrameActions& actions);
 	void TryStartJump(PlayerFrameActions& actions);
 	void TryStartDash(PlayerFrameActions& actions);
 	void TryStartAbility(PlayerFrameActions& actions);
-	PlayerFrameActions UpdateVelocity(float dt);
+	void TryUseHealPotion(PlayerFrameActions& actions);
+	PlayerFrameActions UpdateVelocity(float dt, const EffectModifiers& effectModifiers);
 	void UpdateAbilityTimers(float dt, bool dashStartedThisFrame, bool abilityStartedThisFrame);
 	void SyncVerticalState();
-	void UpdateSpeedBoost(float dt);
 	void StopDash();
 	void UpdateVisualState();
 
@@ -44,14 +45,16 @@ public:
 	);
 
 	void PushInput(const PlayerInputEvent& event);
+	bool ConsumeInteractRequest();
 
 	void Update(float dt, EntityContext& context) override;
 	bool IsPendingRemoval() const override;
+	bool IsDroppingThroughPlatforms() const override;
 
-	bool ApplyEffect(const PlayerEffect& effect);
-	bool ApplySpeedBoost(float multiplier, float duration);
-	void SetModifiers(const PlayerModifiers& playerModifiers);
-	const PlayerModifiers& GetModifiers() const;
+	bool AddItem(CollectibleType itemType, const EffectSpec& effect);
+	int GetItemCount(CollectibleType itemType) const;
+	const Inventory& GetInventory() const;
+
 	const PlayerAbilitySpec& GetAbilitySpec() const;
 	float GetAbilityCooldown() const;
 	float GetDashCooldown() const;

@@ -5,21 +5,18 @@
 enum class CollectibleType : std::uint8_t
 {
 	Coin = 0,
-	Gem,
-	SpeedPotion
+	SpeedPotion,
+	HealPotion,
 };
 
-enum class CollectibleEffectType : std::uint8_t
+enum class PickupMode : std::uint8_t
 {
-	None = 0,
-	Score,
-	Heal,
-	SpeedBoost,
+	Touch = 0,
+	Interact,
 };
 
-struct CollectibleEffect
+enum class CollectibleUseMode : std::uint8_t
 {
-	CollectibleEffectType type = CollectibleEffectType::None;
-	float value = 0.f;
-	float duration = 0.f;
+	Immediate = 0,
+	Inventory,
 };

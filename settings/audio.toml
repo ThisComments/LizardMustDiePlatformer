@@ -5,19 +5,19 @@ effects = 85
 
 [music]
 repeat_playlist = true
-shuffle = false
+shuffle = true
 
 [[music.playlist]]
 id = "hyperborea_march-1"
-file = "assets/audio/music/Lastfragment_-РУСЫ-ПРОТИВ-ЯЩЕРОВ-GOIDA.ogg"
+file = "assets/audio/music/Lastfragment_-SKWLKR_-РУСЫ-ПРОТИВ-ЯЩЕРОВ-BOGATYR.ogg"
 
 [[music.playlist]]
 id = "hyperborea_march-2"
-file = "assets/audio/music/SKWLKR_-РУСЫ-ПРОТИВ-ЯЩЕРОВ-FAB.ogg"
+file = "assets/audio/music/Lastfragment_-SKWLKR_-РУСЫ-ПРОТИВ-ЯЩЕРОВ-CZAR.ogg"
 
 [[music.playlist]]
 id = "hyperborea_march-3"
-file = "assets/audio/music/SKWLKR_-Lastfragment_-РУСЫ-ПРОТИВ-ЯЩЕРОВ-BOYARE.ogg"
+file = "assets/audio/music/Lastfragment_-РУСЫ-ПРОТИВ-ЯЩЕРОВ-GOIDA.ogg"
 
 [[music.playlist]]
 id = "hyperborea_march-4"

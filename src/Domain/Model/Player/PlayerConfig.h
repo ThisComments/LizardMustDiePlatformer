@@ -2,7 +2,7 @@
 
 #include "Domain/Model/Actor/ActorTuning.h"
 #include "Domain/Model/Entity/VisualId.h"
-#include "Domain/Model/Player/PlayerEffect.h"
+#include "Domain/Common/Effect.h"
 
 struct PlayerJumpTuning
 {
@@ -21,7 +21,7 @@ struct PlayerDashTuning
 
 struct PlayerAbilitySpec
 {
-	PlayerEffect effect = { PlayerEffectType::None, 0.f, 0.f };
+	EffectSpec effect = { EffectType::None, 0.f, 0.f };
 	float cooldown = 0.f;
 	const char* soundEffect = "";
 };
@@ -42,6 +42,7 @@ struct PlayerTuning
 	PlayerDashTuning dash;
 	PlayerAbilitySpec ability;
 	PlayerVisualTuning visuals;
+	float dropThroughDuration = 0.3f;
 };
 
 namespace PlayerConfig
@@ -64,15 +65,15 @@ namespace PlayerConfig
 			.riseAnimationThreshold = 1.f
 		},
 		.dash = {
-			.speed = 800.f,
+			.speed = 750.f,
 			.duration = 0.15f,
 			.cooldown = 2.f
 		},
 		.ability = {
 			.effect = {
-				.type = PlayerEffectType::Heal,
-				.value = 40.f,
-				.duration = 0.f
+				.type = EffectType::DamageBoost,
+				.value = 2.f,
+				.duration = 10.f
 			},
 			.cooldown = 8.f,
 			.soundEffect = "hero_heal"
@@ -82,6 +83,7 @@ namespace PlayerConfig
 			.run = VisualId::HeroRun,
 			.jump = VisualId::HeroJump,
 			.fall = VisualId::HeroFall
-		}
+		},
+		.dropThroughDuration = 0.3f
 	};
 }

@@ -1,7 +1,7 @@
 frame_size = [96, 96]
 columns = 4
-origin = [0.5, 1.0]
-draw_scale = 1.0
+origin = [0.5, 1]
+draw_scale = 1
 
 [animations.idle]
 first_frame = 0

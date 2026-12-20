@@ -1,8 +1,7 @@
 #include "Domain/Model/Player/Player.h"
 
 #include <algorithm>
-#include <cmath>
-#include <stdexcept>
+#include <optional>
 #include <utility>
 
 #include "Domain/World/EntityContext.h"
@@ -21,7 +20,6 @@ Player::Player(
 		),
 		m_tuning(playerTuning)
 {
-	SetModifiers(m_modifiers);
 }
 
 void Player::PushInput(const PlayerInputEvent& event)
@@ -29,15 +27,57 @@ void Player::PushInput(const PlayerInputEvent& event)
 	m_inputQueue.push_back(event);
 }
 
+bool Player::ConsumeInteractRequest()
+{
+	const bool requested = m_interactRequested;
+	m_interactRequested = false;
+	return requested;
+}
+
 void Player::Update(const float dt, EntityContext& context)
 {
 	UpdateStatusTimers(dt);
-	UpdateSpeedBoost(dt);
-	weapon.Update(dt);
+	m_activeEffects.Update(dt);
+	if (!IsAlive())
+	{
+		ClearActiveEffects();
+	}
+
+	const EffectModifiers effectModifiers = m_activeEffects.ComputeModifiers();
+	SyncWeaponModifiers(effectModifiers);
+	m_weapon.Update(dt);
 	RefreshEnvironment(context);
 	SyncVerticalState();
 
-	const PlayerFrameActions actions = UpdateVelocity(dt);
+	if (!IsAlive())
+	{
+		m_inputQueue.clear();
+		m_weapon.CancelAttack();
+		StopDash();
+		ApplyHorizontalMovement(
+			0.f,
+			1.f,
+			0.f,
+			0.f,
+			m_environment.groundFriction,
+			m_state.IsGrounded(),
+			dt
+		);
+		ApplyGravity(
+			m_environment.gravity,
+			m_environment.movementModifiers.gravityScale,
+			m_tuning.jump.jumpReleaseGravityMultiplier,
+			false,
+			m_state.IsGrounded(),
+			dt
+		);
+		ApplyPhysicsStep(dt, context);
+		SyncVerticalState();
+		UpdateVisualState();
+		return;
+	}
+
+	const PlayerFrameActions actions = UpdateVelocity(dt, effectModifiers);
 	if (actions.jumpStarted)
 	{
 		context.events.push_back({ WorldEventType::PlayerJumped, 0 });
@@ -45,11 +85,11 @@ void Player::Update(const float dt, EntityContext& context)
 	if (actions.dashStarted)
 	{
 		context.events.push_back({ WorldEventType::PlayerDashed, 0 });
-		weapon.CancelAttack();
+		m_weapon.CancelAttack();
 	}
-	if (actions.attackStarted && IsAlive() && weapon.TryStartAttack())
+	if (actions.attackStarted && m_weapon.TryStartAttack())
 	{
-		context.events.push_back({ WorldEventType::WeaponSound, 0, weapon.GetSoundEffect() });
+		context.events.push_back({ WorldEventType::WeaponSound, 0, m_weapon.GetSoundEffect() });
 	}
 	if (actions.abilityStarted &&
 		m_tuning.ability.soundEffect != nullptr &&
@@ -57,8 +97,17 @@ void Player::Update(const float dt, EntityContext& context)
 	{
 		context.events.push_back({ WorldEventType::AbilitySound, 0, m_tuning.ability.soundEffect });
 	}
+	if (actions.healPotionUsed)
+	{
+		context.events.push_back({ WorldEventType::PlayerHealed, 0 });
+	}
 
 	ApplyPhysicsStep(dt, context);
+	if (!IsAlive())
+	{
+		ClearActiveEffects();
+	}
+
 	SyncVerticalState();
 	UpdateVisualState();
 }
@@ -68,64 +117,29 @@ bool Player::IsPendingRemoval() const
 	return false;
 }
 
-bool Player::ApplyEffect(const PlayerEffect& effect)
+bool Player::IsDroppingThroughPlatforms() const
+{
+	return m_dropThroughTimer > 0.f;
+}
+
+bool Player::AddItem(const CollectibleType itemType, const EffectSpec& effect)
 {
 	if (!IsAlive())
 	{
 		return false;
 	}
 
-	switch (effect.type)
-	{
-		case PlayerEffectType::None:
-			return false;
-
-		case PlayerEffectType::Heal:
-			return Heal(static_cast<int>(std::round(effect.value)));
-
-		case PlayerEffectType::SpeedBoost:
-			return ApplySpeedBoost(effect.value, effect.duration);
-	}
-
-	return false;
+	return m_inventory.AddItem(itemType, effect);
 }
 
-bool Player::ApplySpeedBoost(const float multiplier, const float duration)
+int Player::GetItemCount(const CollectibleType itemType) const
 {
-	if (!IsAlive() || multiplier <= 0.f || duration <= 0.f)
-	{
-		return false;
-	}
-
-	m_temporaryEffects.speedBoostScale = multiplier;
-	m_temporaryEffects.speedBoostRemaining = duration;
-	return true;
+	return m_inventory.GetItemCount(itemType);
 }
 
-void Player::SetModifiers(const PlayerModifiers& playerModifiers)
+const Inventory& Player::GetInventory() const
 {
-	const WeaponModifiers& attack = playerModifiers.attack;
-	if (!std::isfinite(playerModifiers.movement.speedScale) ||
-		playerModifiers.movement.speedScale <= 0.f ||
-		!std::isfinite(attack.damageScale) ||
-		attack.damageScale < 0.f ||
-		!std::isfinite(attack.attackSpeedScale) ||
-		attack.attackSpeedScale <= 0.f ||
-		!std::isfinite(attack.rangeScale) ||
-		attack.rangeScale < 0.f ||
-		!std::isfinite(attack.knockbackScale) ||
-		attack.knockbackScale < 0.f)
-	{
-		throw std::invalid_argument("Player modifier scales must be finite and greater than zero");
-	}
-
-	m_modifiers = playerModifiers;
-	weapon.SetModifiers(m_modifiers.attack);
-}
-
-const PlayerModifiers& Player::GetModifiers() const
-{
-	return m_modifiers;
+	return m_inventory;
 }
 
 const PlayerAbilitySpec& Player::GetAbilitySpec() const
@@ -148,7 +162,7 @@ void Player::OnHorizontalCollision(const float surfaceNormalX)
 	if (m_state.IsDashing())
 	{
 		StopDash();
-		velocity.x = 0.f;
+		m_velocity.x = 0.f;
 		return;
 	}
 
@@ -215,19 +229,34 @@ void Player::HandleInputEvent(
 				actions.attackStarted = true;
 			}
 			break;
+
+		case PlayerInputEventType::InteractPressed:
+			m_interactRequested = true;
+			break;
+
+		case PlayerInputEventType::UseConsumablePressed:
+			TryUseHealPotion(actions);
+			break;
+
+		case PlayerInputEventType::DropThroughPressed:
+			if (m_state.IsGrounded())
+			{
+				m_dropThroughTimer = m_tuning.dropThroughDuration;
+			}
+			break;
 	}
 
 	const float moveDirection = m_state.MoveDirection();
 	if (!m_state.IsDashing() && moveDirection != 0.f)
 	{
-		facingDirection = moveDirection;
+		m_facingDirection = moveDirection;
 	}
 }
 
 void Player::TryStartJump(PlayerFrameActions& actions)
 {
 	if (actions.AnyMovementStarted() ||
-		!environment.movementModifiers.allowsJump ||
+		!m_environment.movementModifiers.allowsJump ||
 		m_state.IsDashing())
 	{
 		return;
@@ -250,7 +279,7 @@ void Player::TryStartJump(PlayerFrameActions& actions)
 void Player::TryStartDash(PlayerFrameActions& actions)
 {
 	if (actions.AnyMovementStarted() ||
-		!environment.movementModifiers.allowsDash ||
+		!m_environment.movementModifiers.allowsDash ||
 		m_state.IsDashing() ||
 		m_state.dash.cooldownRemaining > 0.f ||
 		(!m_state.IsGrounded() && !m_state.dash.canAirDash))
@@ -264,7 +293,7 @@ void Player::TryStartDash(PlayerFrameActions& actions)
 	}
 
 	m_state.dash.mode = MovementMode::Dashing;
-	m_state.dash.direction = facingDirection;
+	m_state.dash.direction = m_facingDirection;
 	m_state.dash.timeRemaining = m_tuning.dash.duration;
 	m_state.dash.cooldownRemaining = m_tuning.dash.cooldown;
 
@@ -284,39 +313,62 @@ void Player::TryStartAbility(PlayerFrameActions& actions)
 	actions.abilityStarted = true;
 }
 
-PlayerFrameActions Player::UpdateVelocity(const float dt)
+void Player::TryUseHealPotion(PlayerFrameActions& actions)
+{
+	if (!IsAlive() || actions.healPotionUsed)
+	{
+		return;
+	}
+
+	const std::optional<EffectSpec> effect =
+		m_inventory.PeekEffect(CollectibleType::HealPotion);
+	if (!effect || !ApplyEffect(*effect))
+	{
+		return;
+	}
+
+	m_inventory.ConsumeItem(CollectibleType::HealPotion);
+	actions.healPotionUsed = true;
+}
+
+PlayerFrameActions Player::UpdateVelocity(
+	const float dt,
+	const EffectModifiers& effectModifiers
+)
 {
 	const bool wasGrounded = m_state.IsGrounded();
 	const PlayerFrameActions actions = ProcessInputQueue();
+	const EffectModifiers currentModifiers = actions.abilityStarted
+		? m_activeEffects.ComputeModifiers()
+		: effectModifiers;
 
 	if (m_state.IsDashing())
 	{
-		velocity.x = m_state.dash.direction * m_tuning.dash.speed;
-		velocity.y = 0.f;
-		facingDirection = m_state.dash.direction;
+		m_velocity.x = m_state.dash.direction * m_tuning.dash.speed;
+		m_velocity.y = 0.f;
+		m_facingDirection = m_state.dash.direction;
 	}
 	else
 	{
 		const float moveDirection = m_state.MoveDirection();
 		if (moveDirection != 0.f)
 		{
-			facingDirection = moveDirection;
+			m_facingDirection = moveDirection;
 		}
 
 		ApplyHorizontalMovement(
 			moveDirection,
-			environment.movementModifiers.movementSpeedScale *
-				m_modifiers.movement.speedScale *
-				m_temporaryEffects.speedBoostScale,
+			m_environment.movementModifiers.movementSpeedScale *
+				currentModifiers.movementSpeedScale,
 			m_tuning.movement.maxSpeed,
 			m_tuning.movement.acceleration,
-			environment.groundFriction,
+			m_environment.groundFriction,
 			wasGrounded,
 			dt
 		);
 		ApplyGravity(
-			environment.gravity,
-			environment.movementModifiers.gravityScale,
+			m_environment.gravity,
+			m_environment.movementModifiers.gravityScale,
 			m_tuning.jump.jumpReleaseGravityMultiplier,
 			m_state.jump.isHeld,
 			wasGrounded,
@@ -325,7 +377,7 @@ PlayerFrameActions Player::UpdateVelocity(const float dt)
 
 		if (actions.jumpStarted)
 		{
-			velocity.y = m_tuning.jump.jumpSpeed;
+			m_velocity.y = m_tuning.jump.jumpSpeed;
 		}
 	}
 
@@ -339,6 +391,8 @@ void Player::UpdateAbilityTimers(
 	const bool abilityStartedThisFrame
 )
 {
+	m_dropThroughTimer = std::max(0.f, m_dropThroughTimer - dt);
+
 	if (!abilityStartedThisFrame)
 	{
 		m_state.ability.cooldownRemaining =
@@ -367,34 +421,19 @@ void Player::UpdateAbilityTimers(
 
 void Player::SyncVerticalState()
 {
-	if (environment.isGrounded)
+	if (m_environment.isGrounded)
 	{
 		m_state.vertical = VerticalState::Grounded;
 		m_state.jump.canAirJump = true;
 		m_state.dash.canAirDash = true;
 	}
-	else if (velocity.y < -m_tuning.jump.verticalSpeedThreshold)
+	else if (m_velocity.y < -m_tuning.jump.verticalSpeedThreshold)
 	{
 		m_state.vertical = VerticalState::Rising;
 	}
 	else
 	{
 		m_state.vertical = VerticalState::Falling;
-	}
-}
-
-void Player::UpdateSpeedBoost(const float dt)
-{
-	if (m_temporaryEffects.speedBoostRemaining <= 0.f)
-	{
-		return;
-	}
-
-	m_temporaryEffects.speedBoostRemaining =
-		std::max(0.f, m_temporaryEffects.speedBoostRemaining - dt);
-	if (m_temporaryEffects.speedBoostRemaining <= 0.f)
-	{
-		m_temporaryEffects.speedBoostScale = 1.f;
 	}
 }
 
@@ -408,13 +447,13 @@ void Player::UpdateVisualState()
 {
 	if (m_state.IsGrounded())
 	{
-		visualId = std::abs(velocity.x) > m_tuning.movement.moveAnimationThreshold
+		m_visualId = std::abs(m_velocity.x) > m_tuning.movement.moveAnimationThreshold
 			? m_tuning.visuals.run
 			: m_tuning.visuals.idle;
 	}
 	else
 	{
-		visualId = velocity.y < -m_tuning.jump.riseAnimationThreshold
+		m_visualId = m_velocity.y < -m_tuning.jump.riseAnimationThreshold
 			? m_tuning.visuals.jump
 			: m_tuning.visuals.fall;
 	}

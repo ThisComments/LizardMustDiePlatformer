@@ -17,6 +17,7 @@ namespace
 	constexpr float PIT_KILL_MARGIN = 100.f;
 	constexpr float AIR_ACCELERATION_SCALE = 0.85f;
 	constexpr float AIR_OVERSPEED_DRAG = 900.f;
+	constexpr float AIR_OVERSPEED_FRICTION_SCALE = 0.5f;
 }
 
 Actor::Actor(
@@ -27,57 +28,54 @@ Actor::Actor(
 	const VisualId initialVisualId
 )
 	:	Entity(initialVisualId),
-		position(startPosition),
-		collisionSize(body.collisionSize),
-		velocity({ 0.f, 0.f }),
-		facingDirection(1.f),
-		team(initialTeam),
-		weapon(std::move(initialWeapon)),
-		health(std::max(1, body.maxHealth)),
-		maxHealth(std::max(1, body.maxHealth)),
-		invulnerabilityDuration(std::max(0.f, body.invulnerabilityDuration)),
-		invulnerabilityTimer(0.f),
-		healFlashTimer(0.f),
-		hitWallThisStep(false)
+		m_position(startPosition),
+		m_collisionSize(body.collisionSize),
+		m_velocity({ 0.f, 0.f }),
+		m_facingDirection(1.f),
+		m_team(initialTeam),
+		m_weapon(std::move(initialWeapon)),
+		m_health(std::max(1, body.maxHealth)),
+		m_maxHealth(std::max(1, body.maxHealth)),
+		m_invulnerabilityDuration(std::max(0.f, body.invulnerabilityDuration)),
+		m_invulnerabilityTimer(0.f),
+		m_healFlashTimer(0.f),
+		m_hitWallThisStep(false),
+		m_environmentInitialized(false)
 {
+	SyncWeaponModifiers(m_activeEffects.ComputeModifiers());
 }
 
 sf::Vector2f Actor::GetPosition() const
 {
-	return position;
+	return m_position;
 }
 
 sf::Vector2f Actor::GetVisualPosition() const
 {
-	return GetFeetPosition();
+	return { m_position.x, m_position.y + m_collisionSize.y / 2.f };
 }
 
 sf::FloatRect Actor::GetBounds() const
 {
 	return sf::FloatRect(
-		{ position.x - collisionSize.x / 2.f, position.y - collisionSize.y / 2.f },
-		collisionSize
+		{ m_position.x - m_collisionSize.x / 2.f, m_position.y - m_collisionSize.y / 2.f },
+		m_collisionSize
 	);
-}
-
-float Actor::GetRenderDepth() const
-{
-	return GetFeetPosition().y;
 }
 
 bool Actor::IsFacingRight() const
 {
-	return facingDirection >= 0.f;
+	return m_facingDirection >= 0.f;
 }
 
 float Actor::GetDamageTimer() const
 {
-	return invulnerabilityTimer;
+	return m_invulnerabilityTimer;
 }
 
 float Actor::GetHealTimer() const
 {
-	return healFlashTimer;
+	return m_healFlashTimer;
 }
 
 VisualId Actor::GetWeaponVisualId() const
@@ -87,17 +85,17 @@ VisualId Actor::GetWeaponVisualId() const
 		return VisualId::None;
 	}
 
-	return weapon.GetCurrentVisualId();
+	return m_weapon.GetCurrentVisualId();
 }
 
 sf::Vector2f Actor::GetWeaponVisualPosition() const
 {
-	return weapon.GetVisualPosition(position, facingDirection);
+	return m_weapon.GetVisualPosition(m_position, m_facingDirection);
 }
 
 std::uint64_t Actor::GetWeaponAttackId() const
 {
-	return weapon.GetAttackId();
+	return m_weapon.GetAttackId();
 }
 
 bool Actor::IsPendingRemoval() const
@@ -105,29 +103,25 @@ bool Actor::IsPendingRemoval() const
 	return !IsAlive();
 }
 
-sf::FloatRect Actor::GetHurtbox() const
-{
-	return GetBounds();
-}
-
-bool Actor::IsHurtboxActive() const
-{
-	return IsAlive();
-}
-
 ActorTeam Actor::GetTeam() const
 {
-	return team;
+	return m_team;
 }
 
 float Actor::GetFacingDirection() const
 {
-	return facingDirection;
+	return m_facingDirection;
 }
 
 Weapon& Actor::GetWeapon()
 {
-	return weapon;
+	return m_weapon;
+}
+
+// DEBUG
+const Weapon& Actor::GetWeapon() const
+{
+	return m_weapon;
 }
 
 std::optional<sf::FloatRect> Actor::GetAttackHitbox() const
@@ -137,57 +131,110 @@ std::optional<sf::FloatRect> Actor::GetAttackHitbox() const
 		return std::nullopt;
 	}
 
-	return weapon.GetAttackHitbox(position, facingDirection);
+	return m_weapon.GetAttackHitbox(m_position, m_facingDirection);
+}
+
+bool Actor::HasHitTarget(const Entity* target) const
+{
+	return m_weapon.HasHitTarget(target);
+}
+
+void Actor::MarkTargetHit(const Entity* target)
+{
+	m_weapon.MarkTargetHit(target);
 }
 
 bool Actor::TakeDamage(const int amount)
 {
-	if (amount <= 0 || !IsAlive() || invulnerabilityTimer > 0.f)
+	if (amount <= 0 || !IsAlive() || m_invulnerabilityTimer > 0.f)
 	{
 		return false;
 	}
 
-	health = std::max(0, health - amount);
-	invulnerabilityTimer = invulnerabilityDuration;
+	m_health = std::max(0, m_health - amount);
+	m_invulnerabilityTimer = m_invulnerabilityDuration;
+	if (!IsAlive())
+	{
+		ClearActiveEffects();
+	}
 	return true;
 }
 
 bool Actor::Heal(const int amount)
 {
-	if (amount <= 0 || !IsAlive() || health >= maxHealth)
+	if (amount <= 0 || !IsAlive() || m_health >= m_maxHealth)
 	{
 		return false;
 	}
 
-	health = std::min(maxHealth, health + amount);
-	healFlashTimer = DEFAULT_HEAL_FLASH_DURATION;
+	m_health = std::min(m_maxHealth, m_health + amount);
+	m_healFlashTimer = DEFAULT_HEAL_FLASH_DURATION;
 	return true;
+}
+
+bool Actor::ApplyEffect(const EffectSpec& effect)
+{
+	if (!IsAlive())
+	{
+		return false;
+	}
+
+	switch (effect.type)
+	{
+		case EffectType::None:
+		case EffectType::Score:
+			return false;
+
+		case EffectType::Heal:
+			return Heal(static_cast<int>(std::round(effect.value)));
+
+		case EffectType::SpeedBoost:
+		case EffectType::DamageBoost:
+			if (!m_activeEffects.Apply(effect))
+			{
+				return false;
+			}
+			SyncWeaponModifiers(m_activeEffects.ComputeModifiers());
+			return true;
+	}
+
+	return false;
+}
+
+const ActiveEffects& Actor::GetActiveEffects() const
+{
+	return m_activeEffects;
 }
 
 void Actor::ApplyKnockback(const sf::Vector2f& impulse)
 {
-	velocity.x = impulse.x;
-	velocity.y = std::min(velocity.y, impulse.y);
+	m_velocity.x = impulse.x;
+	m_velocity.y = std::min(m_velocity.y, impulse.y);
 }
 
 int Actor::GetHealth() const
 {
-	return health;
+	return m_health;
 }
 
 int Actor::GetMaxHealth() const
 {
-	return maxHealth;
+	return m_maxHealth;
 }
 
 bool Actor::IsAlive() const
 {
-	return health > 0;
+	return m_health > 0;
 }
 
 bool Actor::IsInvulnerable() const
 {
-	return invulnerabilityTimer > 0.f;
+	return m_invulnerabilityTimer > 0.f;
+}
+
+bool Actor::IsDroppingThroughPlatforms() const
+{
+	return false;
 }
 
 void Actor::UpdateStatusTimers(const float dt)
@@ -197,8 +244,21 @@ void Actor::UpdateStatusTimers(const float dt)
 		return;
 	}
 
-	invulnerabilityTimer = std::max(0.f, invulnerabilityTimer - dt);
-	healFlashTimer = std::max(0.f, healFlashTimer - dt);
+	m_invulnerabilityTimer = std::max(0.f, m_invulnerabilityTimer - dt);
+	m_healFlashTimer = std::max(0.f, m_healFlashTimer - dt);
+}
+
+
+void Actor::ClearActiveEffects()
+{
+	m_activeEffects.Clear();
+	SyncWeaponModifiers(m_activeEffects.ComputeModifiers());
+}
+
+
+void Actor::SyncWeaponModifiers(const EffectModifiers& effectModifiers)
+{
+	m_weapon.SetModifiers({ effectModifiers.damageScale, 1.f, 1.f, 1.f });
 }
 
 void Actor::RefreshEnvironment(const EntityContext& context)
@@ -206,23 +266,35 @@ void Actor::RefreshEnvironment(const EntityContext& context)
 	const AxisCollisionResult groundProbe = CollisionSystem::ResolveVertical(
 		GetBounds(),
 		context.map,
-		0.f
+		0.f,
+		IsDroppingThroughPlatforms()
 	);
-	const LiquidResult liquidResult = LiquidSystem::Resolve(GetBounds(), context.map);
-	environment = BuildEnvironmentState(groundProbe, liquidResult, context.gravity);
+	if (!m_environmentInitialized)
+	{
+		const LiquidResult liquidResult = LiquidSystem::Resolve(GetBounds(), context.map);
+		m_environment = BuildEnvironmentState(groundProbe, liquidResult, context.gravity);
+		m_environmentInitialized = true;
+		return;
+	}
+
+	m_environment.gravity = context.gravity;
+	m_environment.isGrounded = groundProbe.isGrounded;
+	m_environment.groundFriction = groundProbe.groundFriction;
+	m_environment.groundAccelerationScale = groundProbe.groundAccelerationScale;
 }
 
 void Actor::ApplyPhysicsStep(const float dt, EntityContext& context)
 {
-	hitWallThisStep = false;
+	m_hitWallThisStep = false;
 	MoveHorizontally(dt, context);
 	const AxisCollisionResult verticalResult = MoveVertically(dt, context);
 	const LiquidResult liquidResult = LiquidSystem::Resolve(GetBounds(), context.map);
 	const TileContactEffect contactEffect = TileContactSystem::Resolve(GetBounds(), context.map);
 
-	environment = BuildEnvironmentState(verticalResult, liquidResult, context.gravity);
+	m_environment = BuildEnvironmentState(verticalResult, liquidResult, context.gravity);
+	m_environmentInitialized = true;
 
-	if (IsAlive() && position.y > context.worldBottom + PIT_KILL_MARGIN)
+	if (IsAlive() && m_position.y > context.worldBottom + PIT_KILL_MARGIN)
 	{
 		Kill();
 		return;
@@ -230,8 +302,12 @@ void Actor::ApplyPhysicsStep(const float dt, EntityContext& context)
 
 	if (contactEffect.damage > 0 && TakeDamage(contactEffect.damage))
 	{
-		ApplyKnockback(contactEffect.knockback);
 		OnTileDamage(contactEffect.damage, context);
+	}
+
+	if (IsAlive() && (contactEffect.knockback.x != 0.f || contactEffect.knockback.y != 0.f))
+	{
+		ApplyKnockback(contactEffect.knockback);
 	}
 }
 
@@ -277,26 +353,26 @@ void Actor::ApplyMovingHorizontalVelocity(
 )
 {
 	const float surfaceAccelerationScale = isGrounded
-		? environment.groundAccelerationScale
+		? m_environment.groundAccelerationScale
 		: AIR_ACCELERATION_SCALE;
 	const float effectiveAcceleration = acceleration * surfaceAccelerationScale;
-	const bool sameDirection = velocity.x * moveDirection > 0.f;
-	const float currentSpeed = std::abs(velocity.x);
+	const bool sameDirection = m_velocity.x * moveDirection > 0.f;
+	const float currentSpeed = std::abs(m_velocity.x);
 
 	if (sameDirection && currentSpeed > currentMaxSpeed)
 	{
 		const float overspeedDrag = isGrounded
 			? friction
-			: std::max(AIR_OVERSPEED_DRAG, friction * 0.5f); // TODO: MAGIC_NUMBER
+			: std::max(AIR_OVERSPEED_DRAG, friction * AIR_OVERSPEED_FRICTION_SCALE);
 		const float reducedSpeed = std::max(currentMaxSpeed, currentSpeed - overspeedDrag * dt);
-		velocity.x = moveDirection * reducedSpeed;
+		m_velocity.x = moveDirection * reducedSpeed;
 		return;
 	}
 
-	velocity.x += moveDirection * effectiveAcceleration * dt;
-	if (sameDirection && std::abs(velocity.x) > currentMaxSpeed)
+	m_velocity.x += moveDirection * effectiveAcceleration * dt;
+	if (sameDirection && std::abs(m_velocity.x) > currentMaxSpeed)
 	{
-		velocity.x = moveDirection * currentMaxSpeed;
+		m_velocity.x = moveDirection * currentMaxSpeed;
 	}
 }
 
@@ -309,26 +385,26 @@ void Actor::ApplyIdleHorizontalDeceleration(
 {
 	if (isGrounded)
 	{
-		if (velocity.x > 0.f)
+		if (m_velocity.x > 0.f)
 		{
-			velocity.x = std::max(0.f, velocity.x - friction * dt);
+			m_velocity.x = std::max(0.f, m_velocity.x - friction * dt);
 		}
-		else if (velocity.x < 0.f)
+		else if (m_velocity.x < 0.f)
 		{
-			velocity.x = std::min(0.f, velocity.x + friction * dt);
+			m_velocity.x = std::min(0.f, m_velocity.x + friction * dt);
 		}
 		return;
 	}
 
-	if (std::abs(velocity.x) > currentMaxSpeed)
+	if (std::abs(m_velocity.x) > currentMaxSpeed)
 	{
-		if (velocity.x > 0.f)
+		if (m_velocity.x > 0.f)
 		{
-			velocity.x = std::max(currentMaxSpeed, velocity.x - AIR_OVERSPEED_DRAG * dt);
+			m_velocity.x = std::max(currentMaxSpeed, m_velocity.x - AIR_OVERSPEED_DRAG * dt);
 		}
 		else
 		{
-			velocity.x = std::min(-currentMaxSpeed, velocity.x + AIR_OVERSPEED_DRAG * dt);
+			m_velocity.x = std::min(-currentMaxSpeed, m_velocity.x + AIR_OVERSPEED_DRAG * dt);
 		}
 	}
 }
@@ -342,61 +418,56 @@ void Actor::ApplyGravity(
 	const float dt
 )
 {
-	if (isGrounded)
+	if (isGrounded || dt <= 0.f)
 	{
 		return;
 	}
 
 	float currentGravity = gravity * gravityScale;
-	if (velocity.y < 0.f && !isJumpHeld)
+	if (m_velocity.y < 0.f && !isJumpHeld)
 	{
 		currentGravity *= jumpReleaseMultiplier;
 	}
 
-	velocity.y += currentGravity * dt;
-	velocity.y = std::min(velocity.y, MAX_FALL_SPEED);
+	m_velocity.y += currentGravity * dt;
+	m_velocity.y = std::min(m_velocity.y, MAX_FALL_SPEED);
 }
 
 void Actor::UpdateFacingFromVelocity()
 {
-	if (velocity.x > DIRECTION_SPEED_THRESHOLD)
+	if (m_velocity.x > DIRECTION_SPEED_THRESHOLD)
 	{
-		facingDirection = 1.f;
+		m_facingDirection = 1.f;
 	}
-	else if (velocity.x < -DIRECTION_SPEED_THRESHOLD)
+	else if (m_velocity.x < -DIRECTION_SPEED_THRESHOLD)
 	{
-		facingDirection = -1.f;
+		m_facingDirection = -1.f;
 	}
-}
-
-sf::Vector2f Actor::GetFeetPosition() const
-{
-	return { position.x, position.y + collisionSize.y / 2.f };
 }
 
 void Actor::OnHorizontalCollision(const float surfaceNormalX)
 {
-	if (velocity.x * surfaceNormalX < 0.f)
+	if (m_velocity.x * surfaceNormalX < 0.f)
 	{
-		velocity.x = 0.f;
+		m_velocity.x = 0.f;
 	}
 }
 
 void Actor::OnVerticalCollision(const float surfaceNormalY)
 {
-	if (velocity.y * surfaceNormalY < 0.f)
+	if (m_velocity.y * surfaceNormalY < 0.f)
 	{
-		velocity.y = 0.f;
+		m_velocity.y = 0.f;
 	}
 }
 
 void Actor::OnTileDamage(const int amount, EntityContext& context)
 {
-	if (team == ActorTeam::Player)
+	if (m_team == ActorTeam::Player)
 	{
 		context.events.push_back({ WorldEventType::PlayerDamaged, amount });
 	}
-	else if (team == ActorTeam::Enemy)
+	else if (m_team == ActorTeam::Enemy)
 	{
 		context.events.push_back({ WorldEventType::LizardDamaged, amount });
 	}
@@ -409,8 +480,9 @@ void Actor::Kill()
 		return;
 	}
 
-	health = 0;
-	invulnerabilityTimer = 0.f;
+	m_health = 0;
+	m_invulnerabilityTimer = 0.f;
+	ClearActiveEffects();
 }
 
 void Actor::MoveHorizontally(const float dt, const EntityContext& context)
@@ -418,12 +490,12 @@ void Actor::MoveHorizontally(const float dt, const EntityContext& context)
 	const AxisCollisionResult result = CollisionSystem::ResolveHorizontal(
 		GetBounds(),
 		context.map,
-		velocity.x * dt
+		m_velocity.x * dt
 	);
-	position.x += result.allowedMovement;
+	m_position.x += result.allowedMovement;
 	if (result.collided)
 	{
-		hitWallThisStep = true;
+		m_hitWallThisStep = true;
 		OnHorizontalCollision(result.normal);
 	}
 }
@@ -433,9 +505,10 @@ AxisCollisionResult Actor::MoveVertically(const float dt, const EntityContext& c
 	const AxisCollisionResult result = CollisionSystem::ResolveVertical(
 		GetBounds(),
 		context.map,
-		velocity.y * dt
+		m_velocity.y * dt,
+		IsDroppingThroughPlatforms()
 	);
-	position.y += result.allowedMovement;
+	m_position.y += result.allowedMovement;
 	if (result.collided)
 	{
 		OnVerticalCollision(result.normal);

@@ -76,6 +76,7 @@ struct PlayerFrameActions
 	bool dashStarted = false;
 	bool abilityStarted = false;
 	bool attackStarted = false;
+	bool healPotionUsed = false;
 
 	bool AnyMovementStarted() const
 	{

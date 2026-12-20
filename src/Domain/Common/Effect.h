@@ -2,16 +2,19 @@
 
 #include <cstdint>
 
-enum class PlayerEffectType : std::uint8_t
+enum class EffectType : std::uint8_t
 {
 	None = 0,
+	Score,
 	Heal,
 	SpeedBoost,
+	DamageBoost,
 };
 
-struct PlayerEffect
+
+struct EffectSpec
 {
-	PlayerEffectType type = PlayerEffectType::None;
+	EffectType type = EffectType::None;
 	float value = 0.f;
 	float duration = 0.f;
 };

@@ -8,7 +8,9 @@
 
 #include "Domain/Model/Actor/ActorTuning.h"
 #include "Domain/Model/Entity/Entity.h"
-#include "Domain/Model/Player/EnvironmentState.h"
+#include "Domain/Common/ActiveEffects.h"
+#include "Domain/Common/Effect.h"
+#include "Domain/Common/EnvironmentState.h"
 #include "Domain/Model/Weapon/Weapon.h"
 
 struct AxisCollisionResult;
@@ -47,6 +49,8 @@ private:
 
 protected:
 	void UpdateStatusTimers(float dt);
+	void ClearActiveEffects();
+	void SyncWeaponModifiers(const EffectModifiers& effectModifiers);
 	void RefreshEnvironment(const EntityContext& context);
 	void ApplyPhysicsStep(float dt, EntityContext& context);
 
@@ -70,25 +74,26 @@ protected:
 	);
 
 	void UpdateFacingFromVelocity();
-	sf::Vector2f GetFeetPosition() const;
 
 	virtual void OnHorizontalCollision(float surfaceNormalX);
 	virtual void OnVerticalCollision(float surfaceNormalY);
 	virtual void OnTileDamage(int amount, EntityContext& context);
 
-	sf::Vector2f position;
-	sf::Vector2f collisionSize;
-	sf::Vector2f velocity;
-	float facingDirection;
-	EnvironmentState environment;
-	ActorTeam team;
-	Weapon weapon;
-	int health;
-	int maxHealth;
-	float invulnerabilityDuration;
-	float invulnerabilityTimer;
-	float healFlashTimer;
-	bool hitWallThisStep;
+	sf::Vector2f m_position;
+	sf::Vector2f m_collisionSize;
+	sf::Vector2f m_velocity;
+	float m_facingDirection;
+	EnvironmentState m_environment;
+	ActorTeam m_team;
+	Weapon m_weapon;
+	int m_health;
+	int m_maxHealth;
+	float m_invulnerabilityDuration;
+	float m_invulnerabilityTimer;
+	float m_healFlashTimer;
+	bool m_hitWallThisStep;
+	bool m_environmentInitialized;
+	ActiveEffects m_activeEffects;
 
 public:
 	Actor(
@@ -102,7 +107,6 @@ public:
 	sf::Vector2f GetPosition() const override;
 	sf::Vector2f GetVisualPosition() const override;
 	sf::FloatRect GetBounds() const override;
-	float GetRenderDepth() const override;
 	bool IsFacingRight() const override;
 	bool IsPendingRemoval() const override;
 
@@ -112,21 +116,34 @@ public:
 	sf::Vector2f GetWeaponVisualPosition() const;
 	std::uint64_t GetWeaponAttackId() const;
 
-	virtual sf::FloatRect GetHurtbox() const;
-	virtual bool IsHurtboxActive() const;
-
 	ActorTeam GetTeam() const;
 	float GetFacingDirection() const;
 	Weapon& GetWeapon();
-	std::optional<sf::FloatRect> GetAttackHitbox() const;
+	const Weapon& GetWeapon() const; // DEBUG
+	virtual std::optional<sf::FloatRect> GetAttackHitbox() const;
+	virtual bool HasHitTarget(const Entity* target) const;
+	virtual void MarkTargetHit(const Entity* target);
 
 	bool TakeDamage(int amount);
 	void Kill();
 	bool Heal(int amount);
+	bool ApplyEffect(const EffectSpec& effect);
+	const ActiveEffects& GetActiveEffects() const;
 	void ApplyKnockback(const sf::Vector2f& impulse);
 
 	int GetHealth() const;
 	int GetMaxHealth() const;
 	bool IsAlive() const;
 	bool IsInvulnerable() const;
+	virtual bool IsDroppingThroughPlatforms() const;
+
+	Actor* AsActor() override
+	{
+		return this;
+	}
+
+	const Actor* AsActor() const override
+	{
+		return this;
+	}
 };

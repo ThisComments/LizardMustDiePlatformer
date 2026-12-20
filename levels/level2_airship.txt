@@ -88,25 +88,6 @@ coin 254 8
 coin 249 12
 coin 266 4
 coin 257 4
-gem 9 30
-gem 33 15
-gem 29 5
-gem 109 28
-gem 116 32
-gem 104 22
-gem 115 20
-gem 118 2
-gem 130 15
-gem 184 18
-gem 226 26
-gem 246 26
-gem 255 26
-gem 274 26
-gem 246 16
-gem 262 8
-gem 270 8
-gem 274 4
-gem 249 4
 spearman 10 33 8 14
 spearman 26 10 24 28
 spearman 33 10 31 35
