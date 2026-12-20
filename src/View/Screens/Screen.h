@@ -17,7 +17,7 @@ public:
 		const sf::RenderWindow& window,
 		const sf::View& uiView
 	) = 0;
-	virtual ScreenCommand Update(float deltaTime) = 0;
+	virtual ScreenCommand Update(float dt) = 0;
 	virtual void Render(sf::RenderWindow& window) const = 0;
 
 	virtual void OnResize(const ViewConfig&)

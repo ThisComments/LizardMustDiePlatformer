@@ -14,85 +14,20 @@
 
 #include <toml++/toml.hpp>
 
+#include "Infrastructure/TomlUtils/TomlUtils.h"
+
 #include <taglib/fileref.h>
 #include <taglib/tag.h>
 #include <taglib/tstring.h>
 
 namespace
 {
+	constexpr float VOLUME_LIMIT = 100.f;
+	constexpr std::int64_t MAX_SOUND_VOICES = 16;
+
 	float ClampVolume(const float volume)
 	{
-		return std::clamp(volume, 0.f, 100.f); // TODO: MAGIC_NUMBER
-	}
-
-	const toml::node& RequireNode(
-		const toml::table& table,
-		const std::string& key,
-		const std::string& where
-	)
-	{
-		const toml::node* node = table.get(key);
-		if (node == nullptr)
-		{
-			throw std::runtime_error(where + ": missing '" + key + "'");
-		}
-		return *node;
-	}
-
-	const toml::table& RequireTable(
-		const toml::table& parent,
-		const std::string& key,
-		const std::string& where
-	)
-	{
-		const toml::table* table = RequireNode(parent, key, where).as_table();
-		if (table == nullptr)
-		{
-			throw std::runtime_error(where + "." + key + " must be a table");
-		}
-		return *table;
-	}
-
-	std::string RequireString(
-		const toml::table& table,
-		const std::string& key,
-		const std::string& where
-	)
-	{
-		const auto value = RequireNode(table, key, where).value<std::string>();
-		if (!value || value->empty())
-		{
-			throw std::runtime_error(where + "." + key + " must be a non-empty string");
-		}
-		return *value;
-	}
-
-	float ReadNumber(const toml::node& node, const std::string& where)
-	{
-		double value = 0.0;
-		if (const auto floating = node.value<double>())
-		{
-			value = *floating;
-		}
-		else if (const auto integer = node.value<std::int64_t>())
-		{
-			value = static_cast<double>(*integer);
-		}
-		else
-		{
-			throw std::runtime_error(where + " must be a number");
-		}
-
-		if (!std::isfinite(value))
-		{
-			throw std::runtime_error(where + " must be finite");
-		}
-		const float result = static_cast<float>(value);
-		if (!std::isfinite(result))
-		{
-			throw std::runtime_error(where + " is outside the supported float range");
-		}
-		return result;
+		return std::clamp(volume, 0.f, VOLUME_LIMIT);
 	}
 
 	float ReadVolume(const toml::table& table, const std::string& key, const std::string& where)
@@ -100,11 +35,11 @@ namespace
 		const toml::node* node = table.get(key);
 		if (node == nullptr)
 		{
-			return 100.f; // TODO: MAGIC_NUMBER
+			return VOLUME_LIMIT;
 		}
 
-		const float volume = ReadNumber(*node, where + "." + key);
-		if (volume < 0.f || volume > 100.f) // TODO: MAGIC_NUMBER
+		const float volume = TomlUtils::ReadNumber(*node, where + "." + key);
+		if (volume < 0.f || volume > VOLUME_LIMIT)
 		{
 			throw std::runtime_error(where + "." + key + " must be within 0..100");
 		}
@@ -141,16 +76,14 @@ namespace
 		}
 
 		const auto value = node->value<std::int64_t>();
-		if (!value || *value < 1 || *value > 16) // TODO: MAGIC_NUMBER
+		if (!value || *value < 1 || *value > MAX_SOUND_VOICES)
 		{
-			throw std::runtime_error(where + ".voices must be an integer within 1..16");
+			throw std::runtime_error(
+				where + ".voices must be an integer within 1.." +
+				std::to_string(MAX_SOUND_VOICES)
+			);
 		}
 		return static_cast<std::size_t>(*value);
-	}
-
-	std::filesystem::path ToPath(const std::string& value)
-	{
-		return std::filesystem::path(value);
 	}
 
 	std::string PathStemUtf8(const std::filesystem::path& file)
@@ -280,7 +213,7 @@ void AudioManager::LoadSettings(const ProjectPaths& paths)
 
 void AudioManager::LoadVolumeSettings(const toml::table& root)
 {
-	const toml::table& volume = RequireTable(root, "volume", "audio settings");
+	const toml::table& volume = TomlUtils::RequireTable(root, "volume", "audio settings");
 	m_masterVolume = ReadVolume(volume, "master", "volume");
 	m_musicVolume = ReadVolume(volume, "music", "volume");
 	m_effectsVolume = ReadVolume(volume, "effects", "volume");
@@ -288,11 +221,11 @@ void AudioManager::LoadVolumeSettings(const toml::table& root)
 
 void AudioManager::LoadPlaylistSettings(const toml::table& root, const ProjectPaths& paths)
 {
-	const toml::table& music = RequireTable(root, "music", "audio settings");
+	const toml::table& music = TomlUtils::RequireTable(root, "music", "audio settings");
 	m_repeatPlaylist = ReadBool(music, "repeat_playlist", true, "music");
 	m_shuffle = ReadBool(music, "shuffle", false, "music");
 
-	const toml::array* playlist = RequireNode(music, "playlist", "music").as_array();
+	const toml::array* playlist = TomlUtils::RequireNode(music, "playlist", "music").as_array();
 	if (playlist == nullptr)
 	{
 		throw std::runtime_error("music.playlist must be an array of tables");
@@ -307,14 +240,14 @@ void AudioManager::LoadPlaylistSettings(const toml::table& root, const ProjectPa
 			throw std::runtime_error("Every music.playlist item must be a table");
 		}
 
-		const std::string id = RequireString(*track, "id", "music.playlist[]");
+		const std::string id = TomlUtils::RequireString(*track, "id", "music.playlist[]");
 		if (!trackIds.insert(id).second)
 		{
 			throw std::runtime_error("music.playlist contains duplicate id '" + id + "'");
 		}
 
 		const std::filesystem::path file = paths.Resolve(
-			ToPath(RequireString(*track, "file", "music.playlist[]"))
+			std::filesystem::path(TomlUtils::RequireString(*track, "file", "music.playlist[]"))
 		);
 		if (!IsRegularFile(file))
 		{
@@ -334,7 +267,7 @@ void AudioManager::LoadPlaylistSettings(const toml::table& root, const ProjectPa
 
 void AudioManager::LoadSoundSettings(const toml::table& root, const ProjectPaths& paths)
 {
-	const toml::table& sounds = RequireTable(root, "sounds", "audio settings");
+	const toml::table& sounds = TomlUtils::RequireTable(root, "sounds", "audio settings");
 	for (const auto& [key, node] : sounds)
 	{
 		const std::string name(key.str());
@@ -345,7 +278,7 @@ void AudioManager::LoadSoundSettings(const toml::table& root, const ProjectPaths
 		}
 
 		const std::filesystem::path file = paths.Resolve(
-			ToPath(RequireString(*sound, "file", "sounds." + name))
+			std::filesystem::path(TomlUtils::RequireString(*sound, "file", "sounds." + name))
 		);
 		const float volumeValue = ReadVolume(*sound, "volume", "sounds." + name);
 		const std::size_t voiceCount = ReadVoiceCount(*sound, "sounds." + name);
@@ -375,7 +308,7 @@ void AudioManager::PlaySfx(const std::string& name)
 		return;
 	}
 
-	it->second.Play(m_effectsVolume / 100.f * m_masterVolume / 100.f); // TODO: MAGIC_NUMBER
+	it->second.Play(m_effectsVolume / MAX_VOLUME * m_masterVolume / MAX_VOLUME);
 }
 
 void AudioManager::StopAllSfx()
@@ -400,7 +333,7 @@ void AudioManager::PlayLoopedSfx(const std::string& name)
 	m_loopedSfxBaseVolume = it->second.GetBaseVolume();
 	m_loopedSfx.emplace(it->second.GetBuffer());
 	m_loopedSfx->setLooping(true);
-	m_loopedSfx->setVolume(m_loopedSfxBaseVolume * m_effectsVolume / 100.f * m_masterVolume / 100.f); // TODO: MAGIC_NUMBER
+	m_loopedSfx->setVolume(m_loopedSfxBaseVolume * m_effectsVolume / MAX_VOLUME * m_masterVolume / MAX_VOLUME);
 	m_loopedSfx->play();
 }
 
@@ -573,9 +506,9 @@ void AudioManager::Update()
 
 void AudioManager::ApplyVolumes()
 {
-	const float masterScale = m_masterVolume / 100.f; // TODO: MAGIC_NUMBER
+	const float masterScale = m_masterVolume / MAX_VOLUME;
 	m_music.setVolume(m_musicVolume * masterScale);
-	const float effectsScale = m_effectsVolume / 100.f * masterScale; // TODO: MAGIC_NUMBER
+	const float effectsScale = m_effectsVolume / MAX_VOLUME * masterScale;
 	for (auto& [name, effect] : m_effects)
 	{
 		effect.SetVolumeScale(effectsScale);
@@ -622,7 +555,7 @@ bool AudioManager::StartTrack(const std::size_t position)
 
 		m_playlistPosition = candidate;
 		m_music.setLooping(false);
-		m_music.setVolume(m_musicVolume * m_masterVolume / 100.f); // TODO: MAGIC_NUMBER
+		m_music.setVolume(m_musicVolume * m_masterVolume / MAX_VOLUME);
 		m_music.play();
 		m_hasCurrentTrack = true;
 		return true;

@@ -24,10 +24,10 @@ std::filesystem::path ProjectPaths::Resolve(const std::filesystem::path& relativ
 
 std::filesystem::path ProjectPaths::Levels() const
 {
-	return m_root / "levels"; // TODO: MAGIC_NUMBER
+	return m_root / "levels";
 }
 
 std::filesystem::path ProjectPaths::AudioSettingsFile() const
 {
-	return m_root / "settings" / "audio.toml"; // TODO: MAGIC_NUMBER
+	return m_root / "settings" / "audio.toml";
 }

@@ -16,6 +16,7 @@ namespace
 	constexpr float ROW_ONE_OFFSET_Y = 16.f;
 	constexpr float ROW_TWO_OFFSET_Y = 60.f;
 	constexpr float ROW_THREE_OFFSET_Y = 122.f;
+	constexpr float ROW_FOUR_OFFSET_Y = 184.f;
 	constexpr float HEALTH_HIGHLIGHT_HEIGHT = 6.f;
 	constexpr float SLOT_INSET = 6.f;
 	constexpr float SLOT_TEXT_GAP = 10.f;
@@ -28,9 +29,11 @@ namespace
 	constexpr sf::Vector2f HUD_TEXT_SHADOW_OFFSET = { 2.f, 2.f };
 	constexpr const char* IDLE_CLIP = "idle";
 	constexpr const char* HEAL_ABILITY_TITLE = "ВОДИЦА";
+	constexpr const char* DAMAGE_ABILITY_TITLE = "ЯРОСТЬ";
 	constexpr const char* SPEED_ABILITY_TITLE = "ЗЕЛЬЕ";
 	constexpr const char* DEFAULT_ABILITY_TITLE = "НАВЫК";
 	constexpr const char* DASH_ABILITY_TITLE = "РЫВОК";
+	constexpr const char* HEAL_POTION_TITLE = "ЗЕЛЬЕ [V]";
 
 	void FitSpriteToBounds(
 		sf::Sprite& sprite,
@@ -56,17 +59,21 @@ namespace
 		sprite.setPosition(targetBounds.position + targetBounds.size / 2.f);
 	}
 
-	const char* ResolveAbilityTitle(const PlayerEffectType abilityType)
+	const char* ResolveAbilityTitle(const EffectType abilityType)
 	{
 		switch (abilityType)
 		{
-			case PlayerEffectType::Heal:
+			case EffectType::DamageBoost:
+				return DAMAGE_ABILITY_TITLE;
+
+			case EffectType::Heal:
 				return HEAL_ABILITY_TITLE;
 
-			case PlayerEffectType::SpeedBoost:
+			case EffectType::SpeedBoost:
 				return SPEED_ABILITY_TITLE;
 
-			case PlayerEffectType::None:
+			case EffectType::Score:
+			case EffectType::None:
 				return DEFAULT_ABILITY_TITLE;
 		}
 
@@ -205,6 +212,34 @@ void HUD::AbilitySlotWidget::UpdateCooldown(const float cooldown)
 	AlignTextLeftCenter(m_statusText, statusPos);
 }
 
+void HUD::AbilitySlotWidget::UpdateCount(const int count)
+{
+	const sf::Vector2f boxPos = m_box.getPosition();
+	const sf::Vector2f statusPos = {
+		boxPos.x + SLOT_INSET + UiStyle::HUD_SLOT_SIZE.x + SLOT_TEXT_GAP,
+		boxPos.y + STATUS_OFFSET_Y
+	};
+
+	if (count > 0)
+	{
+		m_iconSlot.setFillColor(UiStyle::HUD_SLOT_ACTIVE_FILL_COLOR);
+		m_iconSlot.setOutlineColor(UiStyle::HUD_SLOT_ACTIVE_OUTLINE_COLOR);
+		m_icon.SetColor(UiStyle::HUD_ICON_READY_COLOR);
+		m_statusText.setString(ToSfString("x" + std::to_string(count)));
+		m_statusText.setFillColor(UiStyle::GOLD_TEXT_COLOR);
+	}
+	else
+	{
+		m_iconSlot.setFillColor(UiStyle::HUD_SLOT_FILL_COLOR);
+		m_iconSlot.setOutlineColor(UiStyle::HUD_SLOT_OUTLINE_COLOR);
+		m_icon.SetColor(UiStyle::HUD_ICON_COOLDOWN_COLOR);
+		m_statusText.setString(ToSfString("x0"));
+		m_statusText.setFillColor(UiStyle::ABILITY_COOLDOWN_COLOR);
+	}
+
+	AlignTextLeftCenter(m_statusText, statusPos);
+}
+
 void HUD::AbilitySlotWidget::Render(sf::RenderTarget& target) const
 {
 	target.draw(m_box);
@@ -217,7 +252,7 @@ void HUD::AbilitySlotWidget::Render(sf::RenderTarget& target) const
 HUD::HUD(
 	ResourceManager& resources,
 	const std::string& levelObjective,
-	const PlayerEffectType abilityType
+	const EffectType abilityType
 )
 	:	m_panelPosition(ScreenLayout::HudPosition()),
 		m_healthBarBackground(UiStyle::HEALTH_BAR_SIZE),
@@ -240,6 +275,11 @@ HUD::HUD(
 				m_panelPosition.x + PANEL_INNER_PADDING + UiStyle::HUD_ABILITY_BOX_SIZE.x + ELEMENT_GAP,
 				m_panelPosition.y + ROW_TWO_OFFSET_Y
 			}
+		),
+		m_healPotionWidget(
+			resources.GetFont(AssetPaths::UI_FONT),
+			HEAL_POTION_TITLE,
+			{ m_panelPosition.x + PANEL_INNER_PADDING, m_panelPosition.y + ROW_THREE_OFFSET_Y }
 		)
 {
 	InitHealthBar();
@@ -247,6 +287,10 @@ HUD::HUD(
 	InitObjectiveBox(levelObjective);
 	InitAbilityIcon(resources, abilityType);
 	m_dashWidget.SetIconFromTexture(resources.TryGetTexture(AssetPaths::DASH_ICON_TEXTURE));
+	m_healPotionWidget.SetIconFromSpriteSheet(
+		resources.GetSpriteSheet(AssetPaths::HEAL_POTION),
+		IDLE_CLIP
+	);
 	Update(WorldStats{});
 }
 
@@ -303,7 +347,7 @@ void HUD::InitObjectiveBox(const std::string& levelObjective)
 {
 	const sf::Vector2f objectiveBoxPos = {
 		m_panelPosition.x + PANEL_INNER_PADDING,
-		m_panelPosition.y + ROW_THREE_OFFSET_Y
+		m_panelPosition.y + ROW_FOUR_OFFSET_Y
 	};
 	m_objectiveBox.setPosition(objectiveBoxPos);
 	m_objectiveBox.setFillColor(UiStyle::PANEL_FILL_COLOR);
@@ -314,24 +358,31 @@ void HUD::InitObjectiveBox(const std::string& levelObjective)
 	SetObjective(levelObjective);
 }
 
-void HUD::InitAbilityIcon(ResourceManager& resources, const PlayerEffectType abilityType)
+void HUD::InitAbilityIcon(ResourceManager& resources, const EffectType abilityType)
 {
 	switch (abilityType)
 	{
-		case PlayerEffectType::Heal:
+		case EffectType::DamageBoost:
+			m_abilityWidget.SetIconFromTexture(
+				resources.TryGetTexture(AssetPaths::DAMAGE_ICON_TEXTURE)
+			);
+			break;
+
+		case EffectType::Heal:
 			m_abilityWidget.SetIconFromTexture(
 				resources.TryGetTexture(AssetPaths::HEAL_ICON_TEXTURE)
 			);
 			break;
 
-		case PlayerEffectType::SpeedBoost:
+		case EffectType::SpeedBoost:
 			m_abilityWidget.SetIconFromSpriteSheet(
 				resources.GetSpriteSheet(AssetPaths::SPEED_POTION),
 				IDLE_CLIP
 			);
 			break;
-
-		case PlayerEffectType::None:
+		
+		case EffectType::Score:
+		case EffectType::None:
 			break;
 	}
 }
@@ -373,6 +424,7 @@ void HUD::Update(const WorldStats& stats)
 
 	m_abilityWidget.UpdateCooldown(stats.abilityCooldown);
 	m_dashWidget.UpdateCooldown(stats.dashCooldown);
+	m_healPotionWidget.UpdateCount(stats.healPotionCount);
 }
 
 void HUD::Render(sf::RenderTarget& target) const
@@ -390,6 +442,7 @@ void HUD::Render(sf::RenderTarget& target) const
 
 	m_abilityWidget.Render(target);
 	m_dashWidget.Render(target);
+	m_healPotionWidget.Render(target);
 
 	target.draw(m_objectiveBox);
 	DrawTextWithShadow(target, m_objectiveText, UiStyle::TEXT_SHADOW_COLOR, WIDGET_TEXT_SHADOW_OFFSET);

@@ -4,7 +4,7 @@ namespace
 {
 	constexpr WeaponSpec AXE_SPEC = {
 		.damage = {
-			.amount = 35,
+			.amount = 25,
 			.knockback = { 280.f, -180.f }
 		},
 		.geometry = {
@@ -13,10 +13,10 @@ namespace
 			.anchorOffset = { 16.f, -4.f }
 		},
 		.timing = {
-			.cooldown = 1.f,
+			.cooldown = 1.5f,
 			.duration = 0.75f,
-			.activeStart = 0.19f,
-			.activeEnd = 0.56f
+			.activeStart = 0.25f,
+			.activeEnd = 0.5f
 		},
 		.projectile = {
 			.spawnTime = -1.f,
@@ -36,19 +36,19 @@ namespace
 
 	constexpr WeaponSpec SPEAR_SPEC = {
 		.damage = {
-			.amount = 20,
-			.knockback = { 260.f, -160.f }
+			.amount = 10,
+			.knockback = { 260.f, -100.f }
 		},
 		.geometry = {
 			.range = 96.f,
-			.hitboxSize = { 78.f, 28.f },
+			.hitboxSize = { 78.f, 32.f },
 			.anchorOffset = { 14.f, 2.f }
 		},
 		.timing = {
-			.cooldown = 1.35f,
-			.duration = 0.5f,
-			.activeStart = 0.14f,
-			.activeEnd = 0.32f
+			.cooldown = 1.5f,
+			.duration = 0.75f,
+			.activeStart = 0.31f,
+			.activeEnd = 0.56f
 		},
 		.projectile = {
 			.spawnTime = -1.f,
@@ -68,7 +68,7 @@ namespace
 
 	constexpr WeaponSpec BLOWGUN_SPEC = {
 		.damage = {
-			.amount = 15,
+			.amount = 7,
 			.knockback = { 170.f, -100.f }
 		},
 		.geometry = {
@@ -85,7 +85,7 @@ namespace
 		.projectile = {
 			.spawnTime = 0.26f,
 			.speed = 420.f,
-			.hitboxSize = { 22.f, 16.f },
+			.hitboxSize = { 22.f, 22.f },
 			.lifetime = 4.f,
 			.visualId = VisualId::AcidProjectile
 		},

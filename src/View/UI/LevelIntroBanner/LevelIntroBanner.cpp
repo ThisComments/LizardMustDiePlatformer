@@ -33,15 +33,12 @@ namespace
 	constexpr float TITLE_POP_START_SCALE = 0.88f;
 	constexpr float OBJECTIVE_POP_START_SCALE = 0.90f;
 	constexpr float BANNER_CENTER_Y_RATIO = 0.43f;
-	constexpr float CENTER_DIVISOR = 2.f;
-	constexpr float SMOOTH_STEP_BASE = 3.f;
-	constexpr float SMOOTH_STEP_FACTOR = 2.f;
 	constexpr sf::Vector2f BANNER_SHADOW_OFFSET = { 3.f, 3.f };
 
 	float SmoothStep(const float value)
 	{
 		const float t = std::clamp(value, 0.f, 1.f);
-		return t * t * (SMOOTH_STEP_BASE - SMOOTH_STEP_FACTOR * t);
+		return t * t * (3.f - 2.f * t);
 	}
 
 	float Lerp(const float from, const float to, const float t)
@@ -111,7 +108,7 @@ void LevelIntroBanner::Render(sf::RenderTarget& target) const
 	}
 
 	const sf::Vector2f centerPos = {
-		m_viewSize.x / CENTER_DIVISOR,
+		m_viewSize.x / 2.f,
 		m_viewSize.y * BANNER_CENTER_Y_RATIO
 	};
 
@@ -210,7 +207,7 @@ void LevelIntroBanner::DrawBackdrop(
 ) const
 {
 	const float clamped = std::clamp(alphaFactor, 0.f, 1.f);
-	const float top = centerY - BACKDROP_HEIGHT / CENTER_DIVISOR;
+	const float top = centerY - BACKDROP_HEIGHT / 2.f;
 
 	sf::RectangleShape strip({ m_viewSize.x, BACKDROP_HEIGHT });
 	strip.setPosition({ 0.f, top });

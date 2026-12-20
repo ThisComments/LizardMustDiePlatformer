@@ -133,4 +133,10 @@ public:
 
 	bool HasHitTarget(const Entity* target) const;
 	void MarkTargetHit(const Entity* target);
+
+	// DEBUG
+	std::optional<sf::FloatRect> GetGeometryHitbox(
+		const sf::Vector2f& ownerCenter,
+		float facingDirection
+	) const;
 };

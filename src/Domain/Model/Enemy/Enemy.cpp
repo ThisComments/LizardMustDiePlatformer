@@ -5,6 +5,7 @@
 #include <utility>
 
 #include "Domain/Model/Map/Map.h"
+#include "Domain/Model/Map/TileProperties.h"
 #include "Domain/World/EntityContext.h"
 
 namespace
@@ -31,46 +32,54 @@ Enemy::Enemy(
 			std::move(initialWeapon),
 			tuning.visuals.idle
 		),
-		enemyTuning(tuning),
-		enemyState(EnemyState::Patrol),
-		patrolMinX(std::min(minPatrolX, maxPatrolX)),
-		patrolMaxX(std::max(minPatrolX, maxPatrolX)),
-		patrolDirection(1.f),
-		deathTimer(0.f),
-		alertCooldown(0.f)
+		m_enemyTuning(tuning),
+		m_enemyState(EnemyState::Patrol),
+		m_patrolMinX(std::min(minPatrolX, maxPatrolX)),
+		m_patrolMaxX(std::max(minPatrolX, maxPatrolX)),
+		m_patrolDirection(1.f),
+		m_deathTimer(0.f),
+		m_alertCooldown(0.f)
 {
 }
 
 void Enemy::Update(const float dt, EntityContext& context)
 {
 	UpdateStatusTimers(dt);
-	weapon.Update(dt);
-	alertCooldown = std::max(0.f, alertCooldown - dt);
-	environment.gravity = context.gravity;
+	m_activeEffects.Update(dt);
+	if (!IsAlive())
+	{
+		ClearActiveEffects();
+	}
+
+	const EffectModifiers effectModifiers = m_activeEffects.ComputeModifiers();
+	SyncWeaponModifiers(effectModifiers);
+	m_weapon.Update(dt);
+	m_alertCooldown = std::max(0.f, m_alertCooldown - dt);
+	m_environment.gravity = context.gravity;
 
 	if (!IsAlive())
 	{
 		HandleDeath(context.events);
 	}
 
-	if (enemyState == EnemyState::Dead)
+	if (m_enemyState == EnemyState::Dead)
 	{
-		deathTimer = std::max(0.f, deathTimer - dt);
+		m_deathTimer = std::max(0.f, m_deathTimer - dt);
 		ApplyHorizontalMovement(
 			0.f,
 			1.f,
 			0.f,
 			0.f,
 			DEATH_FRICTION,
-			environment.isGrounded,
+			m_environment.isGrounded,
 			dt
 		);
 		ApplyGravity(
-			environment.gravity,
-			environment.movementModifiers.gravityScale,
+			m_environment.gravity,
+			m_environment.movementModifiers.gravityScale,
 			DEFAULT_JUMP_RELEASE_MULTIPLIER,
 			false,
-			environment.isGrounded,
+			m_environment.isGrounded,
 			dt
 		);
 		ApplyPhysicsStep(dt, context);
@@ -91,33 +100,46 @@ void Enemy::Update(const float dt, EntityContext& context)
 
 bool Enemy::IsPendingRemoval() const
 {
-	return enemyState == EnemyState::Dead && deathTimer <= 0.f;
-}
-
-bool Enemy::IsHurtboxActive() const
-{
-	return enemyState != EnemyState::Dead && IsAlive();
+	return m_enemyState == EnemyState::Dead && m_deathTimer <= 0.f;
 }
 
 bool Enemy::HandleDeath(std::vector<WorldEvent>& events)
 {
-	if (IsAlive() || enemyState == EnemyState::Dead)
+	if (m_enemyState == EnemyState::Dead)
 	{
 		return false;
 	}
 
-	enemyState = EnemyState::Dead;
-	deathTimer = enemyTuning.deathDuration;
-	weapon.CancelAttack();
-	velocity.x = 0.f;
+	m_enemyState = EnemyState::Dead;
+	m_deathTimer = m_enemyTuning.deathDuration;
+	ClearActiveEffects();
+	m_weapon.CancelAttack();
 	UpdateVisualState();
-	events.push_back({ GetDeathEventType(), 0 });
+	events.push_back({ WorldEventType::LizardDied, 0 });
 	return true;
 }
 
 EnemyState Enemy::GetEnemyState() const
 {
-	return enemyState;
+	return m_enemyState;
+}
+
+float Enemy::GetEffectiveAggroRange() const
+{
+	return std::max(m_enemyTuning.perception.baseAggroRange, m_weapon.GetAttackRange());
+}
+
+float Enemy::GetEffectiveVerticalAggroTolerance() const
+{
+	if (m_weapon.GetProjectileSpeed() > 0.f)
+	{
+		return std::max(
+			m_enemyTuning.perception.verticalAggroTolerance,
+			m_weapon.GetAttackRange()
+		);
+	}
+
+	return m_enemyTuning.perception.verticalAggroTolerance;
 }
 
 bool Enemy::CanSeePlayer(const EntityContext& context) const
@@ -127,9 +149,9 @@ bool Enemy::CanSeePlayer(const EntityContext& context) const
 		return false;
 	}
 
-	const float dx = std::abs(context.playerPosition.x - position.x);
-	const float dy = std::abs(context.playerPosition.y - position.y);
-	if (dx > enemyTuning.perception.aggroRange || dy > enemyTuning.perception.verticalAggroTolerance)
+	const float dx = std::abs(context.playerPosition.x - m_position.x);
+	const float dy = std::abs(context.playerPosition.y - m_position.y);
+	if (dx > GetEffectiveAggroRange() || dy > GetEffectiveVerticalAggroTolerance())
 	{
 		return false;
 	}
@@ -139,7 +161,7 @@ bool Enemy::CanSeePlayer(const EntityContext& context) const
 
 bool Enemy::HasLineOfSight(const Map& map, const sf::Vector2f& targetPosition) const
 {
-	const sf::Vector2f delta = targetPosition - position;
+	const sf::Vector2f delta = targetPosition - m_position;
 	const float distance = std::hypot(delta.x, delta.y);
 	if (distance <= LINE_OF_SIGHT_STEP)
 	{
@@ -150,7 +172,7 @@ bool Enemy::HasLineOfSight(const Map& map, const sf::Vector2f& targetPosition) c
 	for (int step = 1; step < steps; ++step)
 	{
 		const float t = static_cast<float>(step) / static_cast<float>(steps);
-		const sf::Vector2f sample = position + delta * t;
+		const sf::Vector2f sample = m_position + delta * t;
 		if (map.IsSolid(sample.x, sample.y))
 		{
 			return false;
@@ -163,73 +185,101 @@ bool Enemy::HasLineOfSight(const Map& map, const sf::Vector2f& targetPosition) c
 bool Enemy::HasGroundAhead(const Map& map, const float direction) const
 {
 	const float dir = direction >= 0.f ? 1.f : -1.f;
-	const float probeX = position.x + dir * (collisionSize.x / 2.f + LEDGE_PROBE_FORWARD_OFFSET);
-	const float probeY = position.y + collisionSize.y / 2.f + LEDGE_PROBE_DOWN_OFFSET;
-	return map.IsSolid(probeX, probeY);
+	const float probeX = m_position.x + dir * (m_collisionSize.x / 2.f + LEDGE_PROBE_FORWARD_OFFSET);
+	const float probeY = m_position.y + m_collisionSize.y / 2.f + LEDGE_PROBE_DOWN_OFFSET;
+	const TileCollisionType collisionType = GetTileProperties(map.GetTile(probeX, probeY)).collision.type;
+	return collisionType == TileCollisionType::Solid || collisionType == TileCollisionType::OneWay;
 }
 
 bool Enemy::HasPatrolSpan() const
 {
-	return patrolMaxX - patrolMinX > PATROL_SPAN_THRESHOLD;
+	return m_patrolMaxX - m_patrolMinX > PATROL_SPAN_THRESHOLD;
 }
 
 void Enemy::FaceTarget(const sf::Vector2f& targetPosition)
 {
-	facingDirection = targetPosition.x >= position.x ? 1.f : -1.f;
+	m_facingDirection = targetPosition.x >= m_position.x ? 1.f : -1.f;
 }
 
 void Enemy::TryEmitAlert(EntityContext& context)
 {
-	if (alertCooldown > 0.f)
+	if (m_alertCooldown > 0.f)
 	{
 		return;
 	}
 
-	alertCooldown = enemyTuning.perception.alertRepeatCooldown;
-	context.events.push_back({ GetAlertEventType(), 0 });
+	m_alertCooldown = m_enemyTuning.perception.alertRepeatCooldown;
+	context.events.push_back({ WorldEventType::LizardAlert, 0 });
 }
 
 void Enemy::UpdatePatrolDirection(const Map& map)
 {
-	if (hitWallThisStep || (environment.isGrounded && !HasGroundAhead(map, patrolDirection)))
+	if (m_hitWallThisStep || (m_environment.isGrounded && !HasGroundAhead(map, m_patrolDirection)))
 	{
-		patrolDirection = -patrolDirection;
+		m_patrolDirection = -m_patrolDirection;
 		return;
 	}
 
-	if (position.x <= patrolMinX && patrolDirection < 0.f)
+	if (m_position.x <= m_patrolMinX && m_patrolDirection < 0.f)
 	{
-		patrolDirection = 1.f;
+		m_patrolDirection = 1.f;
 	}
-	else if (position.x >= patrolMaxX && patrolDirection > 0.f)
+	else if (m_position.x >= m_patrolMaxX && m_patrolDirection > 0.f)
 	{
-		patrolDirection = -1.f;
+		m_patrolDirection = -1.f;
 	}
+}
+
+void Enemy::TryRetreat(
+	const EntityContext& context,
+	const float retreatSpeed,
+	float& moveDirection,
+	float& maxSpeed
+)
+{
+	const float retreatDirection = -m_facingDirection;
+	const bool withinBounds =
+		(retreatDirection < 0.f && m_position.x > m_patrolMinX) ||
+		(retreatDirection > 0.f && m_position.x < m_patrolMaxX);
+
+	if (withinBounds &&
+		!m_hitWallThisStep &&
+		(!m_environment.isGrounded || HasGroundAhead(context.map, retreatDirection)))
+	{
+		m_enemyState = EnemyState::Patrol;
+		moveDirection = retreatDirection;
+		maxSpeed = retreatSpeed;
+		return;
+	}
+
+	m_enemyState = EnemyState::Idle;
 }
 
 void Enemy::ApplyMovementPhysics(const float moveDirection, const float maxSpeed, const float dt)
 {
 	ApplyHorizontalMovement(
 		moveDirection,
-		environment.movementModifiers.movementSpeedScale,
+		m_environment.movementModifiers.movementSpeedScale *
+			m_activeEffects.ComputeModifiers().movementSpeedScale,
 		maxSpeed,
-		enemyTuning.movement.acceleration,
-		environment.groundFriction,
-		environment.isGrounded,
+		m_enemyTuning.movement.acceleration,
+		m_environment.groundFriction,
+		m_environment.isGrounded,
 		dt
 	);
 	ApplyGravity(
-		environment.gravity,
-		environment.movementModifiers.gravityScale,
+		m_environment.gravity,
+		m_environment.movementModifiers.gravityScale,
 		DEFAULT_JUMP_RELEASE_MULTIPLIER,
 		false,
-		environment.isGrounded,
+		m_environment.isGrounded,
 		dt
 	);
 }
 
-void Enemy::OnTileDamage(const int, EntityContext& context)
+void Enemy::OnTileDamage(const int amount, EntityContext& context)
 {
+	Actor::OnTileDamage(amount, context);
 	if (!IsAlive())
 	{
 		HandleDeath(context.events);
@@ -238,23 +288,13 @@ void Enemy::OnTileDamage(const int, EntityContext& context)
 
 void Enemy::UpdateVisualState()
 {
-	if (enemyState == EnemyState::Dead)
+	if (m_enemyState == EnemyState::Dead)
 	{
-		visualId = enemyTuning.visuals.death;
+		m_visualId = m_enemyTuning.visuals.death;
 		return;
 	}
 
-	visualId = std::abs(velocity.x) > enemyTuning.movement.moveAnimationThreshold
-		? enemyTuning.visuals.walk
-		: enemyTuning.visuals.idle;
-}
-
-WorldEventType Enemy::GetAlertEventType() const
-{
-	return WorldEventType::LizardAlert;
-}
-
-WorldEventType Enemy::GetDeathEventType() const
-{
-	return WorldEventType::LizardDied;
+	m_visualId = std::abs(m_velocity.x) > m_enemyTuning.movement.moveAnimationThreshold
+		? m_enemyTuning.visuals.walk
+		: m_enemyTuning.visuals.idle;
 }

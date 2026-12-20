@@ -1,5 +1,6 @@
 #include "Domain/Model/LizardSpearman/LizardSpearman.h"
 
+#include <algorithm>
 #include <cmath>
 #include <utility>
 
@@ -21,44 +22,53 @@ void LizardSpearman::UpdateAI(const float dt, EntityContext& context)
 {
 	float moveDirection = 0.f;
 	float maxSpeed = m_tuning.base.movement.maxSpeed;
+	const float weaponRange = m_weapon.GetAttackRange();
+	const float attackTriggerRange = std::max(0.f, weaponRange * m_tuning.attackTriggerRangeScale);
+	const float stopChaseRange = std::max(0.f, weaponRange * m_tuning.stopChaseRangeScale);
+	const float minDistance = std::max(0.f, weaponRange * m_tuning.minDistanceScale);
 
-	if (weapon.IsAttacking())
+	if (m_weapon.IsAttacking())
 	{
-		enemyState = EnemyState::Attack;
+		m_enemyState = EnemyState::Attack;
 	}
 	else if (CanSeePlayer(context))
 	{
 		TryEmitAlert(context);
 		FaceTarget(context.playerPosition);
 
-		const float horizontalDistance = std::abs(context.playerPosition.x - position.x);
-		if (horizontalDistance <= m_tuning.attackTriggerRange && weapon.CanAttack())
+		const float horizontalDistance = std::abs(context.playerPosition.x - m_position.x);
+		if (horizontalDistance <= attackTriggerRange && m_weapon.CanAttack())
 		{
-			weapon.TryStartAttack();
-			enemyState = EnemyState::Attack;
-			context.events.push_back({ WorldEventType::WeaponSound, 0, weapon.GetSoundEffect() });
+			m_weapon.TryStartAttack();
+			m_enemyState = EnemyState::Attack;
+			context.events.push_back({ WorldEventType::WeaponSound, 0, m_weapon.GetSoundEffect() });
+		}
+		else if (horizontalDistance < minDistance)
+		{
+			TryRetreat(context, m_tuning.retreatSpeed, moveDirection, maxSpeed);
+		}
+		else if (horizontalDistance > stopChaseRange &&
+			(!m_environment.isGrounded || HasGroundAhead(context.map, m_facingDirection)))
+		{
+			m_enemyState = EnemyState::Chase;
+			maxSpeed = m_tuning.chaseSpeed;
+			moveDirection = m_facingDirection;
 		}
 		else
 		{
-			enemyState = EnemyState::Chase;
-			maxSpeed = m_tuning.chaseSpeed;
-			if (horizontalDistance > m_tuning.stopChaseRange &&
-				(!environment.isGrounded || HasGroundAhead(context.map, facingDirection)))
-			{
-				moveDirection = facingDirection;
-			}
+			m_enemyState = EnemyState::Idle;
 		}
 	}
 	else if (HasPatrolSpan())
 	{
-		enemyState = EnemyState::Patrol;
+		m_enemyState = EnemyState::Patrol;
 		UpdatePatrolDirection(context.map);
-		facingDirection = patrolDirection;
-		moveDirection = patrolDirection;
+		m_facingDirection = m_patrolDirection;
+		moveDirection = m_patrolDirection;
 	}
 	else
 	{
-		enemyState = EnemyState::Idle;
+		m_enemyState = EnemyState::Idle;
 	}
 
 	ApplyMovementPhysics(moveDirection, maxSpeed, dt);

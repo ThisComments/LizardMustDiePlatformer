@@ -28,7 +28,6 @@ namespace
 	constexpr float ROW_TEXT_OFFSET_X = 24.f;
 	constexpr float KEY_TEXT_OFFSET_Y = 24.f;
 	constexpr float DESC_TEXT_OFFSET_Y = 50.f;
-	constexpr float CENTER_DIVISOR = 2.f;
 	constexpr sf::Vector2f ROW_TEXT_SHADOW_OFFSET = { 2.f, 2.f };
 
 	struct ControlRow
@@ -115,7 +114,7 @@ void HowToPlayScreen::Render(sf::RenderWindow& window) const
 		m_font,
 		CARD_TITLE,
 		UiStyle::CARD_TITLE_FONT_SIZE,
-		{ m_screenSize.x / CENTER_DIVISOR, cardPos.y + CARD_TITLE_OFFSET_Y },
+		{ m_screenSize.x / 2.f, cardPos.y + CARD_TITLE_OFFSET_Y },
 		UiStyle::GOLD_TEXT_COLOR
 	);
 	DrawCenteredText(
@@ -123,12 +122,12 @@ void HowToPlayScreen::Render(sf::RenderWindow& window) const
 		m_font,
 		SUBTITLE,
 		UiStyle::HUD_SMALL_FONT_SIZE,
-		{ m_screenSize.x / CENTER_DIVISOR, cardPos.y + SUBTITLE_OFFSET_Y },
+		{ m_screenSize.x / 2.f, cardPos.y + SUBTITLE_OFFSET_Y },
 		UiStyle::MUTED_TEXT_COLOR
 	);
 	DrawDivider(
 		window,
-		{ m_screenSize.x / CENTER_DIVISOR, cardPos.y + DIVIDER_OFFSET_Y },
+		{ m_screenSize.x / 2.f, cardPos.y + DIVIDER_OFFSET_Y },
 		ScreenLayout::HOW_TO_PLAY_CARD_SIZE.x - DIVIDER_HORIZONTAL_MARGIN
 	);
 

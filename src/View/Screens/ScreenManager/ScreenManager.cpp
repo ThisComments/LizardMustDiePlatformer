@@ -67,14 +67,14 @@ void ScreenManager::HandleEvent(const sf::Event& event, const sf::RenderWindow& 
 	Apply(m_stack.back()->HandleEvent(event, window, m_uiView));
 }
 
-void ScreenManager::Update(const float deltaTime)
+void ScreenManager::Update(const float dt)
 {
 	if (m_stack.empty())
 	{
 		return;
 	}
 
-	Apply(m_stack.back()->Update(deltaTime));
+	Apply(m_stack.back()->Update(dt));
 }
 
 void ScreenManager::Render(sf::RenderWindow& window) const

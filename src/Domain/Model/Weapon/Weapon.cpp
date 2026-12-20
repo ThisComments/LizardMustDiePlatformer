@@ -3,6 +3,24 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
+#include <stdexcept>
+
+namespace
+{
+	constexpr int MIN_POSITIVE_DAMAGE = 1;
+
+	bool AreModifiersValid(const WeaponModifiers& modifiers)
+	{
+		return std::isfinite(modifiers.damageScale) &&
+			modifiers.damageScale >= 0.f &&
+			std::isfinite(modifiers.attackSpeedScale) &&
+			modifiers.attackSpeedScale > 0.f &&
+			std::isfinite(modifiers.rangeScale) &&
+			modifiers.rangeScale >= 0.f &&
+			std::isfinite(modifiers.knockbackScale) &&
+			modifiers.knockbackScale >= 0.f;
+	}
+}
 
 Weapon::Weapon() = default;
 
@@ -16,10 +34,17 @@ void Weapon::SetSpec(const WeaponSpec& weaponSpec)
 {
 	m_spec = weaponSpec;
 	m_soundEffect = weaponSpec.audio.soundEffect != nullptr ? weaponSpec.audio.soundEffect : "";
+	CancelAttack();
+	m_state.attack.cooldownRemaining = 0.f;
 }
 
 void Weapon::SetModifiers(const WeaponModifiers& attackModifiers)
 {
+	if (!AreModifiersValid(attackModifiers))
+	{
+		throw std::invalid_argument("Weapon modifier scales must be finite and valid");
+	}
+
 	m_modifiers = attackModifiers;
 }
 
@@ -118,6 +143,25 @@ bool Weapon::IsHitboxActive() const
 		m_state.attack.elapsed <= m_spec.timing.activeEnd;
 }
 
+std::optional<sf::FloatRect> Weapon::GetGeometryHitbox(
+	const sf::Vector2f& ownerCenter,
+	const float facingDirection
+) const
+{
+	if (m_spec.geometry.hitboxSize.x <= 0.f || m_spec.geometry.hitboxSize.y <= 0.f)
+	{
+		return std::nullopt;
+	}
+
+	const sf::Vector2f anchor = GetVisualPosition(ownerCenter, facingDirection);
+	sf::Vector2f hitboxSize = m_spec.geometry.hitboxSize;
+	hitboxSize.x *= m_modifiers.rangeScale;
+	const float left = facingDirection > 0.f ? anchor.x : anchor.x - hitboxSize.x;
+	const float top = anchor.y - hitboxSize.y / 2.f;
+
+	return sf::FloatRect({ left, top }, hitboxSize);
+}
+
 std::optional<sf::FloatRect> Weapon::GetAttackHitbox(
 	const sf::Vector2f& ownerCenter,
 	const float facingDirection
@@ -128,14 +172,7 @@ std::optional<sf::FloatRect> Weapon::GetAttackHitbox(
 		return std::nullopt;
 	}
 
-	const float direction = facingDirection >= 0.f ? 1.f : -1.f;
-	const sf::Vector2f anchor = GetVisualPosition(ownerCenter, direction);
-	sf::Vector2f hitboxSize = m_spec.geometry.hitboxSize;
-	hitboxSize.x *= m_modifiers.rangeScale;
-	const float left = direction > 0.f ? anchor.x : anchor.x - hitboxSize.x;
-	const float top = anchor.y - hitboxSize.y / 2.f;
-
-	return sf::FloatRect({ left, top }, hitboxSize);
+	return GetGeometryHitbox(ownerCenter, facingDirection);
 }
 
 sf::Vector2f Weapon::GetVisualPosition(
@@ -143,9 +180,8 @@ sf::Vector2f Weapon::GetVisualPosition(
 	const float facingDirection
 ) const
 {
-	const float direction = facingDirection >= 0.f ? 1.f : -1.f;
 	return {
-		ownerCenter.x + m_spec.geometry.anchorOffset.x * direction,
+		ownerCenter.x + m_spec.geometry.anchorOffset.x * facingDirection,
 		ownerCenter.y + m_spec.geometry.anchorOffset.y
 	};
 }
@@ -162,12 +198,17 @@ const std::string& Weapon::GetSoundEffect() const
 
 int Weapon::GetDamage() const
 {
+	if (m_spec.damage.amount <= 0 || m_modifiers.damageScale <= 0.f)
+	{
+		return 0;
+	}
+
 	const double modifiedDamage = std::round(
 		static_cast<double>(m_spec.damage.amount) * m_modifiers.damageScale
 	);
 	return static_cast<int>(std::clamp(
 		modifiedDamage,
-		0.0,
+		static_cast<double>(MIN_POSITIVE_DAMAGE),
 		static_cast<double>(std::numeric_limits<int>::max())
 	));
 }

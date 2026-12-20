@@ -1,11 +1,17 @@
 #include "Domain/Model/LizardSpitter/LizardSpitter.h"
 
+#include <algorithm>
 #include <cmath>
 #include <memory>
 #include <utility>
 
 #include "Domain/Model/Projectile/Projectile.h"
 #include "Domain/World/EntityContext.h"
+
+namespace
+{
+	constexpr float MIN_DIRECTION_LENGTH = 0.001f;
+}
 
 LizardSpitter::LizardSpitter(
 	const sf::Vector2f& startPosition,
@@ -21,106 +27,90 @@ LizardSpitter::LizardSpitter(
 
 void LizardSpitter::SpawnAcidProjectile(EntityContext& context)
 {
-	const sf::Vector2f spawnPos = weapon.GetVisualPosition(position, facingDirection);
+	const sf::Vector2f spawnPos = m_weapon.GetVisualPosition(m_position, m_facingDirection);
 	sf::Vector2f direction = context.playerPosition - spawnPos;
 	const float length = std::hypot(direction.x, direction.y);
 
-	if (length > 0.001f) // TODO: MAGIC_NUMBER
+	if (length > MIN_DIRECTION_LENGTH)
 	{
 		direction /= length;
 	}
 	else
 	{
-		direction = { facingDirection, 0.f };
+		direction = { m_facingDirection, 0.f };
 	}
 
 	const ProjectileSpec projectileSpec = {
-		weapon.GetProjectileSize(),
-		weapon.GetDamage(),
-		weapon.GetKnockback(),
-		weapon.GetProjectileLifetime(),
+		m_weapon.GetProjectileSize(),
+		m_weapon.GetDamage(),
+		m_weapon.GetKnockback(),
+		m_weapon.GetProjectileLifetime(),
 		ActorTeam::Enemy,
-		weapon.GetProjectileVisualId()
+		m_weapon.GetProjectileVisualId()
 	};
 
 	context.spawnQueue.push_back(
 		std::make_unique<Projectile>(
 			spawnPos,
-			direction * weapon.GetProjectileSpeed(),
+			direction * m_weapon.GetProjectileSpeed(),
 			projectileSpec
 		)
 	);
-	context.events.push_back({ WorldEventType::WeaponSound, 0, weapon.GetSoundEffect() });
-}
-
-void LizardSpitter::TryRetreat(
-	const EntityContext& context,
-	float& moveDirection,
-	float& maxSpeed
-)
-{
-	const float retreatDirection = -facingDirection;
-	const bool withinBounds =
-		(retreatDirection < 0.f && position.x > patrolMinX) ||
-		(retreatDirection > 0.f && position.x < patrolMaxX);
-
-	if (withinBounds &&
-		!hitWallThisStep &&
-		(!environment.isGrounded || HasGroundAhead(context.map, retreatDirection)))
-	{
-		enemyState = EnemyState::Patrol;
-		moveDirection = retreatDirection;
-		maxSpeed = m_tuning.retreatSpeed;
-		return;
-	}
-
-	enemyState = EnemyState::Idle;
+	context.events.push_back({ WorldEventType::WeaponSound, 0, m_weapon.GetSoundEffect() });
 }
 
 void LizardSpitter::UpdateAI(const float dt, EntityContext& context)
 {
-	if (weapon.ConsumeProjectileTrigger())
+	if (m_weapon.ConsumeProjectileTrigger())
 	{
 		SpawnAcidProjectile(context);
 	}
 
 	float moveDirection = 0.f;
 	float maxSpeed = m_tuning.base.movement.maxSpeed;
+	const float weaponRange = m_weapon.GetAttackRange();
+	const float minDistance = std::max(0.f, weaponRange * m_tuning.minDistanceScale);
 
-	if (weapon.IsAttacking())
+	if (m_weapon.IsAttacking())
 	{
-		enemyState = EnemyState::Attack;
+		m_enemyState = EnemyState::Attack;
 	}
 	else if (CanSeePlayer(context))
 	{
 		TryEmitAlert(context);
 		FaceTarget(context.playerPosition);
 
-		const float horizontalDistance = std::abs(context.playerPosition.x - position.x);
-		if (weapon.CanAttack())
+		const float horizontalDistance = std::abs(context.playerPosition.x - m_position.x);
+		if (horizontalDistance <= weaponRange && m_weapon.CanAttack())
 		{
-			weapon.TryStartAttack();
-			enemyState = EnemyState::Attack;
+			m_weapon.TryStartAttack();
+			m_enemyState = EnemyState::Attack;
 		}
-		else if (horizontalDistance < m_tuning.minDistance)
+		else if (horizontalDistance < minDistance)
 		{
-			TryRetreat(context, moveDirection, maxSpeed);
+			TryRetreat(context, m_tuning.retreatSpeed, moveDirection, maxSpeed);
+		}
+		else if (horizontalDistance > weaponRange &&
+			(!m_environment.isGrounded || HasGroundAhead(context.map, m_facingDirection)))
+		{
+			m_enemyState = EnemyState::Chase;
+			moveDirection = m_facingDirection;
 		}
 		else
 		{
-			enemyState = EnemyState::Idle;
+			m_enemyState = EnemyState::Idle;
 		}
 	}
 	else if (HasPatrolSpan())
 	{
-		enemyState = EnemyState::Patrol;
+		m_enemyState = EnemyState::Patrol;
 		UpdatePatrolDirection(context.map);
-		facingDirection = patrolDirection;
-		moveDirection = patrolDirection;
+		m_facingDirection = m_patrolDirection;
+		moveDirection = m_patrolDirection;
 	}
 	else
 	{
-		enemyState = EnemyState::Idle;
+		m_enemyState = EnemyState::Idle;
 	}
 
 	ApplyMovementPhysics(moveDirection, maxSpeed, dt);

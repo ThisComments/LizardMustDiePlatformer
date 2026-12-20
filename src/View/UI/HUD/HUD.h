@@ -14,7 +14,7 @@
 #include <SFML/Graphics/Texture.hpp>
 #include <SFML/System/Vector2.hpp>
 
-#include "Domain/Model/Player/PlayerEffect.h"
+#include "Domain/Common/Effect.h"
 #include "Domain/World/WorldStats.h"
 #include "Infrastructure/ResourceManager/ResourceManager.h"
 
@@ -63,6 +63,7 @@ private:
 			int frameOffset = 0
 		);
 		void UpdateCooldown(float cooldown);
+		void UpdateCount(int count);
 		void Render(sf::RenderTarget& target) const;
 	};
 
@@ -78,17 +79,18 @@ private:
 	sf::Text m_objectiveText;
 	AbilitySlotWidget m_abilityWidget;
 	AbilitySlotWidget m_dashWidget;
+	AbilitySlotWidget m_healPotionWidget;
 
 	void InitHealthBar();
 	void InitGoldBox(ResourceManager& resources);
 	void InitObjectiveBox(const std::string& levelObjective);
-	void InitAbilityIcon(ResourceManager& resources, PlayerEffectType abilityType);
+	void InitAbilityIcon(ResourceManager& resources, EffectType abilityType);
 
 public:
 	HUD(
 		ResourceManager& resources,
 		const std::string& levelObjective,
-		PlayerEffectType abilityType = PlayerEffectType::Heal
+		EffectType abilityType = EffectType::DamageBoost
 	);
 
 	void SetObjective(const std::string& levelObjective);

@@ -11,8 +11,12 @@
 
 #include <toml++/toml.hpp>
 
+#include "Infrastructure/TomlUtils/TomlUtils.h"
+
 namespace
 {
+	constexpr std::int64_t MAX_TOML_INTEGER = 1000000;
+
 	sf::Texture LoadTexture(const std::filesystem::path& path)
 	{
 		sf::Texture texture;
@@ -23,34 +27,6 @@ namespace
 		return texture;
 	}
 
-	const toml::node& RequireNode(
-		const toml::table& table,
-		const std::string& key,
-		const std::string& where
-	)
-	{
-		const toml::node* node = table.get(key);
-		if (node == nullptr)
-		{
-			throw std::runtime_error(where + ": missing '" + key + "'");
-		}
-		return *node;
-	}
-
-	const toml::table& RequireTable(
-		const toml::table& parent,
-		const std::string& key,
-		const std::string& where
-	)
-	{
-		const toml::table* table = RequireNode(parent, key, where).as_table();
-		if (table == nullptr)
-		{
-			throw std::runtime_error(where + "." + key + " must be a table");
-		}
-		return *table;
-	}
-
 	std::int64_t RequireInteger(
 		const toml::table& table,
 		const std::string& key,
@@ -58,55 +34,29 @@ namespace
 		const std::int64_t minValue
 	)
 	{
-		const toml::node& node = RequireNode(table, key, where);
+		const toml::node& node = TomlUtils::RequireNode(table, key, where);
 		const std::optional<std::int64_t> value = node.value<std::int64_t>();
-		if (!value || *value < minValue || *value > 1000000) // TODO: MAGIC_NUMBER
+		if (!value || *value < minValue || *value > MAX_TOML_INTEGER)
 		{
-			throw std::runtime_error(where + "." + key + " must be an integer within " +
-				std::to_string(minValue) + "..1000000");
+			throw std::runtime_error(
+				where + "." + key + " must be an integer within " +
+				std::to_string(minValue) + ".." + std::to_string(MAX_TOML_INTEGER)
+			);
 		}
 		return *value;
 	}
 
-	float RequireNumber(const toml::node& node, const std::string& where)
-	{
-		double value = 0.0;
-		if (const auto floating = node.value<double>())
-		{
-			value = *floating;
-		}
-		else if (const auto integer = node.value<std::int64_t>())
-		{
-			value = static_cast<double>(*integer);
-		}
-		else
-		{
-			throw std::runtime_error(where + " must be a number");
-		}
-
-		if (!std::isfinite(value))
-		{
-			throw std::runtime_error(where + " must be finite");
-		}
-		const float result = static_cast<float>(value);
-		if (!std::isfinite(result))
-		{
-			throw std::runtime_error(where + " is outside the supported float range");
-		}
-		return result;
-	}
-
 	sf::Vector2f RequireVector2f(const toml::table& table, const std::string& key)
 	{
-		const toml::array* values = RequireNode(table, key, "sprite sheet").as_array();
+		const toml::array* values = TomlUtils::RequireNode(table, key, "sprite sheet").as_array();
 		if (values == nullptr || values->size() != 2)
 		{
 			throw std::runtime_error("sprite sheet." + key + " must contain exactly two numbers");
 		}
 
 		return {
-			RequireNumber((*values)[0], "sprite sheet." + key + "[0]"),
-			RequireNumber((*values)[1], "sprite sheet." + key + "[1]")
+			TomlUtils::ReadNumber((*values)[0], "sprite sheet." + key + "[0]"),
+			TomlUtils::ReadNumber((*values)[1], "sprite sheet." + key + "[1]")
 		};
 	}
 
@@ -116,8 +66,8 @@ namespace
 		SpriteSheetAsset::Clip clip;
 		clip.firstFrame = static_cast<int>(RequireInteger(table, "first_frame", where, 0));
 		clip.frameCount = static_cast<int>(RequireInteger(table, "frame_count", where, 1));
-		clip.fps = RequireNumber(RequireNode(table, "fps", where), where + ".fps");
-		const toml::node& loopNode = RequireNode(table, "loop", where);
+		clip.fps = TomlUtils::ReadNumber(TomlUtils::RequireNode(table, "fps", where), where + ".fps");
+		const toml::node& loopNode = TomlUtils::RequireNode(table, "loop", where);
 		const auto loop = loopNode.value<bool>();
 		if (!loop)
 		{
@@ -134,7 +84,7 @@ namespace
 
 	sf::Vector2i ReadFrameSize(const toml::table& root)
 	{
-		const toml::array* frameSizeValues = RequireNode(root, "frame_size", "sprite sheet").as_array();
+		const toml::array* frameSizeValues = TomlUtils::RequireNode(root, "frame_size", "sprite sheet").as_array();
 		if (frameSizeValues == nullptr || frameSizeValues->size() != 2)
 		{
 			throw std::runtime_error("sprite sheet.frame_size must contain two positive integers");
@@ -143,7 +93,7 @@ namespace
 		const auto frameWidth = (*frameSizeValues)[0].value<std::int64_t>();
 		const auto frameHeight = (*frameSizeValues)[1].value<std::int64_t>();
 		if (!frameWidth || !frameHeight || *frameWidth < 1 || *frameHeight < 1 ||
-			*frameWidth > 1000000 || *frameHeight > 1000000) // TODO: MAGIC_NUMBER
+			*frameWidth > MAX_TOML_INTEGER || *frameHeight > MAX_TOML_INTEGER)
 		{
 			throw std::runtime_error("sprite sheet.frame_size must contain two positive integers");
 		}
@@ -155,7 +105,7 @@ namespace
 		const toml::table& root
 	)
 	{
-		const toml::table& animationTable = RequireTable(root, "animations", "sprite sheet");
+		const toml::table& animationTable = TomlUtils::RequireTable(root, "animations", "sprite sheet");
 		if (animationTable.empty())
 		{
 			throw std::runtime_error("sprite sheet.animations must contain at least one animation");
@@ -210,7 +160,7 @@ namespace
 	{
 		sf::Texture texture = LoadTexture(imagePath);
 		std::filesystem::path configPath = imagePath;
-		configPath.replace_extension(".toml"); // TODO: MAGIC_NUMBER
+		configPath.replace_extension(".toml");
 
 		toml::table root;
 		try
@@ -233,7 +183,7 @@ namespace
 		float drawScale = 1.f;
 		if (const toml::node* scaleNode = root.get("draw_scale"))
 		{
-			drawScale = RequireNumber(*scaleNode, "sprite sheet.draw_scale");
+			drawScale = TomlUtils::ReadNumber(*scaleNode, "sprite sheet.draw_scale");
 			if (drawScale <= 0.f)
 			{
 				throw std::runtime_error("sprite sheet.draw_scale must be greater than zero");

@@ -5,8 +5,6 @@
 namespace
 {
 	constexpr sf::Vector2f BUTTON_TEXT_SHADOW_OFFSET = { 2.f, 2.f };
-	constexpr float BEVEL_BORDER_COUNT = 2.f;
-	constexpr float CENTER_DIVISOR = 2.f;
 }
 
 Button::Button(
@@ -89,19 +87,19 @@ void Button::UpdateGeometry(const sf::Vector2f& offset)
 
 	m_shape.setPosition(pos);
 
-	m_topBevel.setSize({ m_size.x - border * BEVEL_BORDER_COUNT, bevel });
+	m_topBevel.setSize({ m_size.x - border * 2.f, bevel });
 	m_topBevel.setPosition({ pos.x + border, pos.y + border });
 
-	m_leftBevel.setSize({ bevel, m_size.y - border * BEVEL_BORDER_COUNT });
+	m_leftBevel.setSize({ bevel, m_size.y - border * 2.f });
 	m_leftBevel.setPosition({ pos.x + border, pos.y + border });
 
-	m_bottomBevel.setSize({ m_size.x - border * BEVEL_BORDER_COUNT, bevel });
+	m_bottomBevel.setSize({ m_size.x - border * 2.f, bevel });
 	m_bottomBevel.setPosition({ pos.x + border, pos.y + m_size.y - border - bevel });
 
-	m_rightBevel.setSize({ bevel, m_size.y - border * BEVEL_BORDER_COUNT });
+	m_rightBevel.setSize({ bevel, m_size.y - border * 2.f });
 	m_rightBevel.setPosition({ pos.x + m_size.x - border - bevel, pos.y + border });
 
-	CenterTextAt(m_label, pos + m_size / CENTER_DIVISOR);
+	CenterTextAt(m_label, pos + m_size / 2.f);
 }
 
 void Button::ApplyState()

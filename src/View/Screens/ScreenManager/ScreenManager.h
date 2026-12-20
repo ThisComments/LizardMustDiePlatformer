@@ -61,7 +61,7 @@ public:
 
 	void OnResize(const sf::Vector2u& windowSize);
 	void HandleEvent(const sf::Event& event, const sf::RenderWindow& window);
-	void Update(float deltaTime);
+	void Update(float dt);
 	void Render(sf::RenderWindow& window) const;
 
 	bool IsExitRequested() const;

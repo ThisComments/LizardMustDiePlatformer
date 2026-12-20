@@ -13,7 +13,6 @@ namespace ScreenLayout
 	constexpr sf::Vector2f GAME_OVER_CARD_SIZE = { 640.f, 520.f };
 	constexpr sf::Vector2f HOW_TO_PLAY_CARD_SIZE = { 820.f, 680.f };
 
-	constexpr float CENTER_DIVISOR = 2.f;
 	constexpr float LOGO_CENTER_Y_RATIO = 0.095f;
 	constexpr float SUBTITLE_CENTER_Y_RATIO = 0.155f;
 
@@ -23,19 +22,19 @@ namespace ScreenLayout
 	)
 	{
 		return {
-			(screenSize.x - cardSize.x) / CENTER_DIVISOR,
-			(screenSize.y - cardSize.y) / CENTER_DIVISOR
+			(screenSize.x - cardSize.x) / 2.f,
+			(screenSize.y - cardSize.y) / 2.f
 		};
 	}
 
 	inline sf::Vector2f LogoCenter(const sf::Vector2f& screenSize)
 	{
-		return { screenSize.x / CENTER_DIVISOR, screenSize.y * LOGO_CENTER_Y_RATIO };
+		return { screenSize.x / 2.f, screenSize.y * LOGO_CENTER_Y_RATIO };
 	}
 
 	inline sf::Vector2f SubtitleCenter(const sf::Vector2f& screenSize)
 	{
-		return { screenSize.x / CENTER_DIVISOR, screenSize.y * SUBTITLE_CENTER_Y_RATIO };
+		return { screenSize.x / 2.f, screenSize.y * SUBTITLE_CENTER_Y_RATIO };
 	}
 
 	inline sf::Vector2f ButtonPosition(
@@ -45,7 +44,7 @@ namespace ScreenLayout
 	)
 	{
 		return {
-			(screenSize.x - UiStyle::BUTTON_SIZE.x) / CENTER_DIVISOR,
+			(screenSize.x - UiStyle::BUTTON_SIZE.x) / 2.f,
 			startY + static_cast<float>(index) * (UiStyle::BUTTON_SIZE.y + UiStyle::BUTTON_SPACING)
 		};
 	}

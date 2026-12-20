@@ -11,10 +11,6 @@ Level::Level(const LevelId levelId, const ProjectPaths& paths)
 {
 }
 
-const LevelSpec& Level::GetSpec() const
-{
-	return m_spec;
-}
 
 const LevelBackgroundConfig& Level::GetBackground() const
 {

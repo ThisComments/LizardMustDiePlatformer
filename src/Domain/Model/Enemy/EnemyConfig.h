@@ -5,7 +5,7 @@
 
 struct EnemyPerceptionTuning
 {
-	float aggroRange = 0.f;
+	float baseAggroRange = 0.f;
 	float verticalAggroTolerance = 0.f;
 	float alertRepeatCooldown = 0.f;
 };
@@ -30,15 +30,17 @@ struct SpearmanTuning
 {
 	EnemyTuning base;
 	float chaseSpeed = 0.f;
-	float attackTriggerRange = 0.f;
-	float stopChaseRange = 0.f;
+	float retreatSpeed = 0.f;
+	float attackTriggerRangeScale = 1.f;
+	float stopChaseRangeScale = 1.f;
+	float minDistanceScale = 0.f;
 };
 
 struct SpitterTuning
 {
 	EnemyTuning base;
 	float retreatSpeed = 0.f;
-	float minDistance = 0.f;
+	float minDistanceScale = 0.f;
 };
 
 namespace EnemyConfig
@@ -46,7 +48,7 @@ namespace EnemyConfig
 	constexpr SpearmanTuning SPEARMAN_TUNING = {
 		.base = {
 			.body = {
-				.collisionSize = { 42.f, 76.f },
+				.collisionSize = { 40.f, 80.f },
 				.maxHealth = 70,
 				.invulnerabilityDuration = 0.22f
 			},
@@ -56,9 +58,9 @@ namespace EnemyConfig
 				.moveAnimationThreshold = 10.f
 			},
 			.perception = {
-				.aggroRange = 340.f,
+				.baseAggroRange = 340.f,
 				.verticalAggroTolerance = 85.f,
-				.alertRepeatCooldown = 6.f
+				.alertRepeatCooldown = 10.f
 			},
 			.visuals = {
 				.idle = VisualId::SpearmanIdle,
@@ -68,15 +70,17 @@ namespace EnemyConfig
 			.deathDuration = 0.6f
 		},
 		.chaseSpeed = 205.f,
-		.attackTriggerRange = 104.f,
-		.stopChaseRange = 76.f
+		.retreatSpeed = 70.f,
+		.attackTriggerRangeScale = 1.25f,
+		.stopChaseRangeScale = 0.8f,
+		.minDistanceScale = 0.6f
 	};
 
 	constexpr SpitterTuning SPITTER_TUNING = {
 		.base = {
 			.body = {
-				.collisionSize = { 42.f, 74.f },
-				.maxHealth = 55,
+				.collisionSize = { 40.f, 80.f },
+				.maxHealth = 50,
 				.invulnerabilityDuration = 0.22f
 			},
 			.movement = {
@@ -85,9 +89,9 @@ namespace EnemyConfig
 				.moveAnimationThreshold = 10.f
 			},
 			.perception = {
-				.aggroRange = 560.f,
-				.verticalAggroTolerance = 240.f,
-				.alertRepeatCooldown = 6.f
+				.baseAggroRange = 340.f,
+				.verticalAggroTolerance = 85.f,
+				.alertRepeatCooldown = 10.f
 			},
 			.visuals = {
 				.idle = VisualId::SpitterIdle,
@@ -97,6 +101,6 @@ namespace EnemyConfig
 			.deathDuration = 0.6f
 		},
 		.retreatSpeed = 135.f,
-		.minDistance = 200.f
+		.minDistanceScale = 0.35f
 	};
 }

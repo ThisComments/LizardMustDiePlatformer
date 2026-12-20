@@ -23,7 +23,6 @@ namespace
 	constexpr float DIVIDER_OFFSET_Y = 108.f;
 	constexpr float DIVIDER_HORIZONTAL_MARGIN = 80.f;
 	constexpr float FOOTER_HINT_OFFSET_Y = 52.f;
-	constexpr float CENTER_DIVISOR = 2.f;
 
 	float CalculateMenuStartY(const sf::Vector2f& screenSize)
 	{
@@ -118,12 +117,12 @@ void MainMenuScreen::Render(sf::RenderWindow& window) const
 		m_font,
 		CARD_HEADER,
 		UiStyle::CARD_TITLE_FONT_SIZE,
-		{ m_screenSize.x / CENTER_DIVISOR, cardPos.y + CARD_HEADER_OFFSET_Y },
+		{ m_screenSize.x / 2.f, cardPos.y + CARD_HEADER_OFFSET_Y },
 		UiStyle::GOLD_TEXT_COLOR
 	);
 	DrawDivider(
 		window,
-		{ m_screenSize.x / CENTER_DIVISOR, cardPos.y + DIVIDER_OFFSET_Y },
+		{ m_screenSize.x / 2.f, cardPos.y + DIVIDER_OFFSET_Y },
 		ScreenLayout::MAIN_MENU_CARD_SIZE.x - DIVIDER_HORIZONTAL_MARGIN
 	);
 
@@ -134,7 +133,7 @@ void MainMenuScreen::Render(sf::RenderWindow& window) const
 		m_font,
 		FOOTER_HINT,
 		UiStyle::HINT_FONT_SIZE,
-		{ m_screenSize.x / CENTER_DIVISOR, cardPos.y + ScreenLayout::MAIN_MENU_CARD_SIZE.y + FOOTER_HINT_OFFSET_Y },
+		{ m_screenSize.x / 2.f, cardPos.y + ScreenLayout::MAIN_MENU_CARD_SIZE.y + FOOTER_HINT_OFFSET_Y },
 		UiStyle::MUTED_TEXT_COLOR
 	);
 }

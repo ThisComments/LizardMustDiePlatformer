@@ -22,14 +22,6 @@ namespace
 		return key == sf::Keyboard::Key::Enter || key == sf::Keyboard::Key::Space;
 	}
 
-	sf::Vector2f ToUiCoordinates(
-		const sf::Vector2i& pixel,
-		const sf::RenderWindow& window,
-		const sf::View& uiView
-	)
-	{
-		return window.mapPixelToCoords(pixel, uiView);
-	}
 }
 
 Menu::Menu(
@@ -77,7 +69,7 @@ std::optional<std::size_t> Menu::HandleEvent(
 	if (const auto* mouseMoved = event.getIf<sf::Event::MouseMoved>())
 	{
 		const std::optional<std::size_t> hit =
-			FindButtonAt(ToUiCoordinates(mouseMoved->position, window, uiView));
+			FindButtonAt(window.mapPixelToCoords(mouseMoved->position, uiView));
 		if (hit)
 		{
 			Select(*hit);
@@ -94,7 +86,7 @@ std::optional<std::size_t> Menu::HandleEvent(
 
 		ClearPressed();
 		const std::optional<std::size_t> hit =
-			FindButtonAt(ToUiCoordinates(mousePressed->position, window, uiView));
+			FindButtonAt(window.mapPixelToCoords(mousePressed->position, uiView));
 		if (hit)
 		{
 			Select(*hit);
@@ -111,7 +103,7 @@ std::optional<std::size_t> Menu::HandleEvent(
 			return std::nullopt;
 		}
 
-		return HandleMouseReleased(ToUiCoordinates(mouseReleased->position, window, uiView));
+		return HandleMouseReleased(window.mapPixelToCoords(mouseReleased->position, uiView));
 	}
 
 	return std::nullopt;

@@ -33,7 +33,6 @@ namespace
 	constexpr float BANNER_OFFSET_X = 45.f;
 	constexpr float BANNER_OFFSET_Y = 135.f;
 	constexpr float HINT_OFFSET_Y = 45.f;
-	constexpr float CENTER_DIVISOR = 2.f;
 
 	float CalculateGameOverMenuY(const sf::Vector2f& screenSize)
 	{
@@ -206,12 +205,12 @@ void GameOverScreen::Render(sf::RenderWindow& window) const
 		m_font,
 		GetTitle(m_reason),
 		UiStyle::CARD_TITLE_FONT_SIZE,
-		{ m_screenSize.x / CENTER_DIVISOR, cardPos.y + CARD_TITLE_OFFSET_Y },
+		{ m_screenSize.x / 2.f, cardPos.y + CARD_TITLE_OFFSET_Y },
 		isVictory ? UiStyle::VICTORY_COLOR : UiStyle::DEFEAT_COLOR
 	);
 	DrawDivider(
 		window,
-		{ m_screenSize.x / CENTER_DIVISOR, cardPos.y + DIVIDER_OFFSET_Y },
+		{ m_screenSize.x / 2.f, cardPos.y + DIVIDER_OFFSET_Y },
 		ScreenLayout::GAME_OVER_CARD_SIZE.x - DIVIDER_HORIZONTAL_MARGIN
 	);
 
@@ -236,7 +235,7 @@ void GameOverScreen::Render(sf::RenderWindow& window) const
 		m_font,
 		GetMessage(m_reason),
 		UiStyle::MESSAGE_FONT_SIZE,
-		bannerPos + bannerSize / CENTER_DIVISOR,
+		bannerPos + bannerSize / 2.f,
 		isVictory ? UiStyle::TEXT_COLOR : UiStyle::DEFEAT_MESSAGE_COLOR
 	);
 
@@ -247,7 +246,7 @@ void GameOverScreen::Render(sf::RenderWindow& window) const
 		m_font,
 		GetHint(m_reason),
 		UiStyle::HINT_FONT_SIZE,
-		{ m_screenSize.x / CENTER_DIVISOR, cardPos.y + ScreenLayout::GAME_OVER_CARD_SIZE.y + HINT_OFFSET_Y },
+		{ m_screenSize.x / 2.f, cardPos.y + ScreenLayout::GAME_OVER_CARD_SIZE.y + HINT_OFFSET_Y },
 		UiStyle::MUTED_TEXT_COLOR
 	);
 }

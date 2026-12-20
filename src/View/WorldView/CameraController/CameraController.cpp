@@ -6,11 +6,10 @@ namespace
 {
 	constexpr float CAMERA_TRACKING_WIDTH = 800.f;
 	constexpr float CAMERA_TRACKING_HEIGHT = 400.f;
-	constexpr float HALF_DIVISOR = 2.f;
 
 	float ClampCenter(const float value, const float min, const float max)
 	{
-		return min > max ? (min + max) / HALF_DIVISOR : std::clamp(value, min, max);
+		return min > max ? (min + max) / 2.f : std::clamp(value, min, max);
 	}
 }
 
@@ -22,7 +21,7 @@ CameraController::CameraController(
 		m_worldBounds(worldBounds)
 {
 	m_view.setViewport(viewConfig.viewport);
-	m_view.setCenter(m_worldBounds.position + m_worldBounds.size / HALF_DIVISOR);
+	m_view.setCenter(m_worldBounds.position + m_worldBounds.size / 2.f);
 	ClampToWorldBounds();
 }
 
@@ -37,8 +36,8 @@ void CameraController::Update(const sf::Vector2f& targetPosition)
 {
 	sf::Vector2f cameraCenter = m_view.getCenter();
 
-	const float halfTrackingWidth = CAMERA_TRACKING_WIDTH / HALF_DIVISOR;
-	const float halfTrackingHeight = CAMERA_TRACKING_HEIGHT / HALF_DIVISOR;
+	const float halfTrackingWidth = CAMERA_TRACKING_WIDTH / 2.f;
+	const float halfTrackingHeight = CAMERA_TRACKING_HEIGHT / 2.f;
 
 	if (targetPosition.x < cameraCenter.x - halfTrackingWidth)
 	{
@@ -71,8 +70,8 @@ void CameraController::ClampToWorldBounds()
 {
 	sf::Vector2f cameraCenter = m_view.getCenter();
 	const sf::Vector2f cameraSize = m_view.getSize();
-	const float halfCameraWidth = cameraSize.x / HALF_DIVISOR;
-	const float halfCameraHeight = cameraSize.y / HALF_DIVISOR;
+	const float halfCameraWidth = cameraSize.x / 2.f;
+	const float halfCameraHeight = cameraSize.y / 2.f;
 
 	const float minCameraX = m_worldBounds.position.x + halfCameraWidth;
 	const float maxCameraX = m_worldBounds.position.x + m_worldBounds.size.x - halfCameraWidth;

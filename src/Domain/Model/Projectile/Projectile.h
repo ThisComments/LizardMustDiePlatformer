@@ -50,4 +50,14 @@ public:
 	sf::Vector2f GetVelocity() const;
 	sf::Vector2f GetKnockback() const;
 	void MarkDestroyed();
+
+	Projectile* AsProjectile() override
+	{
+		return this;
+	}
+
+	const Projectile* AsProjectile() const override
+	{
+		return this;
+	}
 };

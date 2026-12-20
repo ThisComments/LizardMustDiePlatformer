@@ -11,27 +11,28 @@
 #include <SFML/Graphics/Texture.hpp>
 #include <SFML/System/Vector2.hpp>
 
+struct SpriteSheetClip
+{
+	int firstFrame = 0;
+	int frameCount = 1;
+	float fps = 1.f;
+	bool loop = true;
+};
+
 class SpriteSheetAsset
 {
-public:
-	struct Clip
-	{
-		int firstFrame = 0;
-		int frameCount = 1;
-		float fps = 1.f;
-		bool loop = true;
-	};
-
 private:
 	sf::Texture m_texture;
 	sf::Vector2i m_frameSize;
 	int m_columns;
 	sf::Vector2f m_origin;
 	float m_drawScale;
-	std::map<std::string, Clip, std::less<>> m_clips;
+	std::map<std::string, SpriteSheetClip, std::less<>> m_clips;
 	std::filesystem::path m_source;
 
 public:
+	using Clip = SpriteSheetClip;
+
 	SpriteSheetAsset(
 		sf::Texture texture,
 		const sf::Vector2i& frameSize,
@@ -47,7 +48,6 @@ public:
 
 	const sf::Texture& GetTexture() const;
 	sf::Vector2i GetFrameSize() const;
-	int GetColumns() const;
 	sf::Vector2f GetOrigin() const;
 	float GetDrawScale() const;
 

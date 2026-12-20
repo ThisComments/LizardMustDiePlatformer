@@ -23,7 +23,7 @@ public:
 		const sf::RenderWindow& window,
 		const sf::View& uiView
 	) override;
-	ScreenCommand Update(float deltaTime) override;
+	ScreenCommand Update(float dt) override;
 	void Render(sf::RenderWindow& window) const override;
 	void OnResize(const ViewConfig& viewConfig) override;
 	void OnEnter() override;

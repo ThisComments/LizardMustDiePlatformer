@@ -144,7 +144,7 @@ void DrawInsetPanel(
 	const float border = UiStyle::PANEL_OUTLINE_THICKNESS;
 	sf::RectangleShape innerShadow({ size.x - border * 2.f, border });
 	innerShadow.setPosition({ position.x + border, position.y + border });
-	innerShadow.setFillColor(sf::Color(0, 0, 0, 140)); // TODO: MAGIC_NUMBER
+	innerShadow.setFillColor(UiStyle::PANEL_SHADOW_COLOR);
 	target.draw(innerShadow);
 }
 

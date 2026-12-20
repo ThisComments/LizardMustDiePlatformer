@@ -13,12 +13,12 @@ SpriteSheetAsset::SpriteSheetAsset(
 	std::filesystem::path source
 )
 	:	m_texture(std::move(texture)),
-        m_frameSize(frameSize),
-        m_columns(columns),
-        m_origin(origin),
-        m_drawScale(drawScale),
-        m_clips(std::move(clips)),
-        m_source(std::move(source))
+		m_frameSize(frameSize),
+		m_columns(columns),
+		m_origin(origin),
+		m_drawScale(drawScale),
+		m_clips(std::move(clips)),
+		m_source(std::move(source))
 {
 }
 
@@ -32,10 +32,6 @@ sf::Vector2i SpriteSheetAsset::GetFrameSize() const
 	return m_frameSize;
 }
 
-int SpriteSheetAsset::GetColumns() const
-{
-	return m_columns;
-}
 
 sf::Vector2f SpriteSheetAsset::GetOrigin() const
 {

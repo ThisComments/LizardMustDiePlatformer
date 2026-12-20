@@ -16,7 +16,6 @@ private:
 public:
 	Level(LevelId levelId, const ProjectPaths& paths);
 
-	const LevelSpec& GetSpec() const;
 	const LevelBackgroundConfig& GetBackground() const;
 	const LevelAudioConfig& GetAudio() const;
 	std::string GetTitle() const;

@@ -3,6 +3,11 @@
 #include "Domain/Model/Map/Map.h"
 #include "Domain/World/EntityContext.h"
 
+namespace 
+{
+	constexpr float EDGE_INSET = 0.001f;
+}
+
 Projectile::Projectile(
 	const sf::Vector2f& startPosition,
 	const sf::Vector2f& initialVelocity,
@@ -100,11 +105,11 @@ bool Projectile::CollidesWithMap(const Map& map) const
 	}
 
 	const sf::FloatRect bounds = GetBounds();
-	const float edgeInset = 0.001f; // TODO: MAGIC_NUMBER
+	
 	const float left = bounds.position.x;
-	const float right = left + bounds.size.x - edgeInset;
+	const float right = left + bounds.size.x - EDGE_INSET;
 	const float top = bounds.position.y;
-	const float bottom = top + bounds.size.y - edgeInset;
+	const float bottom = top + bounds.size.y - EDGE_INSET;
 
 	return map.IsSolid(left, top) ||
 		map.IsSolid(right, top) ||

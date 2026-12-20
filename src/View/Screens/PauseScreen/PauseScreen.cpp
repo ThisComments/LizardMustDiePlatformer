@@ -26,7 +26,6 @@ namespace
 	constexpr float NOW_PLAYING_OFFSET_Y = 34.f;
 	constexpr float TRACK_TITLE_OFFSET_Y = 78.f;
 	constexpr float TRACK_ARTIST_OFFSET_Y = 118.f;
-	constexpr float CENTER_DIVISOR = 2.f;
 
 	float CalculatePauseMenuY(const sf::Vector2f& screenSize)
 	{
@@ -110,12 +109,12 @@ void PauseScreen::Render(sf::RenderWindow& window) const
 		m_font,
 		TITLE,
 		UiStyle::CARD_TITLE_FONT_SIZE,
-		{ m_screenSize.x / CENTER_DIVISOR, cardPos.y + CARD_TITLE_OFFSET_Y },
+		{ m_screenSize.x / 2.f, cardPos.y + CARD_TITLE_OFFSET_Y },
 		UiStyle::GOLD_TEXT_COLOR
 	);
 	DrawDivider(
 		window,
-		{ m_screenSize.x / CENTER_DIVISOR, cardPos.y + DIVIDER_OFFSET_Y },
+		{ m_screenSize.x / 2.f, cardPos.y + DIVIDER_OFFSET_Y },
 		ScreenLayout::PAUSE_CARD_SIZE.x - DIVIDER_HORIZONTAL_MARGIN
 	);
 
@@ -158,7 +157,7 @@ void PauseScreen::DrawTrackPanel(
 			m_font,
 			NOW_PLAYING_LABEL,
 			UiStyle::HUD_SMALL_FONT_SIZE,
-			{ m_screenSize.x / CENTER_DIVISOR, trackPanelPos.y + NOW_PLAYING_OFFSET_Y },
+			{ m_screenSize.x / 2.f, trackPanelPos.y + NOW_PLAYING_OFFSET_Y },
 			UiStyle::MUTED_TEXT_COLOR
 		);
 		DrawCenteredText(
@@ -166,7 +165,7 @@ void PauseScreen::DrawTrackPanel(
 			m_font,
 			m_trackTitle,
 			UiStyle::MESSAGE_FONT_SIZE,
-			{ m_screenSize.x / CENTER_DIVISOR, trackPanelPos.y + TRACK_TITLE_OFFSET_Y },
+			{ m_screenSize.x / 2.f, trackPanelPos.y + TRACK_TITLE_OFFSET_Y },
 			UiStyle::GOLD_TEXT_COLOR
 		);
 		if (!m_trackArtist.empty())
@@ -176,7 +175,7 @@ void PauseScreen::DrawTrackPanel(
 				m_font,
 				m_trackArtist,
 				UiStyle::HUD_SMALL_FONT_SIZE,
-				{ m_screenSize.x / CENTER_DIVISOR, trackPanelPos.y + TRACK_ARTIST_OFFSET_Y },
+				{ m_screenSize.x / 2.f, trackPanelPos.y + TRACK_ARTIST_OFFSET_Y },
 				UiStyle::TEXT_COLOR
 			);
 		}
@@ -188,7 +187,7 @@ void PauseScreen::DrawTrackPanel(
 		m_font,
 		NO_MUSIC_LABEL,
 		UiStyle::MESSAGE_FONT_SIZE,
-		trackPanelPos + trackPanelSize / CENTER_DIVISOR,
+		trackPanelPos + trackPanelSize / 2.f,
 		UiStyle::MUTED_TEXT_COLOR
 	);
 }

@@ -26,13 +26,15 @@ namespace toml
 class AudioManager
 {
 private:
+	static constexpr float MAX_VOLUME = 100.f;
+
 	class SoundEffect
 	{
 	private:
 		sf::SoundBuffer m_buffer;
 		std::vector<sf::Sound> m_voices;
 		std::size_t m_nextVoice = 0;
-		float m_baseVolume = 100.f; // TODO: MAGIC_NUMBER
+		float m_baseVolume = MAX_VOLUME;
 
 	public:
 		SoundEffect(const std::filesystem::path& file, std::size_t voiceCount, float volume);
@@ -60,16 +62,16 @@ private:
 
 	std::map<std::string, SoundEffect, std::less<>> m_effects;
 	std::optional<sf::Sound> m_loopedSfx;
-	float m_loopedSfxBaseVolume = 100.f; // TODO: MAGIC_NUMBER
+	float m_loopedSfxBaseVolume = MAX_VOLUME;
 	sf::Music m_music;
 	std::vector<MusicTrack> m_playlist;
 	std::vector<std::size_t> m_activeTrackIndices;
 	std::vector<std::size_t> m_playlistOrder;
 	std::size_t m_playlistPosition = 0;
 
-	float m_masterVolume = 100.f; // TODO: MAGIC_NUMBER
-	float m_musicVolume = 100.f; // TODO: MAGIC_NUMBER
-	float m_effectsVolume = 100.f; // TODO: MAGIC_NUMBER
+	float m_masterVolume = MAX_VOLUME;
+	float m_musicVolume = MAX_VOLUME;
+	float m_effectsVolume = MAX_VOLUME;
 	bool m_repeatPlaylist = true;
 	bool m_shuffle = false;
 	bool m_hasCurrentTrack = false;

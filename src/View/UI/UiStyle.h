@@ -41,7 +41,7 @@ namespace UiStyle
 	constexpr float GRID_CELL_HEIGHT = 48.f;
 	constexpr float GRID_LINE_THICKNESS = 2.f;
 
-	constexpr sf::Vector2f HUD_PANEL_SIZE = { 416.f, 168.f };
+	constexpr sf::Vector2f HUD_PANEL_SIZE = { 416.f, 230.f };
 	constexpr sf::Vector2f HEALTH_BAR_SIZE = { 236.f, 36.f };
 	constexpr float HEALTH_BAR_OUTLINE_THICKNESS = 3.f;
 	constexpr sf::Vector2f HUD_GOLD_BOX_SIZE = { 138.f, 36.f };
@@ -77,6 +77,7 @@ namespace UiStyle
 	constexpr sf::Color PANEL_ALT_FILL_COLOR(33, 19, 10);
 	constexpr sf::Color PANEL_OUTLINE_COLOR(60, 36, 21);
 	constexpr sf::Color DIVIDER_COLOR(92, 61, 36);
+	constexpr sf::Color PANEL_SHADOW_COLOR(0, 0, 0, 140);
 
 	constexpr sf::Color TEXT_COLOR(243, 229, 171);
 	constexpr sf::Color MUTED_TEXT_COLOR(189, 195, 199);
@@ -107,52 +108,66 @@ namespace UiStyle
 	constexpr sf::Color ABILITY_READY_COLOR(115, 220, 90);
 	constexpr sf::Color ABILITY_COOLDOWN_COLOR(189, 195, 199);
 
+	constexpr ButtonPalette PRIMARY_BUTTON_PALETTE = 
+	{
+		.fill = sf::Color(160, 72, 34),
+		.hoverFill = sf::Color(207, 110, 62),
+		.highlightBevel = sf::Color(225, 135, 85),
+		.shadowBevel = sf::Color(96, 37, 13)
+	};
+
+	constexpr ButtonPalette SUCCESS_BUTTON_PALETTE = 
+	{
+		.fill = sf::Color(46, 76, 31),
+		.hoverFill = sf::Color(77, 122, 57),
+		.highlightBevel = sf::Color(105, 160, 80),
+		.shadowBevel = sf::Color(24, 40, 16)
+	};
+
+	constexpr ButtonPalette ALT_BUTTON_PALETTE = 
+	{
+		.fill = sf::Color(26, 60, 84),
+		.hoverFill = sf::Color(42, 97, 135),
+		.highlightBevel = sf::Color(70, 130, 175),
+		.shadowBevel = sf::Color(11, 29, 43)
+	};
+
+	constexpr ButtonPalette DANGER_BUTTON_PALETTE = 
+	{
+		.fill = sf::Color(112, 22, 16),
+		.hoverFill = sf::Color(163, 44, 36),
+		.highlightBevel = sf::Color(200, 70, 60),
+		.shadowBevel = sf::Color(56, 8, 5)
+	};
+
+	constexpr ButtonPalette GOLD_BUTTON_PALETTE = 
+	{
+		.fill = sf::Color(184, 134, 11),
+		.hoverFill = sf::Color(212, 175, 55),
+		.highlightBevel = sf::Color(238, 203, 95),
+		.shadowBevel = sf::Color(92, 61, 36)
+	};
+
 	inline ButtonPalette GetButtonPalette(const ButtonTheme theme)
 	{
 		switch (theme)
 		{
 			case ButtonTheme::Primary:
-				return {
-					sf::Color(160, 72, 34), // TODO: MAGIC_NUMBER
-					sf::Color(207, 110, 62), // TODO: MAGIC_NUMBER
-					sf::Color(225, 135, 85), // TODO: MAGIC_NUMBER
-					sf::Color(96, 37, 13) // TODO: MAGIC_NUMBER
-				};
+				return PRIMARY_BUTTON_PALETTE;
+
 			case ButtonTheme::Success:
-				return {
-					sf::Color(46, 76, 31), // TODO: MAGIC_NUMBER
-					sf::Color(77, 122, 57), // TODO: MAGIC_NUMBER
-					sf::Color(105, 160, 80), // TODO: MAGIC_NUMBER
-					sf::Color(24, 40, 16) // TODO: MAGIC_NUMBER
-				};
+				return SUCCESS_BUTTON_PALETTE;
+
 			case ButtonTheme::Alt:
-				return {
-					sf::Color(26, 60, 84), // TODO: MAGIC_NUMBER
-					sf::Color(42, 97, 135), // TODO: MAGIC_NUMBER
-					sf::Color(70, 130, 175), // TODO: MAGIC_NUMBER
-					sf::Color(11, 29, 43) // TODO: MAGIC_NUMBER
-				};
+				return ALT_BUTTON_PALETTE;
+
 			case ButtonTheme::Danger:
-				return {
-					sf::Color(112, 22, 16), // TODO: MAGIC_NUMBER
-					sf::Color(163, 44, 36), // TODO: MAGIC_NUMBER
-					sf::Color(200, 70, 60), // TODO: MAGIC_NUMBER
-					sf::Color(56, 8, 5) // TODO: MAGIC_NUMBER
-				};
+				return DANGER_BUTTON_PALETTE;
+
 			case ButtonTheme::Gold:
-				return {
-					sf::Color(184, 134, 11), // TODO: MAGIC_NUMBER
-					sf::Color(212, 175, 55), // TODO: MAGIC_NUMBER
-					sf::Color(238, 203, 95), // TODO: MAGIC_NUMBER
-					sf::Color(92, 61, 36) // TODO: MAGIC_NUMBER
-				};
+				return GOLD_BUTTON_PALETTE;
 		}
 
-		return {
-			sf::Color(160, 72, 34), // TODO: MAGIC_NUMBER
-			sf::Color(207, 110, 62), // TODO: MAGIC_NUMBER
-			sf::Color(225, 135, 85), // TODO: MAGIC_NUMBER
-			sf::Color(96, 37, 13) // TODO: MAGIC_NUMBER
-		};
+		return PRIMARY_BUTTON_PALETTE;
 	}
 }
