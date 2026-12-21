@@ -1,7 +1,7 @@
-frame_size = [96, 96]
+frame_size = [128, 128]
 columns = 4
 origin = [0.5, 1]
-draw_scale = 1
+draw_scale = 0.75
 
 [animations.idle]
 first_frame = 0
@@ -20,3 +20,9 @@ first_frame = 8
 frame_count = 3
 fps = 7
 loop = false
+
+[animations.fall]
+first_frame = 12
+frame_count = 2
+fps = 10
+loop = true

@@ -691,8 +691,12 @@ void LizardBoss::StartSelectedAttack(const EntityContext& context)
 		}
 
 		case BossAttack::Melee:
+			if (!m_weapon.TryStartAttack())
+			{
+				FinishAttack(context);
+				break;
+			}
 			m_stateTimer = m_tuning.meleeWeapon.timing.duration;
-			m_weapon.TryStartAttack();
 			context.events.push_back({ WorldEventType::WeaponSound, 0, m_weapon.GetSoundEffect() });
 			break;
 

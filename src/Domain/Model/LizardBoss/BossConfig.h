@@ -175,11 +175,11 @@ namespace BossConfig
 			},
 			.geometry = {
 				.range = 108.f,
-				.hitboxSize = { 92.f, 52.f },
+				.hitboxSize = { 50.f, 72.f },
 				.anchorOffset = { 18.f, 0.f }
 			},
 			.timing = {
-				.cooldown = 0.9f,
+				.cooldown = 0.f,
 				.duration = 0.65f,
 				.activeStart = 0.22f,
 				.activeEnd = 0.48f
@@ -191,10 +191,7 @@ namespace BossConfig
 				.lifetime = 0.f,
 				.visualId = VisualId::None
 			},
-			.visuals = {
-				.idle = VisualId::SpearIdle,
-				.attack = VisualId::SpearAttack
-			},
+			.visuals = {},
 			.audio = {
 				.soundEffect = "spear_hit"
 			}
@@ -222,10 +219,7 @@ namespace BossConfig
 				.lifetime = 4.f,
 				.visualId = VisualId::AcidProjectile
 			},
-			.visuals = {
-				.idle = VisualId::BlowgunIdle,
-				.attack = VisualId::BlowgunAttack
-			},
+			.visuals = {},
 			.audio = {
 				.soundEffect = "acid_spit"
 			}

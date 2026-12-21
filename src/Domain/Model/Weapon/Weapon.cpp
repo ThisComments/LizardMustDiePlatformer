@@ -50,7 +50,16 @@ void Weapon::SetModifiers(const WeaponModifiers& attackModifiers)
 
 bool Weapon::IsEquipped() const
 {
-	return m_spec.visuals.idle != VisualId::None || m_spec.visuals.attack != VisualId::None;
+	const bool hasVisuals =
+		m_spec.visuals.idle != VisualId::None || m_spec.visuals.attack != VisualId::None;
+	const bool hasMeleeHitbox =
+		m_spec.geometry.hitboxSize.x > 0.f &&
+		m_spec.geometry.hitboxSize.y > 0.f &&
+		m_spec.timing.duration > 0.f;
+	const bool hasProjectile =
+		m_spec.projectile.spawnTime >= 0.f ||
+		m_spec.projectile.visualId != VisualId::None;
+	return hasVisuals || hasMeleeHitbox || hasProjectile;
 }
 
 bool Weapon::CanAttack() const

@@ -1,12 +1,12 @@
 frame_size = [128, 128]
 columns = 12
 origin = [0.25, 0.55]
-draw_scale = 0.75
+draw_scale = 1.25
 
 [animations.idle]
 first_frame = 0
-frame_count = 1
-fps = 1
+frame_count = 4
+fps = 5
 loop = true
 
 [animations.attack]

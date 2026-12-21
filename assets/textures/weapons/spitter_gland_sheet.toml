@@ -5,8 +5,8 @@ draw_scale = 0.75
 
 [animations.idle]
 first_frame = 0
-frame_count = 1
-fps = 1
+frame_count = 4
+fps = 5
 loop = true
 
 [animations.attack]
