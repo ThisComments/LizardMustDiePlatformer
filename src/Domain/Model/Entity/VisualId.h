@@ -42,5 +42,6 @@ enum class VisualId : std::uint8_t
 	BossRecover = 35,
 	BossPhaseTransition = 36,
 	BossDeath = 37,
+	HeroDeath = 38,
 	Count
 };

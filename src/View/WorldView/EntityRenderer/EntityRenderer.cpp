@@ -85,7 +85,8 @@ namespace
 		{ AssetPaths::BOSS_SHEET, ATTACK_CLIP, nullptr, RenderLayer::Characters },
 		{ AssetPaths::BOSS_SHEET, RECOVER_CLIP, nullptr, RenderLayer::Characters },
 		{ AssetPaths::BOSS_SHEET, PHASE_TRANSITION_CLIP, nullptr, RenderLayer::Characters },
-		{ AssetPaths::BOSS_SHEET, DEATH_CLIP, nullptr, RenderLayer::Characters }
+		{ AssetPaths::BOSS_SHEET, DEATH_CLIP, nullptr, RenderLayer::Characters },
+		{ AssetPaths::HERO_SHEET, DEATH_CLIP, nullptr, RenderLayer::Characters }
 	} };
 
 	VisualDescriptor ResolveVisualDescriptor(const VisualId visualId)

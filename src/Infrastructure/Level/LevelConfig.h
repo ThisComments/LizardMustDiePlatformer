@@ -49,17 +49,28 @@ namespace LevelConfig
 	constexpr LevelBackgroundConfig HYPERBOREA_BACKGROUND = {
 		.skyColor = sf::Color(135, 206, 235),
 		.parallaxLayers = { {
-			{ AssetPaths::PARALLAX_LAYER_1, 0.8f, true },
-			{ AssetPaths::PARALLAX_LAYER_2, 0.6f, true },
-			{ AssetPaths::PARALLAX_LAYER_3, 0.4f, true },
-			{ AssetPaths::PARALLAX_LAYER_4, 0.2f, true }
+			{ AssetPaths::PARALLAX_HYPERBOREA_LAYER_1, 0.8f, true },
+			{ AssetPaths::PARALLAX_HYPERBOREA_LAYER_2, 0.6f, true },
+			{ AssetPaths::PARALLAX_HYPERBOREA_LAYER_3, 0.4f, true },
+			{ AssetPaths::PARALLAX_HYPERBOREA_LAYER_4, 0.2f, true }
+		} },
+		.parallaxLayerCount = 4
+	};
+
+	constexpr LevelBackgroundConfig AIRSHIP_BACKGROUND = {
+		.skyColor = sf::Color(135, 206, 235),
+		.parallaxLayers = { {
+			{ AssetPaths::PARALLAX_AIRSHIP_LAYER_1, 0.8f, true },
+			{ AssetPaths::PARALLAX_AIRSHIP_LAYER_2, 0.6f, true },
+			{ AssetPaths::PARALLAX_AIRSHIP_LAYER_3, 0.4f, true },
+			{ AssetPaths::PARALLAX_AIRSHIP_LAYER_4, 0.2f, true }
 		} },
 		.parallaxLayerCount = 4
 	};
 
 	constexpr LevelSpec LEVEL_1_SPEC = {
 		.id = LevelId::Level1,
-		.mapFile = "boss_level.txt",
+		.mapFile = "level1_hyperborea.txt",
 		.title = "ГИПЕРБОРЕЯ",
 		.objective = "ЦЕЛЬ: ДОЙТИ ДО ДИРИЖАБЛЯ",
 		.gravity = 1800.f,
@@ -84,7 +95,7 @@ namespace LevelConfig
 			.playlistTrackCount = 0,
 			.loopedSfx = "wind"
 		},
-		.background = HYPERBOREA_BACKGROUND
+		.background = AIRSHIP_BACKGROUND
 	};
 
 	constexpr LevelSpec LEVEL_3_SPEC = {
@@ -119,9 +130,16 @@ namespace LevelConfig
 		return LEVEL_1_SPEC;
 	}
 
+	constexpr int TOTAL_LEVELS = 3;
+
+	constexpr int GetLevelNumber(const LevelId levelId)
+	{
+		return static_cast<int>(levelId) + 1;
+	}
+
 	constexpr bool IsFinalLevel(const LevelId levelId)
 	{
-		return levelId == LevelId::Level3;
+		return GetLevelNumber(levelId) >= TOTAL_LEVELS;
 	}
 
 	constexpr LevelId GetNextLevel(const LevelId levelId)

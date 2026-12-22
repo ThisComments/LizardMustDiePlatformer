@@ -38,11 +38,15 @@ namespace AssetPaths
 	constexpr const char* DAMAGE_ICON_TEXTURE = "assets/textures/ui/damage_icon.png";
 	constexpr const char* DASH_ICON_TEXTURE = "assets/textures/ui/dash_icon.png";
 
-	constexpr const char* PARALLAX_LAYER_1 = "assets/textures/backgrounds/hyperborea/layer1.png";
-	constexpr const char* PARALLAX_LAYER_2 = "assets/textures/backgrounds/hyperborea/layer2.png";
-	constexpr const char* PARALLAX_LAYER_3 = "assets/textures/backgrounds/hyperborea/layer3.png";
-	constexpr const char* PARALLAX_LAYER_4 = "assets/textures/backgrounds/hyperborea/layer4.png";
-	constexpr const char* PARALLAX_LAYER_5 = "assets/textures/backgrounds/hyperborea/layer5.png";
+	constexpr const char* PARALLAX_HYPERBOREA_LAYER_1 = "assets/textures/backgrounds/hyperborea/layer1.png";
+	constexpr const char* PARALLAX_HYPERBOREA_LAYER_2 = "assets/textures/backgrounds/hyperborea/layer2.png";
+	constexpr const char* PARALLAX_HYPERBOREA_LAYER_3 = "assets/textures/backgrounds/hyperborea/layer3.png";
+	constexpr const char* PARALLAX_HYPERBOREA_LAYER_4 = "assets/textures/backgrounds/hyperborea/layer4.png";
+
+	constexpr const char* PARALLAX_AIRSHIP_LAYER_1 = "assets/textures/backgrounds/airship/layer1.png";
+	constexpr const char* PARALLAX_AIRSHIP_LAYER_2 = "assets/textures/backgrounds/airship/layer2.png";
+	constexpr const char* PARALLAX_AIRSHIP_LAYER_3 = "assets/textures/backgrounds/airship/layer3.png";
+	constexpr const char* PARALLAX_AIRSHIP_LAYER_4 = "assets/textures/backgrounds/airship/layer4.png";
 
 	constexpr const char* UI_FONT = "assets/fonts/PressStart2P-Regular.ttf";
 }
