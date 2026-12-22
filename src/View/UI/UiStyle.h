@@ -50,6 +50,11 @@ namespace UiStyle
 	constexpr sf::Vector2f HUD_SLOT_SIZE = { 42.f, 42.f };
 	constexpr sf::Vector2f HUD_COIN_ICON_SIZE = { 26.f, 26.f };
 	constexpr float HUD_SLOT_ICON_PADDING = 5.f;
+	constexpr sf::Vector2f BOSS_HEALTH_BAR_SIZE = { 620.f, 28.f };
+	constexpr float BOSS_HEALTH_BAR_OUTLINE_THICKNESS = 3.f;
+	constexpr sf::Vector2f BOSS_PANEL_PADDING = { 24.f, 16.f };
+	constexpr float BOSS_LABEL_GAP = 14.f;
+	constexpr float BOSS_PANEL_UP_MARGIN = 34.f;
 
 	constexpr unsigned LOGO_FONT_SIZE = 50;
 	constexpr unsigned SUBTITLE_FONT_SIZE = 20;
@@ -96,6 +101,8 @@ namespace UiStyle
 	constexpr sf::Color HEALTH_BAR_FILL_COLOR(163, 44, 36);
 	constexpr sf::Color HEALTH_BAR_HIGHLIGHT_COLOR(205, 75, 65);
 	constexpr sf::Color HEALTH_BAR_OUTLINE_COLOR(92, 61, 36);
+	constexpr sf::Color BOSS_PHASE_TWO_FILL_COLOR(148, 32, 88);
+	constexpr sf::Color BOSS_PHASE_TWO_HIGHLIGHT_COLOR(205, 68, 132);
 
 	constexpr sf::Color HUD_SLOT_FILL_COLOR(12, 6, 3);
 	constexpr sf::Color HUD_SLOT_ACTIVE_FILL_COLOR(48, 36, 14);

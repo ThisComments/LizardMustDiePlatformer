@@ -60,6 +60,7 @@ private:
 	bool m_leapHitApplied;
 	bool m_wasFalling;
 	bool m_hasPlayerHistory;
+	bool m_isEngaged;
 	sf::Vector2f m_lastPlayerPosition;
 	std::mt19937 m_rng;
 
@@ -130,4 +131,5 @@ public:
 	BossAttack GetCurrentAttack() const;
 	int GetComboLength() const;
 	float GetStateTimer() const;
+	bool IsEngaged() const;
 };

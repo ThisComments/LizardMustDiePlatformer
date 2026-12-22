@@ -21,6 +21,8 @@ private:
 	Inventory m_inventory;
 	bool m_interactRequested = false;
 	float m_dropThroughTimer = 0.f;
+	float m_deathTimer = 0.f;
+	bool m_deathStarted = false;
 
 	PlayerFrameActions ProcessInputQueue();
 	void HandleInputEvent(const PlayerInputEvent& event, PlayerFrameActions& actions);
@@ -50,6 +52,7 @@ public:
 	void Update(float dt, EntityContext& context) override;
 	bool IsPendingRemoval() const override;
 	bool IsDroppingThroughPlatforms() const override;
+	bool IsDeathAnimationFinished() const;
 
 	bool AddItem(CollectibleType itemType, const EffectSpec& effect);
 	int GetItemCount(CollectibleType itemType) const;

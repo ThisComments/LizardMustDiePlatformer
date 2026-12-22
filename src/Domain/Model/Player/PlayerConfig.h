@@ -32,6 +32,7 @@ struct PlayerVisualTuning
 	VisualId run = VisualId::None;
 	VisualId jump = VisualId::None;
 	VisualId fall = VisualId::None;
+	VisualId death = VisualId::None;
 };
 
 struct PlayerTuning
@@ -43,6 +44,7 @@ struct PlayerTuning
 	PlayerAbilitySpec ability;
 	PlayerVisualTuning visuals;
 	float dropThroughDuration = 0.3f;
+	float deathDuration = 0.45f;
 };
 
 namespace PlayerConfig
@@ -82,8 +84,10 @@ namespace PlayerConfig
 			.idle = VisualId::HeroIdle,
 			.run = VisualId::HeroRun,
 			.jump = VisualId::HeroJump,
-			.fall = VisualId::HeroFall
+			.fall = VisualId::HeroFall,
+			.death = VisualId::HeroDeath
 		},
-		.dropThroughDuration = 0.3f
+		.dropThroughDuration = 0.3f,
+		.deathDuration = 0.45f
 	};
 }

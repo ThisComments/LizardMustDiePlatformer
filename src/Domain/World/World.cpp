@@ -412,7 +412,7 @@ void World::SyncPlayerStats()
 		m_stats.interactPromptPosition.reset();
 	}
 
-	if (m_boss != nullptr && m_boss->IsAlive())
+	if (m_boss != nullptr && m_boss->IsEngaged())
 	{
 		m_stats.bossActive = true;
 		m_stats.bossHealth = m_boss->GetHealth();
@@ -473,11 +473,13 @@ void World::ReportResult()
 
 	if (!m_player->IsAlive())
 	{
-		m_resultReported = true;
-		m_events.push_back({ WorldEventType::PlayerDefeated, 0 });
+		if (m_player->IsDeathAnimationFinished())
+		{
+			m_resultReported = true;
+			m_events.push_back({ WorldEventType::PlayerDefeated, 0 });
+		}
 	}
-	else if ((m_boss != nullptr && !m_boss->IsAlive()) ||
-		m_player->GetBounds().findIntersection(m_finishZone))
+	else if (m_player->GetBounds().findIntersection(m_finishZone))
 	{
 		m_resultReported = true;
 		m_events.push_back({ WorldEventType::VictoryReached, 0 });

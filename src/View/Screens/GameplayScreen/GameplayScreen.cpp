@@ -78,6 +78,7 @@ GameplayScreen::GameplayScreen(
 		m_hud(
 			resources,
 			m_level.GetObjective(),
+			viewConfig.logicalSize,
 			m_world.GetPlayer().GetAbilitySpec().effect.type
 		),
 		m_introBanner(
@@ -153,6 +154,7 @@ void GameplayScreen::OnResize(const ViewConfig& viewConfig)
 {
 	m_camera.SetViewConfig(viewConfig);
 	m_camera.Update(m_world.GetPlayer().GetPosition());
+	m_hud.SetViewSize(viewConfig.logicalSize);
 	m_introBanner.SetViewSize(viewConfig.logicalSize);
 }
 

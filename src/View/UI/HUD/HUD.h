@@ -80,8 +80,19 @@ private:
 	AbilitySlotWidget m_abilityWidget;
 	AbilitySlotWidget m_dashWidget;
 	AbilitySlotWidget m_healPotionWidget;
+	sf::Vector2f m_viewSize;
+	sf::Vector2f m_bossPanelPosition;
+	sf::Vector2f m_bossPanelSize;
+	bool m_bossBarVisible;
+	sf::RectangleShape m_bossBarBackground;
+	sf::RectangleShape m_bossBarFill;
+	sf::RectangleShape m_bossBarHighlight;
+	sf::Text m_bossNameText;
+	sf::Text m_bossHealthText;
 
 	void InitHealthBar();
+	void InitBossBar();
+	void UpdateBossBarLayout();
 	void InitGoldBox(ResourceManager& resources);
 	void InitObjectiveBox(const std::string& levelObjective);
 	void InitAbilityIcon(ResourceManager& resources, EffectType abilityType);
@@ -90,9 +101,11 @@ public:
 	HUD(
 		ResourceManager& resources,
 		const std::string& levelObjective,
+		const sf::Vector2f& viewSize,
 		EffectType abilityType = EffectType::DamageBoost
 	);
 
+	void SetViewSize(const sf::Vector2f& viewSize);
 	void SetObjective(const std::string& levelObjective);
 	sf::Vector2f GetObjectiveCenter() const;
 	void Update(const WorldStats& stats);

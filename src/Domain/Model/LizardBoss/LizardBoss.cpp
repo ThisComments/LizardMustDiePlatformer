@@ -148,6 +148,7 @@ LizardBoss::LizardBoss(
 		m_leapHitApplied(false),
 		m_wasFalling(false),
 		m_hasPlayerHistory(false),
+		m_isEngaged(false),
 		m_lastPlayerPosition(startPosition),
 		m_rng(seed)
 {
@@ -339,6 +340,11 @@ float LizardBoss::GetStateTimer() const
 	return m_stateTimer;
 }
 
+bool LizardBoss::IsEngaged() const
+{
+	return m_isEngaged;
+}
+
 const BossPhaseTiming& LizardBoss::GetActivePhaseTiming() const
 {
 	return m_phase == BossPhase::First ? m_tuning.phase1Timing : m_tuning.phase2Timing;
@@ -471,6 +477,7 @@ std::optional<BossAttack> LizardBoss::PickComboFollowUp(const EntityContext& con
 
 void LizardBoss::EnterPhaseTransition(EntityContext& context)
 {
+	m_isEngaged = true;
 	m_phaseTransitionDone = true;
 	m_phase = BossPhase::Second;
 	m_bossState = BossState::PhaseTransition;
@@ -1056,6 +1063,11 @@ sf::Vector2f LizardBoss::ComputeAimDirection(
 
 void LizardBoss::UpdateAI(const float dt, EntityContext& context)
 {
+	if (m_bossState == BossState::Idle && m_health < m_maxHealth)
+	{
+		m_isEngaged = true;
+	}
+
 	if (ShouldTriggerPhaseTwo())
 	{
 		EnterPhaseTransition(context);
@@ -1071,6 +1083,7 @@ void LizardBoss::UpdateAI(const float dt, EntityContext& context)
 			const float distance = std::abs(context.playerPosition.x - m_position.x);
 			if (context.isPlayerAlive && distance <= m_tuning.triggerDistance)
 			{
+				m_isEngaged = true;
 				TryEmitAlert(context);
 				if (ShouldEnterChase(context))
 				{

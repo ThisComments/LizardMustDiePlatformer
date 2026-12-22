@@ -1,6 +1,7 @@
 #include "View/UI/HUD/HUD.h"
 
 #include <algorithm>
+#include <cstdint>
 #include <iomanip>
 #include <sstream>
 
@@ -34,6 +35,10 @@ namespace
 	constexpr const char* DEFAULT_ABILITY_TITLE = "НАВЫК";
 	constexpr const char* DASH_ABILITY_TITLE = "РЫВОК";
 	constexpr const char* HEAL_POTION_TITLE = "ЗЕЛЬЕ [V]";
+	constexpr const char* BOSS_NAME_PHASE_ONE = "ЦАРЬ ЯЩЕРОВ";
+	constexpr const char* BOSS_NAME_PHASE_TWO = "ЦАРЬ ЯЩЕРОВ — ЯРОСТЬ";
+	constexpr float BOSS_TITLE_HEIGHT = 20.f;
+	constexpr std::uint8_t BOSS_PHASE_TWO_INDEX = 1;
 
 	void FitSpriteToBounds(
 		sf::Sprite& sprite,
@@ -252,6 +257,7 @@ void HUD::AbilitySlotWidget::Render(sf::RenderTarget& target) const
 HUD::HUD(
 	ResourceManager& resources,
 	const std::string& levelObjective,
+	const sf::Vector2f& viewSize,
 	const EffectType abilityType
 )
 	:	m_panelPosition(ScreenLayout::HudPosition()),
@@ -280,9 +286,22 @@ HUD::HUD(
 			resources.GetFont(AssetPaths::UI_FONT),
 			HEAL_POTION_TITLE,
 			{ m_panelPosition.x + PANEL_INNER_PADDING, m_panelPosition.y + ROW_THREE_OFFSET_Y }
-		)
+		),
+		m_viewSize(viewSize),
+		m_bossPanelPosition(0.f, 0.f),
+		m_bossPanelSize(
+			UiStyle::BOSS_HEALTH_BAR_SIZE.x + UiStyle::BOSS_PANEL_PADDING.x * 2.f,
+			BOSS_TITLE_HEIGHT + UiStyle::BOSS_LABEL_GAP + UiStyle::BOSS_HEALTH_BAR_SIZE.y + UiStyle::BOSS_PANEL_PADDING.y * 2.f
+		),
+		m_bossBarVisible(false),
+		m_bossBarBackground(UiStyle::BOSS_HEALTH_BAR_SIZE),
+		m_bossBarFill(UiStyle::BOSS_HEALTH_BAR_SIZE),
+		m_bossBarHighlight({ UiStyle::BOSS_HEALTH_BAR_SIZE.x, HEALTH_HIGHLIGHT_HEIGHT }),
+		m_bossNameText(resources.GetFont(AssetPaths::UI_FONT), ToSfString(BOSS_NAME_PHASE_ONE), UiStyle::HUD_SMALL_FONT_SIZE),
+		m_bossHealthText(resources.GetFont(AssetPaths::UI_FONT), "", UiStyle::HUD_SMALL_FONT_SIZE)
 {
 	InitHealthBar();
+	InitBossBar();
 	InitGoldBox(resources);
 	InitObjectiveBox(levelObjective);
 	InitAbilityIcon(resources, abilityType);
@@ -313,6 +332,50 @@ void HUD::InitHealthBar()
 	m_healthBarHighlight.setFillColor(UiStyle::HEALTH_BAR_HIGHLIGHT_COLOR);
 
 	m_healthText.setFillColor(UiStyle::TEXT_COLOR);
+}
+
+void HUD::InitBossBar()
+{
+	m_bossBarBackground.setFillColor(UiStyle::HEALTH_BAR_BACKGROUND_COLOR);
+	m_bossBarBackground.setOutlineThickness(-UiStyle::BOSS_HEALTH_BAR_OUTLINE_THICKNESS);
+	m_bossBarBackground.setOutlineColor(UiStyle::HEALTH_BAR_OUTLINE_COLOR);
+	m_bossBarFill.setFillColor(UiStyle::HEALTH_BAR_FILL_COLOR);
+	m_bossBarHighlight.setFillColor(UiStyle::HEALTH_BAR_HIGHLIGHT_COLOR);
+	m_bossNameText.setFillColor(UiStyle::GOLD_TEXT_COLOR);
+	m_bossHealthText.setFillColor(UiStyle::TEXT_COLOR);
+	UpdateBossBarLayout();
+}
+
+void HUD::UpdateBossBarLayout()
+{
+	m_bossPanelPosition = {
+		(m_viewSize.x - m_bossPanelSize.x) / 2.f,
+		UiStyle::BOSS_PANEL_UP_MARGIN
+	};
+
+	const sf::Vector2f barPos = {
+		m_bossPanelPosition.x + UiStyle::BOSS_PANEL_PADDING.x,
+		m_bossPanelPosition.y + UiStyle::BOSS_PANEL_PADDING.y + BOSS_TITLE_HEIGHT + UiStyle::BOSS_LABEL_GAP
+	};
+
+	m_bossBarBackground.setPosition(barPos);
+	m_bossBarFill.setPosition(barPos);
+	m_bossBarHighlight.setPosition(barPos);
+
+	CenterTextAt(
+		m_bossNameText,
+		{
+			m_bossPanelPosition.x + m_bossPanelSize.x / 2.f,
+			m_bossPanelPosition.y + UiStyle::BOSS_PANEL_PADDING.y + BOSS_TITLE_HEIGHT / 2.f
+		}
+	);
+	CenterTextAt(m_bossHealthText, barPos + UiStyle::BOSS_HEALTH_BAR_SIZE / 2.f);
+}
+
+void HUD::SetViewSize(const sf::Vector2f& viewSize)
+{
+	m_viewSize = viewSize;
+	UpdateBossBarLayout();
 }
 
 void HUD::InitGoldBox(ResourceManager& resources)
@@ -425,6 +488,35 @@ void HUD::Update(const WorldStats& stats)
 	m_abilityWidget.UpdateCooldown(stats.abilityCooldown);
 	m_dashWidget.UpdateCooldown(stats.dashCooldown);
 	m_healPotionWidget.UpdateCount(stats.healPotionCount);
+
+	m_bossBarVisible = stats.bossActive && stats.bossMaxHealth > 0;
+	if (!m_bossBarVisible)
+	{
+		return;
+	}
+
+	const int bossMaxHealth = std::max(1, stats.bossMaxHealth);
+	const int bossCurrentHealth = std::clamp(stats.bossHealth, 0, bossMaxHealth);
+	const float bossHealthRatio = static_cast<float>(bossCurrentHealth) / static_cast<float>(bossMaxHealth);
+	const float bossFillWidth = UiStyle::BOSS_HEALTH_BAR_SIZE.x * bossHealthRatio;
+	const bool isPhaseTwo = stats.bossPhase >= BOSS_PHASE_TWO_INDEX;
+
+	m_bossBarFill.setSize({ bossFillWidth, UiStyle::BOSS_HEALTH_BAR_SIZE.y });
+	m_bossBarHighlight.setSize({ bossFillWidth, HEALTH_HIGHLIGHT_HEIGHT });
+	m_bossBarFill.setFillColor(
+		isPhaseTwo ? UiStyle::BOSS_PHASE_TWO_FILL_COLOR : UiStyle::HEALTH_BAR_FILL_COLOR
+	);
+	m_bossBarHighlight.setFillColor(
+		isPhaseTwo ? UiStyle::BOSS_PHASE_TWO_HIGHLIGHT_COLOR : UiStyle::HEALTH_BAR_HIGHLIGHT_COLOR
+	);
+
+	m_bossNameText.setString(
+		ToSfString(isPhaseTwo ? BOSS_NAME_PHASE_TWO : BOSS_NAME_PHASE_ONE)
+	);
+	m_bossHealthText.setString(
+		ToSfString(std::to_string(bossCurrentHealth) + " / " + std::to_string(bossMaxHealth))
+	);
+	UpdateBossBarLayout();
 }
 
 void HUD::Render(sf::RenderTarget& target) const
@@ -446,4 +538,16 @@ void HUD::Render(sf::RenderTarget& target) const
 
 	target.draw(m_objectiveBox);
 	DrawTextWithShadow(target, m_objectiveText, UiStyle::TEXT_SHADOW_COLOR, WIDGET_TEXT_SHADOW_OFFSET);
+
+	if (!m_bossBarVisible)
+	{
+		return;
+	}
+
+	DrawCard(target, m_bossPanelPosition, m_bossPanelSize);
+	DrawTextWithShadow(target, m_bossNameText, UiStyle::TEXT_SHADOW_COLOR, HUD_TEXT_SHADOW_OFFSET);
+	target.draw(m_bossBarBackground);
+	target.draw(m_bossBarFill);
+	target.draw(m_bossBarHighlight);
+	DrawTextWithShadow(target, m_bossHealthText, UiStyle::TEXT_SHADOW_COLOR, HUD_TEXT_SHADOW_OFFSET);
 }

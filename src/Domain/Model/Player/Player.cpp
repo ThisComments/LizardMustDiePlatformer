@@ -51,6 +51,12 @@ void Player::Update(const float dt, EntityContext& context)
 
 	if (!IsAlive())
 	{
+		if (!m_deathStarted)
+		{
+			m_deathStarted = true;
+			m_deathTimer = m_tuning.deathDuration;
+		}
+		m_deathTimer = std::max(0.f, m_deathTimer - dt);
 		m_inputQueue.clear();
 		m_weapon.CancelAttack();
 		StopDash();
@@ -105,6 +111,11 @@ void Player::Update(const float dt, EntityContext& context)
 	ApplyPhysicsStep(dt, context);
 	if (!IsAlive())
 	{
+		if (!m_deathStarted)
+		{
+			m_deathStarted = true;
+			m_deathTimer = m_tuning.deathDuration;
+		}
 		ClearActiveEffects();
 	}
 
@@ -120,6 +131,11 @@ bool Player::IsPendingRemoval() const
 bool Player::IsDroppingThroughPlatforms() const
 {
 	return m_dropThroughTimer > 0.f;
+}
+
+bool Player::IsDeathAnimationFinished() const
+{
+	return m_deathStarted && m_deathTimer <= 0.f;
 }
 
 bool Player::AddItem(const CollectibleType itemType, const EffectSpec& effect)
@@ -445,6 +461,12 @@ void Player::StopDash()
 
 void Player::UpdateVisualState()
 {
+	if (!IsAlive())
+	{
+		m_visualId = m_tuning.visuals.death;
+		return;
+	}
+
 	if (m_state.IsGrounded())
 	{
 		m_visualId = std::abs(m_velocity.x) > m_tuning.movement.moveAnimationThreshold
