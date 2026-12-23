@@ -99,6 +99,11 @@ int GameplayScreen::GetScore() const
 	return m_world.GetStats().score;
 }
 
+float GameplayScreen::GetElapsedTime() const
+{
+	return m_world.GetStats().elapsedTime;
+}
+
 ScreenCommand GameplayScreen::HandleEvent(
 	const sf::Event& event,
 	const sf::RenderWindow&,

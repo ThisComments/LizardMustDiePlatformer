@@ -1,10 +1,12 @@
 #include "View/Screens/ScreenManager/ScreenManager.h"
 
 #include <algorithm>
+#include <optional>
 #include <utility>
 
 #include "Infrastructure/Level/LevelConfig.h"
 #include "Infrastructure/ResourceManager/AssetPaths.h"
+#include "Infrastructure/SaveSystem/SaveSystem.h"
 #include "View/Screens/GameOverScreen/GameOverScreen.h"
 #include "View/Screens/GameplayScreen/GameplayScreen.h"
 #include "View/Screens/HowToPlayScreen/HowToPlayScreen.h"
@@ -13,7 +15,18 @@
 
 namespace
 {
-	constexpr int DEFEAT_SCORE_DIVISOR = 2;
+	const GameplayScreen* FindActiveGameplay(const std::vector<std::unique_ptr<Screen>>& stack)
+	{
+		for (auto it = stack.rbegin(); it != stack.rend(); ++it)
+		{
+			if (const auto* gameplay = dynamic_cast<const GameplayScreen*>(it->get()))
+			{
+				return gameplay;
+			}
+		}
+
+		return nullptr;
+	}
 }
 
 ScreenManager::ScreenManager(
@@ -28,8 +41,8 @@ ScreenManager::ScreenManager(
 		m_font(resources.GetFont(AssetPaths::UI_FONT)),
 		m_viewConfig(ViewLayout::CalculateViewConfig(windowSize)),
 		m_currentLevel(LevelId::Level1),
-		m_levelStartScore(0),
-		m_completedLevelScore(0),
+		m_runScore(0),
+		m_runElapsedTime(0.f),
 		m_exitRequested(false)
 {
 	UpdateUiView();
@@ -104,7 +117,7 @@ bool ScreenManager::IsExitRequested() const
 
 std::unique_ptr<Screen> ScreenManager::CreateMainMenu() const
 {
-	return std::make_unique<MainMenuScreen>(m_font, m_viewConfig.logicalSize);
+	return std::make_unique<MainMenuScreen>(m_font, m_viewConfig.logicalSize, m_paths);
 }
 
 std::unique_ptr<Screen> ScreenManager::CreateGameplay() const
@@ -115,7 +128,7 @@ std::unique_ptr<Screen> ScreenManager::CreateGameplay() const
 		m_paths,
 		m_viewConfig,
 		m_currentLevel,
-		m_levelStartScore
+		0
 	);
 }
 
@@ -137,7 +150,30 @@ std::unique_ptr<Screen> ScreenManager::CreateGameOver(const bool isVictory) cons
 		reason = IsFinalLevel() ? GameOverReason::FinalVictory : GameOverReason::Victory;
 	}
 
-	return std::make_unique<GameOverScreen>(m_font, m_viewConfig.logicalSize, reason, m_audio);
+	int totalScore = m_runScore;
+	float totalElapsedTime = m_runElapsedTime;
+	if (isVictory)
+	{
+		if (const GameplayScreen* gameplay = FindActiveGameplay(m_stack))
+		{
+			totalScore += std::max(0, gameplay->GetScore());
+			totalElapsedTime += std::max(0.f, gameplay->GetElapsedTime());
+		}
+	}
+
+	const SaveData saveData = {
+		LevelConfig::GetLevelNumber(LevelConfig::GetNextLevel(m_currentLevel)),
+		totalScore,
+		totalElapsedTime
+	};
+	return std::make_unique<GameOverScreen>(
+		m_font,
+		m_viewConfig.logicalSize,
+		reason,
+		m_audio,
+		m_paths,
+		saveData
+	);
 }
 
 void ScreenManager::UpdateUiView()
@@ -165,18 +201,38 @@ void ScreenManager::Apply(const ScreenCommand command)
 
 		case ScreenCommand::StartGame:
 			m_currentLevel = LevelId::Level1;
-			m_levelStartScore = 0;
-			m_completedLevelScore = 0;
+			m_runScore = 0;
+			m_runElapsedTime = 0.f;
 			ReplaceAll(CreateGameplay());
 			break;
 
+		case ScreenCommand::LoadSave:
+			if (!m_stack.empty())
+			{
+				if (const auto* mainMenu = dynamic_cast<const MainMenuScreen*>(m_stack.back().get()))
+				{
+					if (const std::optional<SaveData> saveData = mainMenu->GetSelectedSave())
+					{
+						m_currentLevel = LevelConfig::TryGetLevelByNumber(saveData->nextLevel)
+							.value_or(LevelId::Level1);
+						m_runScore = std::max(0, saveData->score);
+						m_runElapsedTime = std::max(0.f, saveData->elapsedTime);
+						ReplaceAll(CreateGameplay());
+					}
+				}
+			}
+			break;
+
 		case ScreenCommand::Restart:
-			m_completedLevelScore = m_levelStartScore;
 			ReplaceAll(CreateGameplay());
 			break;
 
 		case ScreenCommand::NextLvl:
-			m_levelStartScore = m_completedLevelScore;
+			if (const GameplayScreen* gameplay = FindActiveGameplay(m_stack))
+			{
+				m_runScore += std::max(0, gameplay->GetScore());
+				m_runElapsedTime += std::max(0.f, gameplay->GetElapsedTime());
+			}
 			NextLevel();
 			ReplaceAll(CreateGameplay());
 			break;
@@ -196,30 +252,19 @@ void ScreenManager::Apply(const ScreenCommand command)
 
 		case ScreenCommand::ReturnToMenu:
 			m_currentLevel = LevelId::Level1;
-			m_levelStartScore = 0;
-			m_completedLevelScore = 0;
+			m_runScore = 0;
+			m_runElapsedTime = 0.f;
 			ReplaceAll(CreateMainMenu());
 			break;
 
 		case ScreenCommand::Victory:
-			if (!m_stack.empty())
-			{
-				if (const auto* gameplay = dynamic_cast<const GameplayScreen*>(m_stack.back().get()))
-				{
-					m_completedLevelScore = gameplay->GetScore();
-				}
-			}
 			Push(CreateGameOver(true));
 			break;
 
 		case ScreenCommand::Defeat:
-			if (!m_stack.empty())
+			if (const GameplayScreen* gameplay = FindActiveGameplay(m_stack))
 			{
-				if (const auto* gameplay = dynamic_cast<const GameplayScreen*>(m_stack.back().get()))
-				{
-					m_levelStartScore = std::max(0, gameplay->GetScore()) / DEFEAT_SCORE_DIVISOR;
-					m_completedLevelScore = m_levelStartScore;
-				}
+				m_runElapsedTime += std::max(0.f, gameplay->GetElapsedTime());
 			}
 			Push(CreateGameOver(false));
 			break;

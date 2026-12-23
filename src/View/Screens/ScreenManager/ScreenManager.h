@@ -28,8 +28,8 @@ private:
 	sf::View m_uiView;
 	std::vector<std::unique_ptr<Screen>> m_stack;
 	LevelId m_currentLevel;
-	int m_levelStartScore;
-	int m_completedLevelScore;
+	int m_runScore;
+	float m_runElapsedTime;
 	bool m_exitRequested;
 
 	std::unique_ptr<Screen> CreateMainMenu() const;

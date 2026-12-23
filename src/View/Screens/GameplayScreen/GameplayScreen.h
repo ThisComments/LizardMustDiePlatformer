@@ -39,6 +39,7 @@ public:
 	);
 
 	int GetScore() const;
+	float GetElapsedTime() const;
 
 	ScreenCommand HandleEvent(
 		const sf::Event& event,

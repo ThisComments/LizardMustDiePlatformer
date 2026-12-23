@@ -14,5 +14,6 @@ public:
 
 	std::filesystem::path Resolve(const std::filesystem::path& relativePath) const;
 	std::filesystem::path Levels() const;
+	std::filesystem::path Saves() const;
 	std::filesystem::path AudioSettingsFile() const;
 };

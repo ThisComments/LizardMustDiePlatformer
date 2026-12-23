@@ -2,6 +2,7 @@
 
 #include <array>
 #include <cstddef>
+#include <optional>
 
 #include <SFML/Graphics/Color.hpp>
 
@@ -135,6 +136,24 @@ namespace LevelConfig
 	constexpr int GetLevelNumber(const LevelId levelId)
 	{
 		return static_cast<int>(levelId) + 1;
+	}
+
+	constexpr std::optional<LevelId> TryGetLevelByNumber(const int levelNumber)
+	{
+		switch (levelNumber)
+		{
+			case 1:
+				return LevelId::Level1;
+
+			case 2:
+				return LevelId::Level2;
+
+			case 3:
+				return LevelId::Level3;
+
+			default:
+				return std::nullopt;
+		}
 	}
 
 	constexpr bool IsFinalLevel(const LevelId levelId)

@@ -6,6 +6,7 @@ enum class ScreenCommand : std::uint8_t
 {
 	None = 0,
 	StartGame,
+	LoadSave,
 	HowToPlay,
 	Pause,
 	Resume,

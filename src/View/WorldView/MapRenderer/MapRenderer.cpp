@@ -32,7 +32,8 @@ namespace
 		AssetPaths::LIZARD_TECH_BG_TEXTURE,
 		AssetPaths::FLOATING_ICE_SPIKE_TEXTURE,
 		AssetPaths::FRAGILE_TILE_TEXTURE,
-		AssetPaths::FRAGILE_TILE_TEXTURE
+		AssetPaths::ATLANTIS_PLATFORM_TEXTURE,
+		AssetPaths::ATLANTIS_BRICK_TEXTURE
 	};
 
 	const char* ResolveTexturePath(const TileType tileType)

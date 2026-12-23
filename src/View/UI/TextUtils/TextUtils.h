@@ -10,6 +10,7 @@
 #include <SFML/System/Vector2.hpp>
 
 sf::String ToSfString(const std::string& utf8Text);
+std::string FormatRunTime(float elapsedSeconds);
 void CenterTextAt(sf::Text& text, const sf::Vector2f& center);
 void AlignTextLeftCenter(sf::Text& text, const sf::Vector2f& leftCenter);
 void DrawCenteredText(

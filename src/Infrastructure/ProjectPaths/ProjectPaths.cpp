@@ -27,6 +27,11 @@ std::filesystem::path ProjectPaths::Levels() const
 	return m_root / "levels";
 }
 
+std::filesystem::path ProjectPaths::Saves() const
+{
+	return m_root / "save";
+}
+
 std::filesystem::path ProjectPaths::AudioSettingsFile() const
 {
 	return m_root / "settings" / "audio.toml";

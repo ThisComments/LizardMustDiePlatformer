@@ -1,12 +1,41 @@
 #include "View/UI/TextUtils/TextUtils.h"
 
+#include <algorithm>
+#include <iomanip>
+#include <sstream>
+
 #include <SFML/Graphics/RectangleShape.hpp>
 
 #include "View/UI/UiStyle.h"
 
+namespace
+{
+	constexpr int CENTISECONDS_PER_SECOND = 100;
+	constexpr int SECONDS_PER_MINUTE = 60;
+	constexpr int TIME_FIELD_WIDTH = 2;
+}
+
 sf::String ToSfString(const std::string& utf8Text)
 {
 	return sf::String::fromUtf8(utf8Text.begin(), utf8Text.end());
+}
+
+std::string FormatRunTime(const float elapsedSeconds)
+{
+	const float clampedSeconds = std::max(0.f, elapsedSeconds);
+	const long long totalCentiseconds =
+		static_cast<long long>(clampedSeconds * static_cast<float>(CENTISECONDS_PER_SECOND));
+	const long long centiseconds = totalCentiseconds % CENTISECONDS_PER_SECOND;
+	const long long totalSeconds = totalCentiseconds / CENTISECONDS_PER_SECOND;
+	const long long seconds = totalSeconds % SECONDS_PER_MINUTE;
+	const long long minutes = totalSeconds / SECONDS_PER_MINUTE;
+
+	std::ostringstream stream;
+	stream << std::setfill('0')
+		<< std::setw(TIME_FIELD_WIDTH) << minutes << ':'
+		<< std::setw(TIME_FIELD_WIDTH) << seconds << ':'
+		<< std::setw(TIME_FIELD_WIDTH) << centiseconds;
+	return stream.str();
 }
 
 void CenterTextAt(sf::Text& text, const sf::Vector2f& center)

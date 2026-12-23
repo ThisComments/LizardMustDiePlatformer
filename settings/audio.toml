@@ -24,10 +24,6 @@ id = "hyperborea_march-4"
 file = "assets/audio/music/Lastfragment_-РУСЫ-ПРОТИВ-ЯЩЕРОВ-SLAVIC.ogg"
 
 [[music.playlist]]
-id = "hyperborea_march-5"
-file = "assets/audio/music/SKWLKR_-Lastfragment_-РУСЫ-ПРОТИВ-ЯЩЕРОВ-BOYARE.ogg"
-
-[[music.playlist]]
 id = "hyperborea_march-6"
 file = "assets/audio/music/SKWLKR_-РУСЫ-ПРОТИВ-ЯЩЕРОВ-FAB.ogg"
 
@@ -184,3 +180,9 @@ voices = 10
 file = "assets/audio/effects/fragile_tile_step.wav"
 volume = 100
 voices = 10
+
+[sounds.chest_open]
+file = "assets/audio/effects/chest_open.wav"
+volume = 100
+voices = 2
+

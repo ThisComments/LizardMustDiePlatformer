@@ -8,7 +8,7 @@
 
 namespace ScreenLayout
 {
-	constexpr sf::Vector2f MAIN_MENU_CARD_SIZE = { 620.f, 520.f };
+	constexpr sf::Vector2f MAIN_MENU_CARD_SIZE = { 620.f, 608.f };
 	constexpr sf::Vector2f PAUSE_CARD_SIZE = { 620.f, 540.f };
 	constexpr sf::Vector2f GAME_OVER_CARD_SIZE = { 640.f, 520.f };
 	constexpr sf::Vector2f HOW_TO_PLAY_CARD_SIZE = { 820.f, 680.f };
