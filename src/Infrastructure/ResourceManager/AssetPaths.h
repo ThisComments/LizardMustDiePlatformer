@@ -19,6 +19,8 @@ namespace AssetPaths
 	constexpr const char* LIZARD_TECH_BG_TEXTURE = LIZARD_TECH_TEXTURE;
 	constexpr const char* FRAGILE_TILE_TEXTURE = "assets/textures/tiles/fragile_tile.png";
 	constexpr const char* TILE_EXPLOSION_SHEET = "assets/textures/objects/tile_explosion_sheet.png";
+	constexpr const char* ATLANTIS_BRICK_TEXTURE = "assets/textures/tiles/atlantis_brick.png";
+	constexpr const char* ATLANTIS_PLATFORM_TEXTURE = "assets/textures/tiles/atlantis_platform.png";
 
 	constexpr const char* HERO_SHEET = "assets/textures/characters/bogatyr_sheet.png";
 	constexpr const char* HERO_WEAPON_SHEET = "assets/textures/weapons/bardiche_sheet.png";

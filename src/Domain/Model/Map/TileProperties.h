@@ -67,7 +67,7 @@ constexpr int LAVA_CONTACT_DAMAGE = 25;
 constexpr int ICE_SPIKE_CONTACT_DAMAGE = 25;
 
 constexpr MovementModifiers WATER_MOVEMENT_MODIFIERS = { 0.3f, 0.6f, true, false };
-constexpr MovementModifiers LAVA_MOVEMENT_MODIFIERS = { 1.f, 0.4f, false, false };
+constexpr MovementModifiers LAVA_MOVEMENT_MODIFIERS = { 2.f, 0.4f, true, false };
 constexpr sf::Vector2f ICE_SPIKE_KNOCKBACK = { 0.f, -450.f };
 
 inline constexpr std::array<TileProperties, TILE_TYPE_COUNT> TILE_PROPERTIES = { {
@@ -103,12 +103,8 @@ inline constexpr std::array<TileProperties, TILE_TYPE_COUNT> TILE_PROPERTIES = {
 		{},
 		TileFragileProperties{ FRAGILE_TILE_BREAK_DELAY }
 	},
-	{
-		{ TileCollisionType::OneWay, WOOD_PLANKS_FRICTION, DEFAULT_SURFACE_ACCELERATION_SCALE },
-		std::nullopt,
-		{},
-		std::nullopt
-	},
+	{ { TileCollisionType::OneWay, STONE_FRICTION, DEFAULT_SURFACE_ACCELERATION_SCALE }, std::nullopt, {}, std::nullopt },
+	{ { TileCollisionType::Solid, STONE_FRICTION, DEFAULT_SURFACE_ACCELERATION_SCALE }, std::nullopt, {}, std::nullopt },
 } };
 
 inline const TileProperties& GetTileProperties(const TileType tileType)

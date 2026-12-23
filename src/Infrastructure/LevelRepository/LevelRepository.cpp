@@ -48,7 +48,8 @@ namespace
 		{ 't', TileType::LizardTechBg },
 		{ '^', TileType::FloatingIceSpike },
 		{ 'F', TileType::FragileTile },
-		{ '-', TileType::OneWayPlatform },
+		{ '-', TileType::AtlantisPlatform },
+		{ 'A', TileType::AtlantisBrick }
 	} };
 
 	constexpr const char* OBJECTS_SECTION = "[objects]";

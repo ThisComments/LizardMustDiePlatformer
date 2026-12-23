@@ -395,6 +395,7 @@
     'P': { name: 'Доски',         group: 'solid',  color: '#b45309', accent: '#f59e0b' },
     'R': { name: 'Кирпич',        group: 'solid',  color: '#475569', accent: '#64748b' },
     'T': { name: 'Корабль',       group: 'solid',  color: '#0f766e', accent: '#2dd4bf' },
+    'A': { name: 'Кирпич атлантиды', group: 'solid',  color: '#0ec49a', accent: '#2dd4bf' },
     'I': { name: 'Лед',           group: 'solid',  color: '#0284c7', accent: '#7dd3fc' },
     'W': { name: 'Вода',          group: 'liquid', color: '#0369a1', accent: '#38bdf8' },
     'L': { name: 'Лава',          group: 'liquid', color: '#dc2626', accent: '#fb923c' },
@@ -1089,6 +1090,14 @@ spitter 34 7 32 37`;
 
       case 'T':
         c.strokeStyle = '#14b8a6';
+        c.lineWidth = 1;
+        c.strokeRect(px + 1, py + 1, s - 2, s - 2);
+        c.fillStyle = 'rgba(45, 212, 191, 0.35)';
+        c.fillRect(px + s * 0.25, py + s * 0.25, s * 0.5, s * 0.18);
+        break;
+
+      case 'A':
+        c.strokeStyle = '#0be39b';
         c.lineWidth = 1;
         c.strokeRect(px + 1, py + 1, s - 2, s - 2);
         c.fillStyle = 'rgba(45, 212, 191, 0.35)';
