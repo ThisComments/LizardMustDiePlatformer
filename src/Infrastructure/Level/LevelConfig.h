@@ -69,6 +69,21 @@ namespace LevelConfig
 		.parallaxLayerCount = 4
 	};
 
+	constexpr LevelSpec BOSS_LEVEL_SPEC = {
+		.id = LevelId::Level1,
+		.mapFile = "boss_level.txt",
+		.title = "ГИПЕРБОРЕЯ",
+		.objective = "ЦЕЛЬ: ДОЙТИ ДО ДИРИЖАБЛЯ",
+		.gravity = 1800.f,
+		.audio = {
+			.playMusic = true,
+			.playlistTracks = {},
+			.playlistTrackCount = 0,
+			.loopedSfx = nullptr
+		},
+		.background = HYPERBOREA_BACKGROUND
+	};
+
 	constexpr LevelSpec LEVEL_1_SPEC = {
 		.id = LevelId::Level1,
 		.mapFile = "level1_hyperborea.txt",
@@ -126,6 +141,9 @@ namespace LevelConfig
 
 			case LevelId::Level3:
 				return LEVEL_3_SPEC;
+
+			case LevelId::BossLevel:
+				return BOSS_LEVEL_SPEC;
 		}
 
 		return LEVEL_1_SPEC;
@@ -151,9 +169,11 @@ namespace LevelConfig
 			case 3:
 				return LevelId::Level3;
 
-			default:
-				return std::nullopt;
+			case 4:
+				return LevelId::BossLevel;
 		}
+
+		return std::nullopt;
 	}
 
 	constexpr bool IsFinalLevel(const LevelId levelId)
@@ -172,6 +192,9 @@ namespace LevelConfig
 				return LevelId::Level3;
 
 			case LevelId::Level3:
+				return LevelId::Level1;
+
+			case LevelId::BossLevel:
 				return LevelId::Level1;
 		}
 

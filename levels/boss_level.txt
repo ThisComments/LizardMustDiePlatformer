@@ -50,7 +50,7 @@ X...............................................................................
 TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT
 [objects]
 player 6 48
-boss 25 48 19 73
+boss 25 48 1 99
 finish 95 43 4 6
 heal_potion 14 44
 heal_potion 44 37
