@@ -6,5 +6,5 @@ draw_scale = 1
 [animations.idle]
 first_frame = 0
 frame_count = 4
-fps = 6.0
+fps = 6
 loop = true

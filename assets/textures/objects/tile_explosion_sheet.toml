@@ -1,0 +1,10 @@
+frame_size = [32, 32]
+columns = 4
+origin = [0.5, 0.5]
+draw_scale = 2
+
+[animations.idle]
+first_frame = 0
+frame_count = 4
+fps = 10
+loop = false

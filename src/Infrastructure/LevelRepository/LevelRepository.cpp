@@ -1,13 +1,16 @@
 #include "Infrastructure/LevelRepository/LevelRepository.h"
 
+#include <array>
 #include <fstream>
 #include <optional>
 #include <sstream>
 #include <stdexcept>
+#include <string>
 #include <system_error>
+#include <utility>
 #include <vector>
 
-#include "Model/Map/TileProperties.h"
+#include "Domain/Model/Map/TileProperties.h"
 
 namespace
 {
@@ -17,7 +20,17 @@ namespace
 		TileType type;
 	};
 
-	constexpr TileSymbol TILE_SYMBOLS[] = {
+	struct ParsedTileGrid
+	{
+		std::vector<TileType> tiles;
+		std::vector<TileType> backgroundTiles;
+		std::vector<std::string> objectLines;
+		std::vector<int> objectLineNumbers;
+		int width = 0;
+		int height = 0;
+	};
+
+	constexpr std::array<TileSymbol, TILE_TYPE_COUNT> TILE_SYMBOLS = { {
 		{ '.', TileType::Empty },
 		{ 'G', TileType::Ground },
 		{ 'S', TileType::Stone },
@@ -34,7 +47,10 @@ namespace
 		{ 'w', TileType::WoodWindow },
 		{ 't', TileType::LizardTechBg },
 		{ '^', TileType::FloatingIceSpike },
-	};
+		{ 'F', TileType::FragileTile },
+		{ '-', TileType::AtlantisPlatform },
+		{ 'A', TileType::AtlantisBrick }
+	} };
 
 	constexpr const char* OBJECTS_SECTION = "[objects]";
 
@@ -54,15 +70,15 @@ namespace
 	{
 		if (name == "coin")
 		{
-			return COLLECTIBLE_COIN;
-		}
-		if (name == "gem")
-		{
-			return COLLECTIBLE_GEM;
+			return CollectibleType::Coin;
 		}
 		if (name == "speed_potion")
 		{
-			return COLLECTIBLE_SPEED_POTION;
+			return CollectibleType::SpeedPotion;
+		}
+		if (name == "heal_potion")
+		{
+			return CollectibleType::HealPotion;
 		}
 		return std::nullopt;
 	}
@@ -71,11 +87,15 @@ namespace
 	{
 		if (name == "spearman")
 		{
-			return ET_SPEARMAN;
+			return EnemyType::Spearman;
 		}
 		if (name == "spitter")
 		{
-			return ET_SPITTER;
+			return EnemyType::Spitter;
+		}
+		if (name == "boss")
+		{
+			return EnemyType::Boss;
 		}
 		return std::nullopt;
 	}
@@ -184,75 +204,23 @@ namespace
 			}
 		}
 	}
-}
 
-LevelData LevelRepository::Load(const std::filesystem::path& levelFile) const
-{
-	std::error_code error;
-	if (!std::filesystem::exists(levelFile, error))
+	void AppendTileRow(
+		ParsedTileGrid& grid,
+		const std::string& line,
+		const std::string& sourceName,
+		const int lineNumber
+	)
 	{
-		throw std::runtime_error("Level file does not exist: " + levelFile.string());
-	}
-
-	if (!std::filesystem::is_regular_file(levelFile, error))
-	{
-		throw std::runtime_error("Level path is not a regular file: " + levelFile.string());
-	}
-
-	std::ifstream file(levelFile);
-	if (!file)
-	{
-		throw std::runtime_error("Cannot open level file: " + levelFile.string());
-	}
-
-	return Parse(file, levelFile.string());
-}
-
-LevelData LevelRepository::Parse(std::istream& stream, const std::string& sourceName) const
-{
-	std::vector<TileType> tiles;
-	std::vector<TileType> backgroundTiles;
-	std::vector<std::string> objectLines;
-	std::vector<int> objectLineNumbers;
-	int width = 0;
-	int height = 0;
-	int lineNumber = 0;
-	bool inObjects = false;
-	std::string line;
-
-	while (std::getline(stream, line))
-	{
-		++lineNumber;
-		if (!line.empty() && line.back() == '\r')
+		if (grid.width == 0)
 		{
-			line.pop_back();
+			grid.width = static_cast<int>(line.size());
 		}
-		if (line.empty())
-		{
-			continue;
-		}
-
-		if (line == OBJECTS_SECTION)
-		{
-			inObjects = true;
-			continue;
-		}
-		if (inObjects)
-		{
-			objectLines.push_back(line);
-			objectLineNumbers.push_back(lineNumber);
-			continue;
-		}
-
-		if (width == 0)
-		{
-			width = static_cast<int>(line.size());
-		}
-		else if (static_cast<int>(line.size()) != width)
+		else if (static_cast<int>(line.size()) != grid.width)
 		{
 			throw std::runtime_error(
 				Location(sourceName, lineNumber) + "row has " +
-				std::to_string(line.size()) + " tiles, expected " + std::to_string(width)
+				std::to_string(line.size()) + " tiles, expected " + std::to_string(grid.width)
 			);
 		}
 
@@ -267,152 +235,215 @@ LevelData LevelRepository::Parse(std::istream& stream, const std::string& source
 				);
 			}
 
-			if (GetTileProperties(*type).visual.isBackground)
+			if (GetTileProperties(*type).collision.type == TileCollisionType::Background)
 			{
-				tiles.push_back(TileType::Empty);
-				backgroundTiles.push_back(*type);
+				grid.tiles.push_back(TileType::Empty);
+				grid.backgroundTiles.push_back(*type);
 			}
 			else
 			{
-				tiles.push_back(*type);
-				backgroundTiles.push_back(TileType::Empty);
+				grid.tiles.push_back(*type);
+				grid.backgroundTiles.push_back(TileType::Empty);
 			}
 		}
-		++height;
+		++grid.height;
 	}
 
-	if (height == 0)
+	ParsedTileGrid ParseTileGrid(std::istream& stream, const std::string& sourceName)
 	{
-		throw std::runtime_error("Level file is empty: " + sourceName);
+		ParsedTileGrid grid;
+		int lineNumber = 0;
+		bool inObjects = false;
+		std::string line;
+
+		while (std::getline(stream, line))
+		{
+			++lineNumber;
+			if (!line.empty() && line.back() == '\r')
+			{
+				line.pop_back();
+			}
+			if (line.empty())
+			{
+				continue;
+			}
+
+			if (line == OBJECTS_SECTION)
+			{
+				inObjects = true;
+				continue;
+			}
+			if (inObjects)
+			{
+				grid.objectLines.push_back(line);
+				grid.objectLineNumbers.push_back(lineNumber);
+				continue;
+			}
+
+			AppendTileRow(grid, line, sourceName, lineNumber);
+		}
+
+		if (grid.height == 0)
+		{
+			throw std::runtime_error("Level file is empty: " + sourceName);
+		}
+
+		return grid;
 	}
 
-	CellCoordinates playerSpawn = { 0, 0 };
-	TileZone finishZone;
-	std::vector<CollectibleSpawn> collectibles;
-	std::vector<EnemySpawn> enemies;
-	bool hasPlayerSpawn = false;
-	bool hasFinishZone = false;
-
-	for (std::size_t i = 0; i < objectLines.size(); ++i)
+	void ParseBackgroundDirective(
+		std::istringstream& lineStream,
+		ParsedTileGrid& grid,
+		const std::string& sourceName,
+		const int lineNumber
+	)
 	{
-		std::istringstream lineStream(objectLines[i]);
-		std::string typeName;
-		if (!(lineStream >> typeName) || typeName[0] == '#')
-		{
-			continue;
-		}
-
-		if (typeName == "player")
-		{
-			playerSpawn = ParseCellCoordinates(
-				lineStream,
-				width,
-				height,
-				sourceName,
-				objectLineNumbers[i]
-			);
-			hasPlayerSpawn = true;
-			continue;
-		}
-
-		if (typeName == "finish")
-		{
-			finishZone = ParseTileZone(
-				lineStream,
-				width,
-				height,
-				sourceName,
-				objectLineNumbers[i],
-				"expected 'finish <col> <row> <width> <height>'"
-			);
-			hasFinishZone = true;
-			continue;
-		}
-
-		if (typeName == "bg")
-		{
-			std::string symbolToken;
-			if (!(lineStream >> symbolToken) || symbolToken.size() != 1)
-			{
-				throw std::runtime_error(
-					Location(sourceName, objectLineNumbers[i]) +
-					"expected 'bg <symbol> <col> <row> <width> <height>'"
-				);
-			}
-
-			const std::optional<TileType> bgType = FindTileType(symbolToken[0]);
-			if (!bgType ||
-				(*bgType != TileType::Empty && !GetTileProperties(*bgType).visual.isBackground))
-			{
-				throw std::runtime_error(
-					Location(sourceName, objectLineNumbers[i]) +
-					"invalid background tile '" + symbolToken + "'"
-				);
-			}
-
-			const TileZone zone = ParseTileZone(
-				lineStream,
-				width,
-				height,
-				sourceName,
-				objectLineNumbers[i],
-				"expected 'bg <symbol> <col> <row> <width> <height>'"
-			);
-			FillTileRect(backgroundTiles, width, zone, *bgType);
-			continue;
-		}
-
-		if (const std::optional<EnemyType> enemyType = FindEnemyType(typeName))
-		{
-			enemies.push_back(
-				ParseEnemySpawn(
-					*enemyType,
-					lineStream,
-					width,
-					height,
-					sourceName,
-					objectLineNumbers[i]
-				)
-			);
-			continue;
-		}
-
-		const std::optional<CollectibleType> type = FindCollectibleType(typeName);
-		if (!type)
+		std::string symbolToken;
+		if (!(lineStream >> symbolToken) || symbolToken.size() != 1)
 		{
 			throw std::runtime_error(
-				Location(sourceName, objectLineNumbers[i]) +
-				"unknown object type '" + typeName + "'"
+				Location(sourceName, lineNumber) +
+				"expected 'bg <symbol> <col> <row> <width> <height>'"
 			);
 		}
 
-		const CellCoordinates cell = ParseCellCoordinates(
+		const std::optional<TileType> bgType = FindTileType(symbolToken[0]);
+		if (!bgType ||
+			(*bgType != TileType::Empty && GetTileProperties(*bgType).collision.type != TileCollisionType::Background))
+		{
+			throw std::runtime_error(
+				Location(sourceName, lineNumber) +
+				"invalid background tile '" + symbolToken + "'"
+			);
+		}
+
+		const TileZone zone = ParseTileZone(
 			lineStream,
-			width,
-			height,
+			grid.width,
+			grid.height,
 			sourceName,
-			objectLineNumbers[i]
+			lineNumber,
+			"expected 'bg <symbol> <col> <row> <width> <height>'"
 		);
-		collectibles.push_back({ *type, cell.col, cell.row });
+		FillTileRect(grid.backgroundTiles, grid.width, zone, *bgType);
 	}
 
-	if (!hasPlayerSpawn)
+	LevelData ParseObjectsSection(ParsedTileGrid& grid, const std::string& sourceName)
 	{
-		throw std::runtime_error(sourceName + ": missing 'player <col> <row>' in [objects]");
+		CellCoordinates playerSpawn = { 0, 0 };
+		TileZone finishZone;
+		std::vector<CollectibleSpawn> collectibles;
+		std::vector<ChestSpawn> chests;
+		std::vector<EnemySpawn> enemies;
+		bool hasPlayerSpawn = false;
+		bool hasFinishZone = false;
+
+		for (std::size_t i = 0; i < grid.objectLines.size(); ++i)
+		{
+			std::istringstream lineStream(grid.objectLines[i]);
+			std::string typeName;
+			if (!(lineStream >> typeName) || typeName[0] == '#')
+			{
+				continue;
+			}
+
+			const int lineNum = grid.objectLineNumbers[i];
+			if (typeName == "player")
+			{
+				playerSpawn = ParseCellCoordinates(lineStream, grid.width, grid.height, sourceName, lineNum);
+				hasPlayerSpawn = true;
+			}
+			else if (typeName == "finish")
+			{
+				finishZone = ParseTileZone(
+					lineStream,
+					grid.width,
+					grid.height,
+					sourceName,
+					lineNum,
+					"expected 'finish <col> <row> <width> <height>'"
+				);
+				hasFinishZone = true;
+			}
+			else if (typeName == "bg")
+			{
+				ParseBackgroundDirective(lineStream, grid, sourceName, lineNum);
+			}
+			else if (typeName == "chest")
+			{
+				const CellCoordinates cell =
+					ParseCellCoordinates(lineStream, grid.width, grid.height, sourceName, lineNum);
+				chests.push_back({ cell.col, cell.row });
+			}
+			else if (const std::optional<EnemyType> enemyType = FindEnemyType(typeName))
+			{
+				enemies.push_back(
+					ParseEnemySpawn(*enemyType, lineStream, grid.width, grid.height, sourceName, lineNum)
+				);
+			}
+			else if (const std::optional<CollectibleType> type = FindCollectibleType(typeName))
+			{
+				const CellCoordinates cell =
+					ParseCellCoordinates(lineStream, grid.width, grid.height, sourceName, lineNum);
+				collectibles.push_back({ *type, cell.col, cell.row });
+			}
+			else
+			{
+				throw std::runtime_error(
+					Location(sourceName, lineNum) + "unknown object type '" + typeName + "'"
+				);
+			}
+		}
+
+		if (!hasPlayerSpawn)
+		{
+			throw std::runtime_error(sourceName + ": missing 'player <col> <row>' in [objects]");
+		}
+		if (!hasFinishZone)
+		{
+			throw std::runtime_error(
+				sourceName + ": missing 'finish <col> <row> <width> <height>' in [objects]"
+			);
+		}
+
+		return LevelData{
+			Map(grid.width, grid.height, std::move(grid.tiles), std::move(grid.backgroundTiles)),
+			playerSpawn,
+			finishZone,
+			std::move(collectibles),
+			std::move(chests),
+			std::move(enemies)
+		};
 	}
 
-	if (!hasFinishZone)
+	LevelData Parse(std::istream& stream, const std::string& sourceName)
 	{
-		throw std::runtime_error(
-			sourceName + ": missing 'finish <col> <row> <width> <height>' in [objects]"
-		);
+		ParsedTileGrid grid = ParseTileGrid(stream, sourceName);
+		return ParseObjectsSection(grid, sourceName);
 	}
+}
 
-	return LevelData{
-		Map(width, height, std::move(tiles), std::move(backgroundTiles)),
-		playerSpawn,
-		finishZone,
-		std::move(collectibles),
-		std::move(enemies)
-	};
+namespace LevelRepository
+{
+	LevelData Load(const std::filesystem::path& levelFile)
+	{
+		std::error_code error;
+		if (!std::filesystem::exists(levelFile, error))
+		{
+			throw std::runtime_error("Level file does not exist: " + levelFile.string());
+		}
+
+		if (!std::filesystem::is_regular_file(levelFile, error))
+		{
+			throw std::runtime_error("Level path is not a regular file: " + levelFile.string());
+		}
+
+		std::ifstream file(levelFile);
+		if (!file)
+		{
+			throw std::runtime_error("Cannot open level file: " + levelFile.string());
+		}
+
+		return Parse(file, levelFile.string());
+	}
 }

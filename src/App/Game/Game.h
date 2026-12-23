@@ -3,10 +3,10 @@
 #include <SFML/Graphics/RenderWindow.hpp>
 #include <SFML/System/Clock.hpp>
 
-#include "Audio/AudioManager.h"
-#include "Resources/ProjectPaths.h"
-#include "Resources/ResourceManager.h"
-#include "Screens/ScreenManager/ScreenManager.h"
+#include "Infrastructure/AudioManager/AudioManager.h"
+#include "Infrastructure/ProjectPaths/ProjectPaths.h"
+#include "Infrastructure/ResourceManager/ResourceManager.h"
+#include "View/Screens/ScreenManager/ScreenManager.h"
 
 class Game
 {
@@ -19,11 +19,11 @@ private:
 	ScreenManager m_screenManager;
 
 	void ProcessEvents();
-	void Update(float deltaTime);
+	void Update(float dt);
 	void Render();
 
 public:
-	Game(ProjectPaths paths);
+	explicit Game(ProjectPaths paths);
 
 	void Run();
 };

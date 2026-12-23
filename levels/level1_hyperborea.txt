@@ -2,11 +2,11 @@ X........................................................................TTTTTTT
 X..........................................................................TTTTTTTTTTTTTTTTTTTTTT........................................................................TTTTTTTTTTTTTTttttttttttttttttttttttttttttttttTTTT...............................TTTTTTTTTTTTTTTTTTTTTTTTTTT......................X
 X............................................................................TTTTTTTTTTTTTTTTTT...............................................................................TTTTTTTTTttttttttttttttttttttttttttttttttTTTT.................................TTTTTTTTTTTTTTTTTTTTTTT........................X
 X........................................................NNNNNNNNNNNN...........................................................................................................TTTTTTTTTttttttttttttttttttttttttttttttTTT....................................TTTTTTTTTTTTTTTTTTT..........................X
-X.......................................................NRRRRRRRRRRRRN...............................................................................................................TTTTTTTTTttttttttttttttttttttttttTTTT......................................TTTTTTTTTTTTTTT............................X
-X......................................................NRRrrrrrrrrrrRRN.................................NNNNNNNNNNNNNN..................................................................TTTTTTTTTTTTTTTttttttTTTTTTTTTTTT..................................................................................X
-X...................NNNNNNNNNN.........................RRRrrrrrrrrrrRRR................................NrrrrrrrrrrrrrrN......................................................................TTTTTTTTTTTTTttTTTTTTTTTTTTT..................................................................................X
-X..................NPPPPPPPPPPN..........................RrrPPPPPPrrR^^...............................NrrrrrrrrrrrrrrrrN...................................................................................................................................................................................X
-X.................NPbbbbbbbbbbPN.........................RrrrrrrrrrrR^^..............................NrrrPPPPPPPPPPPPrrrN...........................................................................................................................................................TTTTTTTTTTTTTT.........X
+X.......................................................NRRRRRRRRRRRRN..................................NNNNNNNNNNNNNN...............................................................TTTTTTTTTttttttttttttttttttttttttTTTT......................................TTTTTTTTTTTTTTT............................X
+X......................................................NRRrrrrrrrrrrRRN................................NRRRRRRRRRRRRRRN.................................................................TTTTTTTTTTTTTTTttttttTTTTTTTTTTTT..................................................................................X
+X...................NNNNNNNNNN.........................RRRrrrrrrrrrrRRR...............................NRrrrrrrrrrrrrrrRN.....................................................................TTTTTTTTTTTTTttTTTTTTTTTTTTT..................................................................................X
+X..................NPPPPPPPPPPN..........................RrrPPPPPPrrR^^..............................NRrrrrrrrrrrrrrrrrRN..................................................................................................................................................................................X
+X.................NPbbbbbbbbbbPN.........................RrrrrrrrrrrR^^..............................RrrrPPPPPPPPPPPPrrrR...........................................................................................................................................................TTTTTTTTTTTTTT.........X
 X................NPbbbbbbbbbbbbPN...................^^^..RrrrrrrrrrrR.^..............................Rrrrrrrrrrrrrrrrrrrr...................TTTTTTTTTTTT.............................................TTTTTTTTT........................NNNNNNNN......................................TttttttttttttT.........X
 X...............NPbbbbPPPPPPbbbbPN.......................RRRRwwwwRRRR................................Rrrrrrrrrrrrrrrrrrrr...................TttttttttttT.............................................................................RRRRRRRRRN..........TTTTTTTTTT.................TttttttttttttT.........X
 X.............NNPbbbbbbbbbbbbbbbbPNN.....................RrrrrrrrrrrR................................RrrPPPPwwwwwwPPPPrrR...................TttttttttttT....................................TTTTTTT.................................rrrrrrrrrrRN.........TttttttttT.................TttttttttttttT.........X
@@ -30,27 +30,26 @@ X..SSSSSGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGN...IIIIIIIIII.............
 X..SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSN...SSSSSSSSSS.....IIIIIIIIIIII....RRRRRRRRR....RrrPPPPwwwwwwPPPPrrR..........TTTTT....GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG......................tttttttttttT...........Rrrrrrrrr....rrrrrrR.....TTT.PPPbbbPPP..................PP......PP........PP..X
 X..Sbbbbbbbb^^^bbbbbbbSSSSSSbbbbbbbbbbbbbbbbbb^^bbbbSN..................SSSSSSSSSSSS....SSSSSSSSS....RrrrrrrrrrrrrrrrrrrR...................SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS..........NNNNNNNN....tttttttttttT....TTTTTT.Rrrrrrrrrr...rrrrrrR.........PbbbbbPPP.................PPP......PP........PP..X
 X.rSbbbbbbbbbbbbbbbbbbSSSSSSbbbbbbbbbbbbbbbbbbbbbbbbSN.................................SrrrrrrrrS....RrrrrrrrrrrrrrrrrrrR..TTTT.............Srrr^^rrrrrrrrrrrrrSrrrrrr^^^rrrrrrS......................TTTTTTTTTTTT...........rrrPPPPwww...PPPPrrR.........PbbbbbPPP................PPPP......PP.......PPP..X
-X.rSbbbbbbbbbbbbbbbbbbSSSSSSbbbbbbbbbbbbbbbbbbbbbbbbSN.........IIIIII..................SrrrrrrrrS....RRRRRRrrrrrrrrRRRRRR...................SrrrrrrrrrrrrrrrrrrSrrrrrrrrrrrrrrrS.^^^.........................................rrrrrrrrrrr...rrrrrR.........PbbPPPPPP...............PPPPP......PP......PPPP..X
-X.rSbbPPPPPPPPPPPPPPbbSSSSSSbbPPPPPPPPPPPPPPPPPPPPbbSN.................................SrrrrrrrrS....SrrrrrrrrrrrrrrrrrrS........TTTTTT.....SrrPPPPPPPPPPPPPPrrSrrrrrrrrrrrrrrrS.............................................RrrrrrrrrrrrrrrrrrrR.SSS.....bbbbbPPbb..............PPPPPPPPPP..PP.....PPPPP..X
-XrrSbbbbbbbbbbbbbbbbbbSSSSSSbbbbbbbbbbbbbbbbbbbbbbbbSN......^^^.........IIIIII.........SrrPPPPrrS....SrrrrrrrrrrrrrrrrrrS...................rrrrrrrrrrrrrrrrrrrSrrrPPPPPPPPrrrrr......NNNNNNNN..................TTTTTT.......SSSSrrrrrrrrrrrSSSSS.........bbbbbPPbb.............PPPbbbbbbbPP.PP....PPP^PP..X
-XrrSbbbbbbbbbbbbbbbbbbPPPPPPbbbbbbbbbbbbbbbbbbbbbbbbSN.................................rrrrrrrrrS....SrrPPPPrrrrrrPPPPrrS.................rrrrrrrrrrrrrrrrrrrrrSrrrrrrrrrrrrrrrrrr...........................................SrrrrrrrrrrrrrrrrrrS.........PPPPPPPPP............PPPPbbbbbbbPP.PP...PPP^^PP..X
-XrrSWWWWWWWWWWWWWWWWWWrrrrrrWWWWWWWWWWWWWWWWWWWWWWWWSN...WWWWWWWWWWWWWWWWWWWWWWWWWW....rrrrrrrrrS....Srrrrrrrrrrrrrrrrrrr.............rrrrrrSWWWWWWWWWWWWWWWWWWSWWWWWWWWWWWWWWWSrrrrrr.......................................rrrrrrrrrrrrrrrrrrrS.....SSSNNNNNNNNNNN...........PPPPbbbbbbbPP.PP..PPP^^.PP..X
-SrrSWWWWWWWWWWWWWWWWWWrrrrrrWWWWWWWWWWWWWWWWWWWWWWWWSN...WWWWWWWWWWWWWWWWWWWWWWWWWW.IIISrrrrrrrrS^^..Srrrrrrrrrrrrrrrrrrr........rrrrrrrrrrrSWWWWWWWWWWWWWWWWWWSWWWWWWWWWWWWWWWSrrrrrrrr....NNNNNNN...................TTTTT..rrrrrrrrrrrrrrrrrrrS........GGGGGGGGGGG...........PPPPbbb.wbbPP.PP.PPP..^.PP..X
-SrrSSSSSSSSSSSSSSSSSSSrrrrrrSSSSSSSSSSSSSSSSSSSSSSSSSS...WWWWWWWWWWWWWWWWWWWWWWWWWW.SSSSSSSSSSSSS....SSSSSrrrrrrrrrrSSSSS....rrrrrrrrrrrrrrrSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSrrrrrrrrr....................................SSSSrrrrrrrrrrrSSSSS........SSSSSSSSSSS............PPP.....bbPP.PPPPP.....PP..X
-Srrr^^rrr^^rrrrrrrrrrrrrrrrrrrrrrrrrr^^rrrrrrrrr^^rrrr...WWWWWWWWWWWWWWWWWWWWWWWWWW..................SLLLLLLLLLLLLLLLLLLS...rrLLLLLLLLLLLLrrrrr^^^rrrrrrrrr^^^^^^rrrrrrrr^^^^rrrrrrNNNNNNNN..................................SLLLLLLLLLLLLLLLLLLS...............................PPP....bbbPP.PPPP......PP..X
-Srrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr...SSSSSSSSSSSSSSSSSSSSSSSSSS..................SLLLLLLLLLLLLLLLLLLSrrrrrLLLLLLLLLLLLrrrrrrrrrrrrrrrrrr^^^rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr.....................TTTTT.....SLLLLLLLLLLLLLLLLLLS.SSSS..........................Pbbb.....bb..PPP.......PP..X
-SrrrrrrrrrrrrIIIIIIIIIIIIIIIIIIIIIrrrrrrrrrrrrrrrrrrrr...............................................SSSSSSSSSSSSSSSSSSSSrrrSSSSSSSSSSSSSSSrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................SSSSSSSSSSSSSSSSSSSS................................bbbb.....b..PP........PP..X
-SrrWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW.................................LLLLLLLLLL....SSSSSSSSSSSSSSSSSSSSrrSSSSSSSSSSSSSSSSSrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr............................SSSSSSSSSSSSSSSSSSSS.................................PPPPPPPPP..PP........PP..X
+X.rSbbbbbbbbbbbbbbbbbbSSSSSSbbbbbbbbbbbbbbbbbbbbbbbbSNr........IIIIII..................SrrrrrrrrS....RRRRRRrrrrrrrrRRRRRR...................SrrrrrrrrrrrrrrrrrrSrrrrrrrrrrrrrrrS.^^^.........................................rrrrrrrrrrr...rrrrrR.........PbbPPPPPP...............PPPPP......PP......PPPP..X
+X.rSbbPPPPPPPPPPPPPPbbSSSSSSbbPPPPPPPPPPPPPPPPPPPPbbSNr................................SrrrrrrrrS....SrrrrrrrrrrrrrrrrrrS........TTTTTT.....SrrPPPPPPPPPPPPPPrrSrrrrrrrrrrrrrrrS.............................................RrrrrrrrrrrrrrrrrrrR.SSS.....bbbbbPPbb..............PPPPPPPPPP..PP.....PPPPP..X
+XrrSbbbbbbbbbbbbbbbbbbSSSSSSbbbbbbbbbbbbbbbbbbbbbbbbSNrr....^^^.........IIIIII.........SrrPPPPrrS....SrrrrrrrrrrrrrrrrrrS...................rrrrrrrrrrrrrrrrrrrSrrrPPPPPPPPrrrrr......NNNNNNNN..................TTTTTT.......SSSSrrrrrrrrrrrSSSSS.........bbbbbPPbb.............PPPbbbbbbbPP.PP....PPP^PP..X
+XrrSbbbbbbbbbbbbbbbbbbPPPPPPbbbbbbbbbbbbbbbbbbbbbbbbSNrrr..............................rrrrrrrrrS....SrrPPPPrrrrrrPPPPrrS.................rrrrrrrrrrrrrrrrrrrrrSrrrrrrrrrrrrrrrrrr...........................................SrrrrrrrrrrrrrrrrrrS.........PPPPPPPPP............PPPPbbbbbbbPP.PP...PPP^^PP..X
+XrrSWWWWWWWWWWWWWWWWWWrrrrrrWWWWWWWWWWWWWWWWWWWWWWWWSNrrrWWWWWWWWWWWWWWWWWWWWWWWWWW....rrrrrrrrrS....Srrrrrrrrrrrrrrrrrrr.............rrrrrrSWWWWWWWWWWWWWWWWWWSWWWWWWWWWWWWWWWSrrrrrr.......................................rrrrrrrrrrrrrrrrrrrS.....SSSNNNNNNNNNNN^..........PPPPbbbbbbbPP.PP..PPP^^.PP..X
+SrrSWWWWWWWWWWWWWWWWWWrrrrrrWWWWWWWWWWWWWWWWWWWWWWWWSNrrrWWWWWWWWWWWWWWWWWWWWWWWWWW.IIISrrrrrrrrS^^..Srrrrrrrrrrrrrrrrrrr........rrrrrrrrrrrSWWWWWWWWWWWWWWWWWWSWWWWWWWWWWWWWWWSrrrrrrrr....NNNNNNN...................TTTTT..rrrrrrrrrrrrrrrrrrrS......^^GGGGGGGGGGG^^.........PPPPbbb.wbbPP.PP.PPP..^.PP..X
+SrrSSSSSSSSSSSSSSSSSSSrrrrrrSSSSSSSSSSSSSSSSSSSSSSSSSSrrrWWWWWWWWWWWWWWWWWWWWWWWWWW.SSSSSSSSSSSSS....SSSSSrrrrrrrrrrSSSSS....rrrrrrrrrrrrrrrSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSrrrrrrrrr....................................SSSSrrrrrrrrrrrSSSSS.......^SSSSSSSSSSS^...........PPP.....bbPP.PPPPP.....PP..X
+Srrr^^rrr^^rrrrrrrrrrrrrrrrrrrrrrrrrr^^rrrrrrrrr^^rrrrrrrWWWWWWWWWWWWWWWWWWWWWWWWWW..................SLLLLLLLLLLLLLLLLLLS...rrrrrrrrrrrrrrrrrrr^^^rrrrrrrrr^^^^^^rrrrrrrr^^^^rrrrrrNNNNNNNN..................................SLLLLLLLLLLLLLLLLLLS.......^.......................PPP....bbbPP.PPPP......PP..X
+SrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrSSSSSSSSSSSSSSSSSSSSSSSSSS..................SLLLLLLLLLLLLLLLLLLSrrrrrLLLLLLLLLLLrrrrrrrrrrrrrrrrrrr^^^rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr.....................TTTTT.....SLLLLLLLLLLLLLLLLLLS.SSSS..........................Pbbb.....bb..PPP.......PP..X
+SrrrrrrrrrrrrIIIIIIIIIIIIIIIIIIIIIrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................SSSSSSSSSSSSSSSSSSSSrrrSSLLLLLLLLLLLSSrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................SSSSSSSSSSSSSSSSSSSS................................bbbb.....b.^PP........PP..X
+SrrWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr.LLLLLLLLLL....SSSSSSSSSSSSSSSSSSSSrrSSSSSSSSSSSSSSSSSrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr............................SSSSSSSSSSSSSSSSSSSS.................................PPPPPPPPP^^PP........PP..X
 SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSrrrSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSrrSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS
 [objects]
-player 4 11
+player 4 13
 finish 180 0 10 4
 bg b 4 36 18 2
 bg b 28 36 24 2
 bg r 3 42 51 1
 bg r 141 36 18 2
 bg r 102 39 18 2
-bg r 126 39 12 2
 bg r 222 39 18 2
 bg r 160 36 15 2
 bg t 180 0 34 1
@@ -65,6 +64,7 @@ bg r 166 31 3 1
 bg r 143 39 3 1
 bg r 169 39 4 1
 bg r 155 39 6 2
+bg b 57 36 26 4
 coin 12 25
 coin 20 23
 coin 24 23
@@ -132,50 +132,25 @@ coin 266 40
 coin 223 36
 coin 222 19
 coin 224 13
-gem 22 8
-gem 46 35
-gem 62 11
-gem 72 33
-gem 94 26
-gem 108 3
-gem 108 33
-gem 145 7
-gem 145 21
-gem 148 34
-gem 152 34
-gem 153 31
-gem 188 19
-gem 190 19
-gem 193 19
-gem 166 24
-gem 201 28
-gem 204 27
-gem 172 13
-gem 201 7
-gem 199 40
-gem 216 35
-gem 226 23
-gem 236 11
-gem 191 2
-gem 193 2
-gem 195 2
-gem 197 2
-gem 206 2
-gem 208 2
-gem 210 2
-gem 212 2
-gem 252 11
-gem 255 11
-gem 265 23
-gem 271 23
-gem 252 26
-gem 243 24
-gem 247 27
-gem 243 38
-gem 250 40
-gem 256 40
-speed_potion 6 13
-speed_potion 181 26
+coin 270 24
+coin 266 24
+chest 30 27
+chest 280 41
+chest 153 32
+chest 207 30
+chest 269 26
+chest 212 4
+chest 209 4
+heal_potion 28 12
+heal_potion 92 21
+heal_potion 63 6
+heal_potion 143 26
+heal_potion 166 24
+heal_potion 237 37
+heal_potion 195 22
+heal_potion 116 28
+heal_potion 255 13
+heal_potion 254 25
 spearman 12 32 6 19
 spearman 36 32 30 49
 spearman 24 18 19 30
@@ -187,54 +162,41 @@ spearman 147 13 140 150
 spearman 144 23 140 150
 spearman 148 23 140 150
 spearman 77 19 72 82
-spearman 144 42 140 148
-spearman 150 42 146 154
+spearman 145 42 141 149
 spearman 154 42 150 158
+spearman 165 42 161 169
 spearman 133 28 131 135
 spearman 124 30 123 126
 spearman 132 19 129 134
-spearman 124 16 123 126
 spearman 163 27 159 167
-spearman 168 27 164 172
 spearman 173 27 169 175
-spearman 166 27 162 170
-spearman 185 22 183 186
-spearman 189 22 187 190
-spearman 187 22 183 191
+spearman 167 27 163 171
 spearman 192 22 188 195
 spearman 199 30 198 201
 spearman 202 30 198 206
 spearman 205 30 203 208
 spearman 45 27 41 48
-spearman 201 8 197 205
-spearman 191 10 188 194
-spearman 184 13 182 186
+spearman 201 8 198 204
+spearman 191 10 189 193
+spearman 184 13 182 185
 spearman 186 42 182 190
 spearman 192 42 188 196
-spearman 202 42 201 202
+spearman 202 42 201 206
 spearman 199 42 195 203
 spearman 208 42 204 212
 spearman 190 4 190 191
-spearman 191 4 191 192
-spearman 192 4 192 193
-spearman 193 4 193 194
+spearman 193 4 192 193
 spearman 194 4 194 195
-spearman 195 4 195 196
-spearman 196 4 196 197
-spearman 197 4 197 198
+spearman 197 4 196 197
 spearman 205 4 205 206
-spearman 206 4 206 207
-spearman 207 4 207 208
-spearman 208 4 208 209
+spearman 208 4 207 208
 spearman 209 4 209 210
-spearman 210 4 210 211
-spearman 211 4 211 212
-spearman 212 4 212 213
+spearman 212 4 211 212
 spearman 224 15 222 225
 spearman 231 12 227 235
 spearman 225 18 224 227
-spearman 233 8 230 237
-spearman 204 14 201 209
+spearman 233 8 230 235
+spearman 204 14 202 208
 spearman 255 31 253 255
 spearman 248 42 244 252
 spearman 254 42 250 258
@@ -247,17 +209,15 @@ spearman 234 12 230 236
 spearman 249 13 249 254
 spearman 257 13 252 257
 spearman 250 9 250 255
-spearman 235 8 235 237
+spearman 235 8 234 237
 spearman 253 25 253 255
 spearman 252 34 252 254
 spearman 224 24 224 227
 spearman 234 24 234 236
 spearman 236 24 235 236
-spearman 225 24 225 226
 spearman 227 30 224 227
 spearman 225 30 225 226
 spearman 237 30 234 237
-spearman 235 30 235 236
 spearman 279 12 277 283
 spearman 286 12 282 288
 spitter 141 23 140 150
@@ -268,35 +228,27 @@ spitter 115 10 114 117
 spitter 92 28 88 96
 spitter 106 22 104 107
 spitter 115 22 114 117
-spitter 117 28 114 117
 spitter 105 28 104 107
-spitter 144 8 140 145
+spitter 142 8 140 145
 spitter 150 8 146 151
-spitter 163 21 163 163
-spitter 164 21 164 164
-spitter 194 22 194 194
-spitter 191 22 191 191
-spitter 170 19 170 170
-spitter 172 19 170 173
+spitter 167 21 167 167
+spitter 187 22 184 190
+spitter 172 19 170 175
 spitter 214 3 214 214
-spitter 212 4 212 212
-spitter 209 4 209 209
-spitter 207 4 207 207
-spitter 191 4 191 191
-spitter 194 4 194 194
-spitter 197 4 197 197
-spitter 236 15 236 236
+spitter 208 4 207 209
+spitter 191 4 190 192
+spitter 195 4 194 196
 spitter 235 18 235 235
 spitter 236 21 236 236
 spitter 230 8 230 230
 spitter 267 26 267 267
 spitter 256 22 256 256
-spitter 233 12 233 233
 spitter 236 12 236 236
 spitter 256 9 256 256
 spitter 258 9 258 258
 spitter 257 28 256 257
 spitter 253 19 253 254
 spitter 239 33 237 239
-spitter 223 33 223 225
+spitter 222 33 222 224
 spitter 282 12 278 286
+spitter 190 17 188 194

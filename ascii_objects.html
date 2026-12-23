@@ -2,7 +2,7 @@
 <html lang="ru" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>TileForge - Редактор ASCII-карт и объектов</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -42,7 +42,6 @@
       user-select: none;
       -webkit-user-select: none;
     }
-    /* Custom thin scrollbars */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #111620; }
     ::-webkit-scrollbar-thumb { background: #2d3a52; border-radius: 9999px; }
@@ -79,7 +78,6 @@
 
   <!-- ==================== ВЕРХНЯЯ ПАНЕЛЬ ==================== -->
   <header class="flex items-center justify-between gap-2 px-3 py-1.5 bg-surface-900 border-b border-slate-800 shrink-0 flex-wrap">
-    <!-- Логотип и основные действия -->
     <div class="flex items-center gap-2">
       <div class="flex items-center gap-2 pr-2 border-r border-slate-800">
         <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-blue-500 to-teal-400 flex items-center justify-center shadow-md">
@@ -116,7 +114,6 @@
       </div>
     </div>
 
-    <!-- Живые счетчики статистики -->
     <div class="flex items-center gap-2 px-2.5 py-1 rounded-lg bg-surface-950/70 border border-slate-800 text-[11px] font-mono">
       <span class="text-slate-400" title="Размер карты">Карта: <strong id="statSize" class="text-slate-100">0×0</strong></span>
       <span class="text-slate-700">|</span>
@@ -126,10 +123,10 @@
       </span>
       <span class="text-slate-700 hidden sm:inline">|</span>
       <span class="text-amber-400 hidden sm:inline" title="Монеты">Монеты: <strong id="statCoins" class="text-amber-300">0</strong></span>
-      <span class="text-purple-400 hidden sm:inline" title="Самоцветы">Гемы: <strong id="statGems" class="text-purple-300">0</strong></span>
+      <span class="text-orange-400 hidden sm:inline" title="Сундуки">Сундуки: <strong id="statChests" class="text-orange-300">0</strong></span>
+      <span class="text-emerald-400 hidden sm:inline" title="Зелья (хил + скорость)">Зелья: <strong id="statPotions" class="text-emerald-300">0</strong></span>
     </div>
 
-    <!-- Переключатели видимости слоев -->
     <div class="flex items-center gap-1 flex-wrap">
       <button data-layer="grid" class="layer-toggle active px-2 py-1 rounded-md border border-slate-700 bg-surface-800 text-[11px] transition" title="Показать/скрыть сетку">Сетка</button>
       <button data-layer="chars" class="layer-toggle px-2 py-1 rounded-md border border-slate-700 bg-surface-800 text-[11px] transition" title="Показать/скрыть символы ASCII на тайлах">ASCII</button>
@@ -144,7 +141,6 @@
 
     <!-- ЛЕВАЯ ПАНЕЛЬ: Инструменты и Палитры -->
     <aside class="w-60 lg:w-64 bg-surface-900 border-r border-slate-800 flex flex-col shrink-0 overflow-hidden">
-      <!-- Инструменты -->
       <div class="p-2.5 border-b border-slate-800">
         <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-2">Инструменты</div>
         <div class="grid grid-cols-5 gap-1">
@@ -171,9 +167,7 @@
         </div>
       </div>
 
-      <!-- Прокручиваемая палитра тайлов и объектов -->
       <div class="flex-1 overflow-y-auto p-2.5 space-y-3">
-        <!-- Палитра тайлов -->
         <div>
           <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Тайлы: Твердые</div>
           <div id="paletteSolid" class="grid grid-cols-2 gap-1"></div>
@@ -191,7 +185,6 @@
           <div id="paletteBg" class="grid grid-cols-2 gap-1"></div>
         </div>
 
-        <!-- Палитра объектов -->
         <div class="pt-2 border-t border-slate-800">
           <div class="flex items-center justify-between mb-1.5">
             <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Объекты</span>
@@ -199,13 +192,13 @@
           </div>
           <div id="paletteObjects" class="grid grid-cols-2 gap-1"></div>
 
-          <!-- Настройка символа для нового BG-прямоугольника -->
           <div id="bgCharPicker" class="hidden mt-2 p-2 rounded-lg bg-surface-850 border border-slate-700/80">
             <div class="text-[10px] text-slate-400 mb-1">Символ для нового <code class="text-blue-300">bg</code>:</div>
             <div class="flex items-center gap-1">
               <button data-bgchar="b" class="bgchar-btn px-2 py-0.5 rounded bg-blue-600 text-white font-mono text-xs">b</button>
               <button data-bgchar="r" class="bgchar-btn px-2 py-0.5 rounded bg-surface-700 text-slate-300 font-mono text-xs">r</button>
               <button data-bgchar="w" class="bgchar-btn px-2 py-0.5 rounded bg-surface-700 text-slate-300 font-mono text-xs">w</button>
+              <button data-bgchar="t" class="bgchar-btn px-2 py-0.5 rounded bg-surface-700 text-slate-300 font-mono text-xs">t</button>
               <input id="customBgChar" type="text" maxlength="1" value="b" class="w-8 px-1.5 py-0.5 rounded bg-surface-950 border border-slate-700 text-center font-mono text-xs text-slate-100 focus:outline-none focus:border-blue-500" title="Произвольный символ">
             </div>
           </div>
@@ -218,7 +211,6 @@
       <div id="canvasContainer" class="flex-1 relative overflow-hidden">
         <canvas id="mapCanvas"></canvas>
 
-        <!-- Плавающие кнопки масштаба -->
         <div class="absolute bottom-3 right-3 flex items-center gap-1 bg-surface-900/90 backdrop-blur border border-slate-700/80 rounded-lg p-1 shadow-lg">
           <button id="btnZoomOut" class="w-7 h-7 flex items-center justify-center rounded hover:bg-surface-700 text-slate-200 font-bold" title="Уменьшить">−</button>
           <button id="btnZoomReset" class="px-2 h-7 flex items-center justify-center rounded hover:bg-surface-700 text-slate-300 font-mono text-[11px]" title="Сбросить масштаб">100%</button>
@@ -228,7 +220,6 @@
         </div>
       </div>
 
-      <!-- Нижний статус-бар -->
       <footer class="h-7 px-3 bg-surface-900 border-t border-slate-800 flex items-center justify-between text-[11px] text-slate-400 shrink-0">
         <div class="flex items-center gap-3 font-mono">
           <span>Курсор: <strong id="statusCoords" class="text-slate-100">X: -, Y: -</strong></span>
@@ -243,7 +234,6 @@
 
     <!-- ПРАВАЯ ПАНЕЛЬ: Инспектор и Список объектов -->
     <aside class="w-64 lg:w-72 bg-surface-900 border-l border-slate-800 flex flex-col shrink-0 overflow-hidden">
-      <!-- Инспектор выделенного объекта -->
       <div class="p-3 border-b border-slate-800 bg-surface-850/50">
         <div class="flex items-center justify-between mb-2">
           <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Инспектор объекта</span>
@@ -264,7 +254,6 @@
             </label>
           </div>
 
-          <!-- Поля патруля (для spearman / spitter) -->
           <div id="inspectorPatrol" class="hidden grid grid-cols-2 gap-2">
             <label class="block">
               <span class="text-[10px] text-slate-400">Патруль minX</span>
@@ -276,7 +265,6 @@
             </label>
           </div>
 
-          <!-- Поля прямоугольника (для finish / bg) -->
           <div id="inspectorSize" class="hidden grid grid-cols-2 gap-2">
             <label class="block">
               <span class="text-[10px] text-slate-400">Ширина (W)</span>
@@ -288,7 +276,6 @@
             </label>
           </div>
 
-          <!-- Символ для bg -->
           <div id="inspectorBgChar" class="hidden">
             <label class="block">
               <span class="text-[10px] text-slate-400">Символ фона (char)</span>
@@ -303,7 +290,6 @@
         </div>
       </div>
 
-      <!-- Список объектов с фильтром -->
       <div class="flex-1 flex flex-col min-h-0 p-2.5">
         <div class="flex items-center justify-between mb-1.5">
           <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Объекты на карте</span>
@@ -392,7 +378,6 @@
     </div>
   </div>
 
-  <!-- Всплывающее уведомление (Toast) -->
   <div id="toast" class="fixed bottom-10 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-lg bg-slate-800 border border-slate-600 text-slate-100 text-xs font-medium shadow-xl opacity-0 pointer-events-none transition-opacity duration-200"></div>
 
 <script>
@@ -403,36 +388,40 @@
    * 1. КОНФИГУРАЦИЯ ТАЙЛОВ И ОБЪЕКТОВ
    * ========================================================================= */
   const TILE_DEFS = {
-    'X': { name: 'Граница',      group: 'solid',  color: '#7f1d1d', accent: '#ef4444' },
-    'S': { name: 'Земля/Камень', group: 'solid',  color: '#5c5248', accent: '#786b5e' },
-    'G': { name: 'Трава',        group: 'solid',  color: '#5c5248', accent: '#22c55e' },
-    'N': { name: 'Снег/Крыша',   group: 'solid',  color: '#cbd5e1', accent: '#f0f9ff' },
-    'P': { name: 'Доски',        group: 'solid',  color: '#b45309', accent: '#f59e0b' },
-    'R': { name: 'Кирпич',       group: 'solid',  color: '#475569', accent: '#64748b' },
-    'T': { name: 'Корабль',      group: 'solid',  color: '#0f766e', accent: '#2dd4bf' },
-    'I': { name: 'Лед',          group: 'solid',  color: '#0284c7', accent: '#7dd3fc' },
-    'W': { name: 'Вода',         group: 'liquid', color: '#0369a1', accent: '#38bdf8' },
-    'L': { name: 'Лава',         group: 'liquid', color: '#dc2626', accent: '#fb923c' },
-    '^': { name: 'Ледяной шип',  group: 'hazard', color: '#0e7490', accent: '#7dd3fc' },
-    't': { name: 'Фон: корабль', group: 'bg',     color: '#0f766e', accent: '#2dd4bf' },
-    'b': { name: 'Фон: изба',    group: 'bg',     color: '#3f291c', accent: '#63412d' },
-    'r': { name: 'Фон: камень',  group: 'bg',     color: '#2b3445', accent: '#475569' },
-    'w': { name: 'Фон: окно',    group: 'bg',     color: '#38bdf8', accent: '#e0f2fe' },
-    '.': { name: 'Воздух',       group: 'bg',     color: '#0d1321', accent: '#1e293b' },
+    'X': { name: 'Граница',       group: 'solid',  color: '#7f1d1d', accent: '#ef4444' },
+    'S': { name: 'Земля/Камень',  group: 'solid',  color: '#5c5248', accent: '#786b5e' },
+    'G': { name: 'Трава',         group: 'solid',  color: '#5c5248', accent: '#22c55e' },
+    'N': { name: 'Снег/Крыша',    group: 'solid',  color: '#cbd5e1', accent: '#f0f9ff' },
+    'P': { name: 'Доски',         group: 'solid',  color: '#b45309', accent: '#f59e0b' },
+    'R': { name: 'Кирпич',        group: 'solid',  color: '#475569', accent: '#64748b' },
+    'T': { name: 'Корабль',       group: 'solid',  color: '#0f766e', accent: '#2dd4bf' },
+    'A': { name: 'Кирпич атлантиды', group: 'solid',  color: '#0ec49a', accent: '#2dd4bf' },
+    'I': { name: 'Лед',           group: 'solid',  color: '#0284c7', accent: '#7dd3fc' },
+    'W': { name: 'Вода',          group: 'liquid', color: '#0369a1', accent: '#38bdf8' },
+    'L': { name: 'Лава',          group: 'liquid', color: '#dc2626', accent: '#fb923c' },
+    '^': { name: 'Ледяной шип',   group: 'hazard', color: '#0e7490', accent: '#7dd3fc' },
+    'F': { name: 'Хрупкий тайл',  group: 'hazard', color: '#78350f', accent: '#f59e0b' },
+    '-': { name: 'One-way платформа', group: 'solid', color: '#92400e', accent: '#fde68a' },
+    't': { name: 'Фон: корабль',  group: 'bg',     color: '#0f766e', accent: '#2dd4bf' },
+    'b': { name: 'Фон: изба',     group: 'bg',     color: '#3f291c', accent: '#63412d' },
+    'r': { name: 'Фон: камень',   group: 'bg',     color: '#2b3445', accent: '#475569' },
+    'w': { name: 'Фон: окно',     group: 'bg',     color: '#38bdf8', accent: '#e0f2fe' },
+    '.': { name: 'Воздух',        group: 'bg',     color: '#0d1321', accent: '#1e293b' },
   };
 
   const OBJECT_DEFS = {
-    player:       { name: 'Игрок',      color: '#38bdf8', category: 'zones',   badge: 'P' },
-    finish:       { name: 'Финиш',      color: '#22c55e', category: 'zones',   badge: 'F' },
-    bg:           { name: 'Фон (bg)',   color: '#94a3b8', category: 'zones',   badge: 'BG' },
-    coin:         { name: 'Монета',     color: '#facc15', category: 'loot',    badge: '●' },
-    gem:          { name: 'Самоцвет',   color: '#c084fc', category: 'loot',    badge: '◆' },
-    speed_potion: { name: 'Зелье',      color: '#4ade80', category: 'loot',    badge: '⚗' },
-    spearman:     { name: 'Копейщик',   color: '#f43f5e', category: 'enemies', badge: '⚔' },
-    spitter:      { name: 'Плеватель',  color: '#a3e635', category: 'enemies', badge: '☣' },
+    player:       { name: 'Игрок',        color: '#38bdf8', category: 'zones',   badge: 'P' },
+    finish:       { name: 'Финиш',        color: '#22c55e', category: 'zones',   badge: 'F' },
+    bg:           { name: 'Фон (bg)',     color: '#94a3b8', category: 'zones',   badge: 'BG' },
+    coin:         { name: 'Монета',       color: '#facc15', category: 'loot',    badge: '●' },
+    chest:        { name: 'Сундук',       color: '#f59e0b', category: 'loot',    badge: '⛃' },
+    heal_potion:  { name: 'Зелье хила',   color: '#f87171', category: 'loot',    badge: '+' },
+    speed_potion: { name: 'Зелье скор.',  color: '#4ade80', category: 'loot',    badge: '⚗' },
+    spearman:     { name: 'Копейщик',     color: '#f43f5e', category: 'enemies', badge: '⚔' },
+    spitter:      { name: 'Плеватель',    color: '#a3e635', category: 'enemies', badge: '☣' },
+    boss:         { name: 'БОСС',         color: '#a855f7', category: 'enemies', badge: '☠' },
   };
 
-  /* Стартовая демонстрационная карта в зимнем стиле */
   const DEMO_MAP = `X..............................................X
 X............................TTTTTTTTTTTTTT....X
 X..............................TTTTTTTTTT......X
@@ -443,12 +432,12 @@ X........NPbbbbbbbbPN..........................X
 X........PbbbbbbbbbbP...........IIIIII.........X
 X........PbbPPwwPPbbP..........................X
 X........PbbbbbbbbbbP..........................X
-X........PbbbbbbbbbbP....IIII..................X
+X........PbbbbbbbbbbP....FFFF..................X
 X...NNN..PPPPwwwwPPPP............NNNNNNNN......X
 X...GGN..PbbbbbbbbbbP...........NPPPPPPPPN.....X
 X...SGN..PbbbbbbbbbbP...........PbbbbbbbbP.....X
-X...SGN..PbbPPPPPPbbP...........PbbwwwwbbP.....X
-X..SSGN..bbbbbbbbbbbb...........PbbbbbbbbP.....X
+X...SGN..bbbPPPPPPbbb...........PbbwwwwbbP.....X
+X..SSGN..bbbbbbbbbbbb...........bbbbbbbbbb.....X
 X..SSGNNNPbbbbbbbbbbPNNNNN......bbbbbbbbbb.....X
 X..SSGGGGGGGGGGGGGGGGGGGGN......GGGGGGGGGGNNNNNX
 X..SSSSSSSSSSSSSSSSSSSSSSN......SSSSSSSSSSSSSSSX
@@ -456,7 +445,7 @@ X..SbbbbbbbbbbbbbbbbbbbbSN......SrrrrrrrrrrrrrrX
 X..SbbbbbbPPPPPPPPbbbbbbSN......SrrPPPPPPPPrrrrX
 X..SWWWWWWWWWWWWWWWWWWWWSN.WWWW.SrrrrrrrrrrrrrrX
 X..SSSSSSSSSSSSSSSSSSSSSSSSSSSS.SLLLLLLLLLrrrrrX
-XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+X..XXXXXXXXXXXXXXXXXXXXXXXXXXXX.XXXXXXXXXXXXXXXX
 [objects]
 player 4 10
 finish 43 13 3 4
@@ -464,10 +453,11 @@ bg b 4 21 20 1
 bg r 33 22 9 1
 coin 12 10
 coin 16 10
-gem 14 6
 coin 27 8
 coin 35 6
 coin 37 15
+chest 14 16
+heal_potion 14 6
 speed_potion 7 15
 spearman 14 16 10 21
 spearman 37 16 32 42
@@ -484,7 +474,7 @@ spitter 34 7 32 37`;
     unknownObjectLines: [],
     nextObjId: 1,
 
-    tool: 'brush', // 'brush' | 'rect' | 'fill' | 'eyedropper' | 'select' | 'place_object'
+    tool: 'brush',
     selectedTile: 'S',
     selectedObjectType: 'spearman',
     defaultBgChar: 'b',
@@ -507,7 +497,6 @@ spitter 34 7 32 37`;
 
     hover: { x: -1, y: -1, inside: false },
 
-    // Интерактивные состояния мыши
     isSpaceDown: false,
     isPanning: false,
     panStart: { x: 0, y: 0, camX: 0, camY: 0 },
@@ -516,11 +505,10 @@ spitter 34 7 32 37`;
     paintTile: '.',
     paintChanged: false,
 
-    rectDrag: null, // { startX, startY, endX, endY, tile }
-    placeDrag: null, // { type, startX, startY, endX, endY }
-    objDrag: null, // { objId, mode: 'move'|'patrolMin'|'patrolMax'|'resizeBR', offsetX, offsetY, changed }
+    rectDrag: null,
+    placeDrag: null,
+    objDrag: null,
 
-    // Undo / Redo
     history: [],
     historyIndex: -1,
     maxHistory: 60,
@@ -538,7 +526,8 @@ spitter 34 7 32 37`;
   const elStatSpearmen = document.getElementById('statSpearmen');
   const elStatSpitters = document.getElementById('statSpitters');
   const elStatCoins = document.getElementById('statCoins');
-  const elStatGems = document.getElementById('statGems');
+  const elStatChests = document.getElementById('statChests');
+  const elStatPotions = document.getElementById('statPotions');
 
   const elStatusCoords = document.getElementById('statusCoords');
   const elStatusTile = document.getElementById('statusTile');
@@ -548,7 +537,6 @@ spitter 34 7 32 37`;
   const btnUndo = document.getElementById('btnUndo');
   const btnRedo = document.getElementById('btnRedo');
 
-  // Инспектор
   const elInspectorEmpty = document.getElementById('inspectorEmpty');
   const elInspectorForm = document.getElementById('inspectorForm');
   const elInspectorTypeBadge = document.getElementById('inspectorTypeBadge');
@@ -565,7 +553,6 @@ spitter 34 7 32 37`;
   const elObjectList = document.getElementById('objectList');
   const elObjListCount = document.getElementById('objListCount');
 
-  // Модалки
   const modalIE = document.getElementById('modalImportExport');
   const ieTextarea = document.getElementById('ieTextarea');
   const modalResize = document.getElementById('modalResize');
@@ -696,9 +683,9 @@ spitter 34 7 32 37`;
           x: parseInt(parts[2], 10) || 0, y: parseInt(parts[3], 10) || 0,
           w: Math.max(1, parseInt(parts[4], 10) || 1), h: Math.max(1, parseInt(parts[5], 10) || 1),
         });
-      } else if ((type === 'coin' || type === 'gem' || type === 'speed_potion') && parts.length >= 3) {
+      } else if ((type === 'coin' || type === 'chest' || type === 'heal_potion' || type === 'speed_potion') && parts.length >= 3) {
         objects.push({ id: nextId++, type, x: parseInt(parts[1], 10) || 0, y: parseInt(parts[2], 10) || 0 });
-      } else if ((type === 'spearman' || type === 'spitter') && parts.length >= 5) {
+      } else if ((type === 'spearman' || type === 'spitter' || type === 'boss') && parts.length >= 5) {
         const x = parseInt(parts[1], 10) || 0;
         const y = parseInt(parts[2], 10) || 0;
         let minX = parseInt(parts[3], 10);
@@ -725,18 +712,17 @@ spitter 34 7 32 37`;
     const gridStr = state.grid.map(r => r.join('')).join('\n');
     const objLines = [];
 
-    // Аккуратная группировка при экспорте: player, finish, bg, loot, spearman, spitter, unknown
-    const order = ['player', 'finish', 'bg', 'coin', 'gem', 'speed_potion', 'spearman', 'spitter'];
+    const order = ['player', 'finish', 'bg', 'coin', 'chest', 'heal_potion', 'speed_potion', 'spearman', 'spitter', 'boss'];
     const sorted = [...state.objects].sort((a, b) => order.indexOf(a.type) - order.indexOf(b.type));
 
     for (const o of sorted) {
-      if (o.type === 'player' || o.type === 'coin' || o.type === 'gem' || o.type === 'speed_potion') {
+      if (o.type === 'player' || o.type === 'coin' || o.type === 'chest' || o.type === 'heal_potion' || o.type === 'speed_potion') {
         objLines.push(`${o.type} ${o.x} ${o.y}`);
       } else if (o.type === 'finish') {
         objLines.push(`finish ${o.x} ${o.y} ${o.w} ${o.h}`);
       } else if (o.type === 'bg') {
         objLines.push(`bg ${o.char || 'b'} ${o.x} ${o.y} ${o.w} ${o.h}`);
-      } else if (o.type === 'spearman' || o.type === 'spitter') {
+      } else if (o.type === 'spearman' || o.type === 'spitter' || o.type === 'boss') {
         objLines.push(`${o.type} ${o.x} ${o.y} ${o.minX} ${o.maxX}`);
       }
     }
@@ -853,18 +839,21 @@ spitter 34 7 32 37`;
    * ========================================================================= */
   function updateStats() {
     elStatSize.textContent = `${state.width}×${state.height}`;
-    let spearmen = 0, spitters = 0, coins = 0, gems = 0;
+    let spearmen = 0, spitters = 0, bosses = 0, coins = 0, chests = 0, potions = 0;
     for (const o of state.objects) {
       if (o.type === 'spearman') spearmen++;
       else if (o.type === 'spitter') spitters++;
+      else if (o.type === 'boss') bosses++;
       else if (o.type === 'coin') coins++;
-      else if (o.type === 'gem') gems++;
+      else if (o.type === 'chest') chests++;
+      else if (o.type === 'heal_potion' || o.type === 'speed_potion') potions++;
     }
-    elStatEnemies.textContent = spearmen + spitters;
+    elStatEnemies.textContent = spearmen + spitters + bosses;
     elStatSpearmen.textContent = spearmen;
     elStatSpitters.textContent = spitters;
     elStatCoins.textContent = coins;
-    elStatGems.textContent = gems;
+    elStatChests.textContent = chests;
+    elStatPotions.textContent = potions;
   }
 
   function updateInspector() {
@@ -887,7 +876,7 @@ spitter 34 7 32 37`;
     inpX.value = obj.x;
     inpY.value = obj.y;
 
-    const isEnemy = obj.type === 'spearman' || obj.type === 'spitter';
+    const isEnemy = obj.type === 'spearman' || obj.type === 'spitter' || obj.type === 'boss';
     const isRect = obj.type === 'finish' || obj.type === 'bg';
 
     elInspectorPatrol.classList.toggle('hidden', !isEnemy);
@@ -926,7 +915,7 @@ spitter 34 7 32 37`;
       }`;
 
       let extra = `${o.x}, ${o.y}`;
-      if (o.type === 'spearman' || o.type === 'spitter') extra = `${o.x},${o.y} [${o.minX}..${o.maxX}]`;
+      if (o.type === 'spearman' || o.type === 'spitter' || o.type === 'boss') extra = `${o.x},${o.y} [${o.minX}..${o.maxX}]`;
       else if (o.type === 'finish') extra = `${o.x},${o.y} (${o.w}×${o.h})`;
       else if (o.type === 'bg') extra = `'${o.char}' ${o.x},${o.y} (${o.w}×${o.h})`;
 
@@ -978,14 +967,6 @@ spitter 34 7 32 37`;
     };
   }
 
-  function worldToScreen(wx, wy) {
-    const ts = state.camera.tileSize;
-    return {
-      x: state.camera.x + wx * ts,
-      y: state.camera.y + wy * ts,
-    };
-  }
-
   function fitMapToView() {
     const rect = canvasContainer.getBoundingClientRect();
     if (!state.width || !state.height || rect.width <= 0) return;
@@ -1033,7 +1014,6 @@ spitter 34 7 32 37`;
 
     const def = TILE_DEFS[ch];
     if (!def) {
-      // Неизвестный символ - сохраняем и ярко выделяем
       c.fillStyle = '#581c87';
       c.fillRect(px, py, s, s);
       c.strokeStyle = '#c084fc';
@@ -1055,7 +1035,7 @@ spitter 34 7 32 37`;
     if (s < 6) return;
 
     switch (ch) {
-      case 'X': // Граница мира
+      case 'X':
         c.strokeStyle = '#ef4444';
         c.lineWidth = Math.max(1, s * 0.08);
         c.strokeRect(px + 1, py + 1, s - 2, s - 2);
@@ -1066,28 +1046,28 @@ spitter 34 7 32 37`;
         c.stroke();
         break;
 
-      case 'S': // Земля / Камень
+      case 'S':
         c.fillStyle = 'rgba(255,255,255,0.06)';
         c.fillRect(px + s * 0.15, py + s * 0.2, s * 0.25, s * 0.2);
         c.fillStyle = 'rgba(0,0,0,0.18)';
         c.fillRect(px + s * 0.55, py + s * 0.55, s * 0.3, s * 0.25);
         break;
 
-      case 'G': // Трава
+      case 'G':
         c.fillStyle = '#22c55e';
         c.fillRect(px, py, s, Math.max(2, s * 0.3));
         c.fillStyle = '#4ade80';
         c.fillRect(px, py, s, Math.max(1, s * 0.1));
         break;
 
-      case 'N': // Снег
+      case 'N':
         c.fillStyle = '#f0f9ff';
         c.fillRect(px, py, s, Math.max(2, s * 0.55));
         c.fillStyle = '#bae6fd';
         c.fillRect(px, py + s * 0.55, s, s * 0.45);
         break;
 
-      case 'P': // Доски
+      case 'P':
         c.strokeStyle = 'rgba(0,0,0,0.35)';
         c.lineWidth = 1;
         c.beginPath();
@@ -1098,7 +1078,7 @@ spitter 34 7 32 37`;
         c.fillRect(px, py, s, Math.max(1, s * 0.12));
         break;
 
-      case 'R': // Каменная стена (кирпич)
+      case 'R':
         c.strokeStyle = 'rgba(15,23,42,0.55)';
         c.lineWidth = 1;
         c.beginPath();
@@ -1108,7 +1088,7 @@ spitter 34 7 32 37`;
         c.stroke();
         break;
 
-      case 'T': // Корабль ящеров (техно)
+      case 'T':
         c.strokeStyle = '#14b8a6';
         c.lineWidth = 1;
         c.strokeRect(px + 1, py + 1, s - 2, s - 2);
@@ -1116,7 +1096,15 @@ spitter 34 7 32 37`;
         c.fillRect(px + s * 0.25, py + s * 0.25, s * 0.5, s * 0.18);
         break;
 
-      case 'I': // Лед
+      case 'A':
+        c.strokeStyle = '#0be39b';
+        c.lineWidth = 1;
+        c.strokeRect(px + 1, py + 1, s - 2, s - 2);
+        c.fillStyle = 'rgba(45, 212, 191, 0.35)';
+        c.fillRect(px + s * 0.25, py + s * 0.25, s * 0.5, s * 0.18);
+        break;
+
+      case 'I':
         c.fillStyle = '#38bdf8';
         c.fillRect(px, py, s, s);
         c.strokeStyle = 'rgba(224, 242, 254, 0.75)';
@@ -1127,14 +1115,14 @@ spitter 34 7 32 37`;
         c.stroke();
         break;
 
-      case 'W': // Вода
+      case 'W':
         c.fillStyle = 'rgba(14, 165, 233, 0.55)';
         c.fillRect(px, py, s, s);
         c.fillStyle = 'rgba(186, 230, 253, 0.45)';
         c.fillRect(px + s * 0.1, py + s * 0.25, s * 0.5, Math.max(1, s * 0.1));
         break;
 
-      case 'L': // Лава
+      case 'L':
         c.fillStyle = '#ea580c';
         c.fillRect(px, py, s, s);
         c.fillStyle = '#fde047';
@@ -1143,7 +1131,7 @@ spitter 34 7 32 37`;
         c.fillRect(px + s * 0.5, py + s * 0.6, s * 0.35, Math.max(1, s * 0.18));
         break;
 
-      case '^': // Ледяной шип
+      case '^':
         c.beginPath();
         c.moveTo(px + s * 0.08, py + s * 0.9);
         c.lineTo(px + s * 0.5, py + s * 0.12);
@@ -1156,7 +1144,39 @@ spitter 34 7 32 37`;
         c.stroke();
         break;
 
-      case 'b': // Фон: деревянная стена (диагональная штриховка)
+      case '-':
+        c.fillStyle = 'rgba(253, 230, 138, 0.25)';
+        c.fillRect(px, py, s, Math.max(3, s * 0.28));
+        c.fillStyle = '#fde68a';
+        c.fillRect(px, py, s, Math.max(2, s * 0.14));
+        c.strokeStyle = 'rgba(253, 230, 138, 0.55)';
+        c.lineWidth = Math.max(1, s * 0.06);
+        c.beginPath();
+        c.moveTo(px + s * 0.5, py + s * 0.42);
+        c.lineTo(px + s * 0.5, py + s * 0.78);
+        c.moveTo(px + s * 0.34, py + s * 0.62);
+        c.lineTo(px + s * 0.5, py + s * 0.78);
+        c.lineTo(px + s * 0.66, py + s * 0.62);
+        c.stroke();
+        break;
+
+      case 'F':
+        c.strokeStyle = '#f59e0b';
+        c.lineWidth = Math.max(1, s * 0.07);
+        c.setLineDash([Math.max(2, s * 0.18), Math.max(1, s * 0.12)]);
+        c.strokeRect(px + 1, py + 1, s - 2, s - 2);
+        c.setLineDash([]);
+        c.strokeStyle = '#fef3c7';
+        c.lineWidth = Math.max(1, s * 0.08);
+        c.beginPath();
+        c.moveTo(px + s * 0.22, py + s * 0.18);
+        c.lineTo(px + s * 0.52, py + s * 0.48);
+        c.lineTo(px + s * 0.36, py + s * 0.64);
+        c.lineTo(px + s * 0.76, py + s * 0.85);
+        c.stroke();
+        break;
+
+      case 'b':
         c.strokeStyle = 'rgba(180, 120, 75, 0.25)';
         c.lineWidth = 1;
         c.beginPath();
@@ -1166,14 +1186,15 @@ spitter 34 7 32 37`;
         c.stroke();
         break;
 
-      case 'r': // Фон: каменная кладка (точки)
+      case 'r': {
         c.fillStyle = 'rgba(148, 163, 184, 0.28)';
         const dot = Math.max(1, s * 0.1);
         c.fillRect(px + s * 0.25, py + s * 0.25, dot, dot);
         c.fillRect(px + s * 0.65, py + s * 0.65, dot, dot);
         break;
+      }
 
-      case 'w': // Фон: окно
+      case 'w':
         c.fillStyle = 'rgba(125, 211, 252, 0.45)';
         c.fillRect(px, py, s, s);
         c.strokeStyle = '#78350f';
@@ -1200,17 +1221,14 @@ spitter 34 7 32 37`;
     const camX = state.camera.x;
     const camY = state.camera.y;
 
-    // Видимый диапазон тайлов (culling для высокой производительности на больших картах)
     const startX = Math.max(0, Math.floor(-camX / ts));
     const endX = Math.min(state.width - 1, Math.ceil((cw - camX) / ts));
     const startY = Math.max(0, Math.floor(-camY / ts));
     const endY = Math.min(state.height - 1, Math.ceil((ch - camY) / ts));
 
-    // Фон области карты
     ctx.fillStyle = '#0d1321';
     ctx.fillRect(camX, camY, state.width * ts, state.height * ts);
 
-    // 1. Отрисовка тайлов
     for (let y = startY; y <= endY; y++) {
       const row = state.grid[y];
       const py = camY + y * ts;
@@ -1222,7 +1240,6 @@ spitter 34 7 32 37`;
       }
     }
 
-    // 2. Сетка
     if (state.layers.grid && ts >= 10) {
       ctx.strokeStyle = 'rgba(148, 163, 184, 0.12)';
       ctx.lineWidth = 1;
@@ -1240,12 +1257,10 @@ spitter 34 7 32 37`;
       ctx.stroke();
     }
 
-    // Рамка всей карты
     ctx.strokeStyle = 'rgba(59, 130, 246, 0.45)';
     ctx.lineWidth = 1.5;
     ctx.strokeRect(camX, camY, state.width * ts, state.height * ts);
 
-    // 3. Символы ASCII поверх тайлов
     if (state.layers.chars && ts >= 12) {
       ctx.font = `600 ${Math.max(9, Math.floor(ts * 0.48))}px "JetBrains Mono", monospace`;
       ctx.textAlign = 'center';
@@ -1262,7 +1277,6 @@ spitter 34 7 32 37`;
       }
     }
 
-    // 4. BG-прямоугольники
     if (state.layers.bg) {
       for (const o of state.objects) {
         if (o.type !== 'bg') continue;
@@ -1270,16 +1284,14 @@ spitter 34 7 32 37`;
       }
     }
 
-    // 5. Зоны патрулей врагов (под иконками)
     if (state.layers.patrols && state.layers.objects) {
       for (const o of state.objects) {
-        if (o.type === 'spearman' || o.type === 'spitter') {
+        if (o.type === 'spearman' || o.type === 'spitter' || o.type === 'boss') {
           drawPatrolLine(o, o.id === state.selectedObjectId);
         }
       }
     }
 
-    // 6. Остальные объекты
     if (state.layers.objects) {
       for (const o of state.objects) {
         if (o.type === 'bg') continue;
@@ -1287,7 +1299,6 @@ spitter 34 7 32 37`;
       }
     }
 
-    // 7. Превью прямоугольника (инструмент Rect)
     if (state.rectDrag) {
       const x1 = Math.min(state.rectDrag.startX, state.rectDrag.endX);
       const y1 = Math.min(state.rectDrag.startY, state.rectDrag.endY);
@@ -1300,7 +1311,6 @@ spitter 34 7 32 37`;
       ctx.strokeRect(camX + x1 * ts, camY + y1 * ts, (x2 - x1 + 1) * ts, (y2 - y1 + 1) * ts);
     }
 
-    // 8. Превью перетаскивания нового объекта (finish / bg / враг)
     if (state.placeDrag) {
       const pd = state.placeDrag;
       if (pd.type === 'finish' || pd.type === 'bg') {
@@ -1315,7 +1325,7 @@ spitter 34 7 32 37`;
         ctx.fillRect(camX + x1 * ts, camY + y1 * ts, w * ts, h * ts);
         ctx.strokeRect(camX + x1 * ts, camY + y1 * ts, w * ts, h * ts);
         ctx.setLineDash([]);
-      } else if (pd.type === 'spearman' || pd.type === 'spitter') {
+      } else if (pd.type === 'spearman' || pd.type === 'spitter' || pd.type === 'boss') {
         const minX = Math.min(pd.startX, pd.endX);
         const maxX = Math.max(pd.startX, pd.endX);
         const py = camY + (pd.startY + 0.5) * ts;
@@ -1329,7 +1339,6 @@ spitter 34 7 32 37`;
       }
     }
 
-    // 9. Подсветка клетки под курсором
     if (state.hover.inside && !state.isPanning) {
       const hx = camX + state.hover.x * ts;
       const hy = camY + state.hover.y * ts;
@@ -1364,7 +1373,6 @@ spitter 34 7 32 37`;
       ctx.fillText(`bg:${o.char}`, px + 4, py + 3);
     }
 
-    // Ручка изменения размера в правом нижнем углу
     if (isSelected) {
       drawResizeHandle(px + pw, py + ph);
     }
@@ -1388,7 +1396,6 @@ spitter 34 7 32 37`;
     ctx.stroke();
     ctx.setLineDash([]);
 
-    // Граничные засечки
     const capH = Math.max(5, ts * 0.35);
     ctx.lineWidth = 2;
     ctx.beginPath();
@@ -1396,7 +1403,6 @@ spitter 34 7 32 37`;
     ctx.moveTo(x2, yMid - capH); ctx.lineTo(x2, yMid + capH);
     ctx.stroke();
 
-    // Интерактивные ручки для выделенного врага
     if (isSelected) {
       const r = Math.max(5, Math.min(8, ts * 0.28));
       for (const hx of [x1, x2]) {
@@ -1443,7 +1449,6 @@ spitter 34 7 32 37`;
       ctx.lineWidth = isSelected ? 2.5 : 1.75;
       ctx.strokeRect(px + 1, py + 1, pw - 2, ph - 2);
 
-      // Флаг внутри зоны финиша
       const fx = px + pw / 2;
       const fy = py + ph / 2;
       const flagSize = Math.min(pw, ph, ts * 1.4) * 0.45;
@@ -1468,7 +1473,6 @@ spitter 34 7 32 37`;
       return;
     }
 
-    // Подсветка выделения для точечных объектов
     if (isSelected) {
       ctx.strokeStyle = '#ffffff';
       ctx.lineWidth = 2;
@@ -1500,18 +1504,33 @@ spitter 34 7 32 37`;
       ctx.arc(cx, cy, r * 0.85, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
-    } else if (o.type === 'gem') {
-      ctx.fillStyle = '#c084fc';
-      ctx.strokeStyle = '#f3e8ff';
+    } else if (o.type === 'chest') {
+      const w = r * 2.1;
+      const h = r * 1.65;
+      const bx = cx - w / 2;
+      const by = cy - h / 2;
+      ctx.fillStyle = '#92400e';
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = Math.max(1.2, ts * 0.06);
+      ctx.fillRect(bx, by, w, h);
+      ctx.strokeRect(bx, by, w, h);
+      ctx.fillStyle = '#f59e0b';
+      ctx.fillRect(bx, by + h * 0.36, w, Math.max(1.5, h * 0.16));
+      ctx.fillStyle = '#fef3c7';
+      ctx.fillRect(cx - w * 0.1, by + h * 0.3, w * 0.2, h * 0.32);
+    } else if (o.type === 'heal_potion') {
+      ctx.fillStyle = '#ef4444';
+      ctx.strokeStyle = '#7f1d1d';
       ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.moveTo(cx, cy - r);
-      ctx.lineTo(cx + r * 0.85, cy);
-      ctx.lineTo(cx, cy + r);
-      ctx.lineTo(cx - r * 0.85, cy);
-      ctx.closePath();
+      ctx.arc(cx, cy + r * 0.15, r * 0.78, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
+      ctx.fillStyle = '#fecaca';
+      ctx.fillRect(cx - r * 0.28, cy - r * 0.9, r * 0.56, r * 0.45);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(cx - r * 0.36, cy + r * 0.05, r * 0.72, r * 0.2);
+      ctx.fillRect(cx - r * 0.1, cy - r * 0.2, r * 0.2, r * 0.72);
     } else if (o.type === 'speed_potion') {
       ctx.fillStyle = '#4ade80';
       ctx.strokeStyle = '#14532d';
@@ -1545,13 +1564,38 @@ spitter 34 7 32 37`;
       ctx.beginPath();
       ctx.arc(cx, cy, r * 0.35, 0, Math.PI * 2);
       ctx.fill();
+    } else if (o.type === 'boss') {
+      const br = r * 1.25;
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, br * 1.08, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = '#6b21a8';
+      ctx.strokeStyle = '#f3e8ff';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - br);
+      ctx.lineTo(cx + br, cy);
+      ctx.lineTo(cx, cy + br);
+      ctx.lineTo(cx - br, cy);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      if (ts >= 14) {
+        ctx.fillStyle = '#fef08a';
+        ctx.font = `bold ${Math.floor(ts * 0.48)}px Inter, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('☠', cx, cy + 0.5);
+      }
     }
 
     ctx.restore();
   }
 
   /* =========================================================================
-   * 11. ИНСТРУМЕНТЫ РЕДАКТИРОВАНИЯ (ЗАЛИВКА, ХИТ-ТЕСТ ОБЪЕКТОВ)
+   * 11. ИНСТРУМЕНТЫ РЕДАКТИРОВАНИЯ
    * ========================================================================= */
   function floodFill(startX, startY, replacement) {
     if (startX < 0 || startY < 0 || startX >= state.width || startY >= state.height) return false;
@@ -1574,8 +1618,7 @@ spitter 34 7 32 37`;
     if (!sel) return null;
     const ts = state.camera.tileSize;
 
-    // Ручки патруля врага
-    if ((sel.type === 'spearman' || sel.type === 'spitter') && state.layers.patrols) {
+    if ((sel.type === 'spearman' || sel.type === 'spitter' || sel.type === 'boss') && state.layers.patrols) {
       const yMid = state.camera.y + (sel.y + 0.5) * ts;
       const x1 = state.camera.x + (sel.minX + 0.5) * ts;
       const x2 = state.camera.x + (sel.maxX + 0.5) * ts;
@@ -1583,7 +1626,6 @@ spitter 34 7 32 37`;
       if (Math.hypot(sx - x2, sy - yMid) <= 11) return { objId: sel.id, mode: 'patrolMax' };
     }
 
-    // Ручка ресайза для finish / bg
     if (sel.type === 'finish' || sel.type === 'bg') {
       const rx = state.camera.x + (sel.x + sel.w) * ts;
       const ry = state.camera.y + (sel.y + sel.h) * ts;
@@ -1595,7 +1637,6 @@ spitter 34 7 32 37`;
   }
 
   function hitTestObjects(wx, wy) {
-    // Сначала точечные объекты (приоритет выше прямоугольников)
     if (state.layers.objects) {
       for (let i = state.objects.length - 1; i >= 0; i--) {
         const o = state.objects[i];
@@ -1643,7 +1684,6 @@ spitter 34 7 32 37`;
     const { x: wx, y: wy } = screenToWorld(sx, sy);
     const inside = wx >= 0 && wy >= 0 && wx < state.width && wy < state.height;
 
-    // Панорамирование: СКМ или Space + ЛКМ
     if (e.button === 1 || (e.button === 0 && state.isSpaceDown)) {
       state.isPanning = true;
       state.panStart = { x: sx, y: sy, camX: state.camera.x, camY: state.camera.y };
@@ -1651,7 +1691,6 @@ spitter 34 7 32 37`;
       return;
     }
 
-    // Инструмент Выбор / Редактирование объектов
     if (state.tool === 'select') {
       if (e.button === 0) {
         const handle = hitTestSelectedHandles(sx, sy);
@@ -1685,7 +1724,6 @@ spitter 34 7 32 37`;
 
     if (!inside) return;
 
-    // Пипетка
     if (state.tool === 'eyedropper' && e.button === 0) {
       state.selectedTile = state.grid[wy][wx];
       setTool('brush');
@@ -1693,7 +1731,6 @@ spitter 34 7 32 37`;
       return;
     }
 
-    // Кисть
     if (state.tool === 'brush') {
       if (e.button === 0 || e.button === 2) {
         state.isPainting = true;
@@ -1708,7 +1745,6 @@ spitter 34 7 32 37`;
       return;
     }
 
-    // Прямоугольник
     if (state.tool === 'rect') {
       if (e.button === 0 || e.button === 2) {
         state.rectDrag = {
@@ -1720,7 +1756,6 @@ spitter 34 7 32 37`;
       return;
     }
 
-    // Заливка
     if (state.tool === 'fill' && (e.button === 0 || e.button === 2)) {
       const tile = e.button === 2 ? '.' : state.selectedTile;
       if (floodFill(wx, wy, tile)) {
@@ -1730,14 +1765,12 @@ spitter 34 7 32 37`;
       return;
     }
 
-    // Размещение объектов
     if (state.tool === 'place_object' && e.button === 0) {
       const type = state.selectedObjectType;
-      if (type === 'finish' || type === 'bg' || type === 'spearman' || type === 'spitter') {
+      if (type === 'finish' || type === 'bg' || type === 'spearman' || type === 'spitter' || type === 'boss') {
         state.placeDrag = { type, startX: wx, startY: wy, endX: wx, endY: wy };
         render();
       } else {
-        // Точечный объект (player, coin, gem, speed_potion)
         if (type === 'player') {
           const existing = state.objects.find(o => o.type === 'player');
           if (existing) {
@@ -1784,7 +1817,6 @@ spitter 34 7 32 37`;
       return;
     }
 
-    // Перетаскивание выделенного объекта / ручек
     if (state.objDrag) {
       const obj = state.objects.find(o => o.id === state.objDrag.objId);
       if (!obj) return;
@@ -1798,7 +1830,7 @@ spitter 34 7 32 37`;
           const dx = nx - obj.x;
           obj.x = nx;
           obj.y = ny;
-          if (obj.type === 'spearman' || obj.type === 'spitter') {
+          if (obj.type === 'spearman' || obj.type === 'spitter' || obj.type === 'boss') {
             obj.minX = clamp(obj.minX + dx, 0, state.width - 1);
             obj.maxX = clamp(obj.maxX + dx, 0, state.width - 1);
           }
@@ -1862,7 +1894,6 @@ spitter 34 7 32 37`;
       return;
     }
 
-    // Курсор для ручек в режиме выбора
     if (state.tool === 'select' && !state.isSpaceDown) {
       const h = hitTestSelectedHandles(sx, sy);
       if (h) {
@@ -1930,7 +1961,7 @@ spitter 34 7 32 37`;
         const w = Math.abs(pd.endX - pd.startX) + 1;
         const h = Math.abs(pd.endY - pd.startY) + 1;
         newObj = { id: state.nextObjId++, type: 'bg', char: state.defaultBgChar || 'b', x: x1, y: y1, w, h };
-      } else if (pd.type === 'spearman' || pd.type === 'spitter') {
+      } else if (pd.type === 'spearman' || pd.type === 'spitter' || pd.type === 'boss') {
         const dragged = Math.abs(pd.endX - pd.startX) >= 1;
         const minX = dragged ? Math.min(pd.startX, pd.endX) : clamp(pd.startX - 4, 0, state.width - 1);
         const maxX = dragged ? Math.max(pd.startX, pd.endX) : clamp(pd.startX + 4, 0, state.width - 1);
@@ -1947,7 +1978,6 @@ spitter 34 7 32 37`;
     }
   });
 
-  // Зум колесиком мыши
   canvas.addEventListener('wheel', e => {
     e.preventDefault();
     const { sx, sy } = getCanvasPos(e);
@@ -1955,7 +1985,6 @@ spitter 34 7 32 37`;
     zoomAt(factor, sx, sy);
   }, { passive: false });
 
-  // Горячие клавиши
   window.addEventListener('keydown', e => {
     const tag = document.activeElement?.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA') return;
@@ -2023,7 +2052,6 @@ spitter 34 7 32 37`;
     });
   });
 
-  // Выбор символа для нового BG
   const customBgCharInput = document.getElementById('customBgChar');
   document.querySelectorAll('.bgchar-btn').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -2040,7 +2068,6 @@ spitter 34 7 32 37`;
     if (e.target.value.length > 0) state.defaultBgChar = e.target.value[0];
   });
 
-  // Фильтры списка объектов
   document.querySelectorAll('.obj-filter').forEach(btn => {
     btn.addEventListener('click', () => {
       state.objectFilter = btn.dataset.filter;
@@ -2053,13 +2080,12 @@ spitter 34 7 32 37`;
     });
   });
 
-  // Поля инспектора
   function onInspectorChange() {
     const obj = getSelectedObject();
     if (!obj) return;
     obj.x = clamp(parseInt(inpX.value, 10) || 0, 0, state.width - 1);
     obj.y = clamp(parseInt(inpY.value, 10) || 0, 0, state.height - 1);
-    if (obj.type === 'spearman' || obj.type === 'spitter') {
+    if (obj.type === 'spearman' || obj.type === 'spitter' || obj.type === 'boss') {
       let minX = clamp(parseInt(inpMinX.value, 10) || 0, 0, state.width - 1);
       let maxX = clamp(parseInt(inpMaxX.value, 10) || 0, 0, state.width - 1);
       if (minX > maxX) [minX, maxX] = [maxX, minX];
@@ -2087,7 +2113,6 @@ spitter 34 7 32 37`;
   });
   document.getElementById('btnDeleteObj').addEventListener('click', deleteSelectedObject);
 
-  // Undo / Redo / Zoom
   btnUndo.addEventListener('click', undo);
   btnRedo.addEventListener('click', redo);
 
@@ -2105,7 +2130,6 @@ spitter 34 7 32 37`;
   });
   document.getElementById('btnZoomFit').addEventListener('click', fitMapToView);
 
-  // Модалка Импорт / Экспорт
   document.getElementById('btnImportExport').addEventListener('click', () => {
     ieTextarea.value = exportMapText();
     modalIE.classList.remove('hidden');
@@ -2161,7 +2185,6 @@ spitter 34 7 32 37`;
     e.target.value = '';
   });
 
-  // Модалка Изменения размера
   const resLeft = document.getElementById('resLeft');
   const resRight = document.getElementById('resRight');
   const resTop = document.getElementById('resTop');
@@ -2210,11 +2233,10 @@ spitter 34 7 32 37`;
       }
     }
 
-    // Сдвиг координат всех объектов
     for (const o of state.objects) {
       o.x = clamp(o.x + dl, 0, nw - 1);
       o.y = clamp(o.y + dt, 0, nh - 1);
-      if (o.type === 'spearman' || o.type === 'spitter') {
+      if (o.type === 'spearman' || o.type === 'spitter' || o.type === 'boss') {
         o.minX = clamp(o.minX + dl, 0, nw - 1);
         o.maxX = clamp(o.maxX + dl, 0, nw - 1);
         if (o.minX > o.maxX) [o.minX, o.maxX] = [o.maxX, o.minX];
