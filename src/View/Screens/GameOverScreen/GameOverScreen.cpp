@@ -9,6 +9,7 @@
 #include "View/UI/ScreenLayout.h"
 #include "View/UI/TextUtils/TextUtils.h"
 #include "View/UI/UiStyle.h"
+#include "Infrastructure/SaveSystem/SaveSystem.h"
 
 namespace
 {
@@ -42,7 +43,6 @@ namespace
 	constexpr const char* LABEL_OK = "ОК";
 
 	constexpr float VICTORY_CARD_HEIGHT = 606.f;
-	constexpr float FINAL_VICTORY_CARD_HEIGHT = 606.f;
 	constexpr float MENU_OFFSET_Y = 275.f;
 	constexpr float FINAL_VICTORY_MENU_OFFSET_Y = 364.f;
 	constexpr float CARD_TITLE_OFFSET_Y = 62.f;
@@ -76,19 +76,12 @@ namespace
 	constexpr char32_t UNICODE_LINE_FEED = 10;
 	constexpr char32_t UNICODE_CARRIAGE_RETURN = 13;
 	constexpr char32_t UNICODE_ESCAPE = 27;
-	constexpr char32_t UNICODE_PRINTABLE_MIN = 32;
-	constexpr char32_t UNICODE_DELETE = 127;
 
 	sf::Vector2f GetCardSize(const GameOverReason reason)
 	{
-		if (reason == GameOverReason::Victory)
+		if (reason == GameOverReason::Victory || reason == GameOverReason::FinalVictory)
 		{
 			return { ScreenLayout::GAME_OVER_CARD_SIZE.x, VICTORY_CARD_HEIGHT };
-		}
-
-		if (reason == GameOverReason::FinalVictory)
-		{
-			return { ScreenLayout::GAME_OVER_CARD_SIZE.x, FINAL_VICTORY_CARD_HEIGHT };
 		}
 
 		return ScreenLayout::GAME_OVER_CARD_SIZE;
@@ -187,31 +180,6 @@ namespace
 		}
 
 		return ScreenCommand::Restart;
-	}
-
-	bool IsInvalidFilenameUnicode(const char32_t unicode)
-	{
-		if (unicode < UNICODE_PRINTABLE_MIN || unicode == UNICODE_DELETE)
-		{
-			return true;
-		}
-
-		switch (unicode)
-		{
-			case U'<':
-			case U'>':
-			case U':':
-			case U'"':
-			case U'/':
-			case U'\\':
-			case U'|':
-			case U'?':
-			case U'*':
-				return true;
-
-			default:
-				return false;
-		}
 	}
 
 	std::string SfStringToUtf8(const sf::String& value)
@@ -428,23 +396,7 @@ void GameOverScreen::OpenSaveDialog()
 	m_saveNameInput.clear();
 	m_pendingSaveName.clear();
 	m_dialogStatusText.clear();
-	m_dialogConfirmButton = Button(
-		m_font,
-		LABEL_CONFIRM_SAVE,
-		{ 0.f, 0.f },
-		SAVE_DIALOG_BUTTON_SIZE,
-		ButtonTheme::Success
-	);
-	m_dialogCancelButton = Button(
-		m_font,
-		LABEL_CANCEL,
-		{ 0.f, 0.f },
-		SAVE_DIALOG_BUTTON_SIZE,
-		ButtonTheme::Danger
-	);
-	ClearDialogPressed();
-	SetDialogSelectedButton(DialogButtonId::Confirm);
-	UpdateDialogLayout();
+	ResetSaveDialogInputButtons();
 }
 
 void GameOverScreen::CloseSaveDialog()
@@ -562,6 +514,27 @@ void GameOverScreen::ClearDialogPressed()
 	m_dialogCancelButton.SetPressed(false);
 }
 
+void GameOverScreen::ResetSaveDialogInputButtons()
+{
+	m_dialogConfirmButton = Button(
+		m_font,
+		LABEL_CONFIRM_SAVE,
+		{ 0.f, 0.f },
+		SAVE_DIALOG_BUTTON_SIZE,
+		ButtonTheme::Success
+	);
+	m_dialogCancelButton = Button(
+		m_font,
+		LABEL_CANCEL,
+		{ 0.f, 0.f },
+		SAVE_DIALOG_BUTTON_SIZE,
+		ButtonTheme::Danger
+	);
+	ClearDialogPressed();
+	SetDialogSelectedButton(DialogButtonId::Confirm);
+	UpdateDialogLayout();
+}
+
 std::optional<GameOverScreen::DialogButtonId> GameOverScreen::FindDialogButtonAt(
 	const sf::Vector2f& point
 ) const
@@ -671,7 +644,7 @@ void GameOverScreen::HandleDialogTextEntered(const char32_t unicode)
 		return;
 	}
 
-	if (IsInvalidFilenameUnicode(unicode))
+	if (SaveSystem::IsForbiddenFilenameChar(unicode))
 	{
 		return;
 	}
@@ -764,23 +737,7 @@ void GameOverScreen::HandleDialogButtonActivated(const DialogButtonId buttonId)
 			else
 			{
 				m_saveDialogState = SaveDialogState::InputName;
-				m_dialogConfirmButton = Button(
-					m_font,
-					LABEL_CONFIRM_SAVE,
-					{ 0.f, 0.f },
-					SAVE_DIALOG_BUTTON_SIZE,
-					ButtonTheme::Success
-				);
-				m_dialogCancelButton = Button(
-					m_font,
-					LABEL_CANCEL,
-					{ 0.f, 0.f },
-					SAVE_DIALOG_BUTTON_SIZE,
-					ButtonTheme::Danger
-				);
-				ClearDialogPressed();
-				SetDialogSelectedButton(DialogButtonId::Confirm);
-				UpdateDialogLayout();
+				ResetSaveDialogInputButtons();
 			}
 			break;
 

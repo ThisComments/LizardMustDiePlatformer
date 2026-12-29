@@ -12,63 +12,33 @@ namespace
 {
 	constexpr int SAVE_TIME_PRECISION = 3;
 	constexpr int MIN_VALID_LEVEL = 1;
-	constexpr unsigned char MIN_PRINTABLE_CHAR = 0x20;
-	constexpr unsigned char DELETE_CHAR = 0x7F;
+	constexpr char32_t MIN_PRINTABLE_CHAR = 0x20;
+	constexpr char32_t DELETE_CHAR = 0x7F;
+	constexpr unsigned char UTF8_ASCII_MAX = 0x80;
+	constexpr unsigned char UTF8_CONT_MASK = 0xC0;
+	constexpr unsigned char UTF8_CONT_VALUE = 0x80;
+	constexpr unsigned char UTF8_TWO_BYTE_MASK = 0xE0;
+	constexpr unsigned char UTF8_TWO_BYTE_VALUE = 0xC0;
+	constexpr unsigned char UTF8_THREE_BYTE_MASK = 0xF0;
+	constexpr unsigned char UTF8_THREE_BYTE_VALUE = 0xE0;
+	constexpr unsigned char UTF8_FOUR_BYTE_MASK = 0xF8;
+	constexpr unsigned char UTF8_FOUR_BYTE_VALUE = 0xF0;
 
-	bool IsForbiddenFilenameChar(const unsigned char ch)
+	std::string Trim(const std::string& value, const bool trimDots = false)
 	{
-		if (ch < MIN_PRINTABLE_CHAR || ch == DELETE_CHAR)
+		const auto shouldTrim = [trimDots](const char ch)
 		{
-			return true;
-		}
+			return std::isspace(static_cast<unsigned char>(ch)) != 0 || (trimDots && ch == '.');
+		};
 
-		switch (ch)
-		{
-			case '<':
-			case '>':
-			case ':':
-			case '"':
-			case '/':
-			case '\\':
-			case '|':
-			case '?':
-			case '*':
-				return true;
-
-			default:
-				return false;
-		}
-	}
-
-	std::string Trim(const std::string& value)
-	{
 		std::size_t start = 0;
-		while (start < value.size() && std::isspace(static_cast<unsigned char>(value[start])) != 0)
+		while (start < value.size() && shouldTrim(value[start]))
 		{
 			++start;
 		}
 
 		std::size_t end = value.size();
-		while (end > start && std::isspace(static_cast<unsigned char>(value[end - 1])) != 0)
-		{
-			--end;
-		}
-
-		return value.substr(start, end - start);
-	}
-
-	std::string TrimEdgeWhitespaceAndDots(const std::string& value)
-	{
-		std::size_t start = 0;
-		while (start < value.size() &&
-			(std::isspace(static_cast<unsigned char>(value[start])) != 0 || value[start] == '.'))
-		{
-			++start;
-		}
-
-		std::size_t end = value.size();
-		while (end > start &&
-			(std::isspace(static_cast<unsigned char>(value[end - 1])) != 0 || value[end - 1] == '.'))
+		while (end > start && shouldTrim(value[end - 1]))
 		{
 			--end;
 		}
@@ -123,26 +93,84 @@ namespace
 
 namespace SaveSystem
 {
+	bool IsForbiddenFilenameChar(const char32_t ch)
+	{
+		if (ch < MIN_PRINTABLE_CHAR || ch == DELETE_CHAR)
+		{
+			return true;
+		}
+
+		switch (ch)
+		{
+			case U'<':
+			case U'>':
+			case U':':
+			case U'"':
+			case U'/':
+			case U'\\':
+			case U'|':
+			case U'?':
+			case U'*':
+				return true;
+
+			default:
+				return false;
+		}
+	}
+
 	std::string SanitizeSaveName(const std::string& rawName)
 	{
 		std::string cleaned;
 		cleaned.reserve(rawName.size());
+		std::size_t codePointCount = 0;
 
-		for (const char rawChar : rawName)
+		std::size_t i = 0;
+		while (i < rawName.size() && codePointCount < MAX_SAVE_NAME_LENGTH)
 		{
-			const unsigned char ch = static_cast<unsigned char>(rawChar);
-			if (IsForbiddenFilenameChar(ch))
+			const unsigned char lead = static_cast<unsigned char>(rawName[i]);
+			if (lead < UTF8_ASCII_MAX)
 			{
+				++i;
+				if (IsForbiddenFilenameChar(static_cast<char32_t>(lead)))
+				{
+					continue;
+				}
+				cleaned.push_back(static_cast<char>(lead));
+				++codePointCount;
 				continue;
 			}
-			cleaned.push_back(rawChar);
-			if (cleaned.size() >= MAX_SAVE_NAME_LENGTH)
+
+			if ((lead & UTF8_CONT_MASK) == UTF8_CONT_VALUE)
+			{
+				++i;
+				continue;
+			}
+
+			std::size_t seqLength = 1;
+			if ((lead & UTF8_TWO_BYTE_MASK) == UTF8_TWO_BYTE_VALUE)
+			{
+				seqLength = 2;
+			}
+			else if ((lead & UTF8_THREE_BYTE_MASK) == UTF8_THREE_BYTE_VALUE)
+			{
+				seqLength = 3;
+			}
+			else if ((lead & UTF8_FOUR_BYTE_MASK) == UTF8_FOUR_BYTE_VALUE)
+			{
+				seqLength = 4;
+			}
+
+			if (i + seqLength > rawName.size())
 			{
 				break;
 			}
+
+			cleaned.append(rawName, i, seqLength);
+			i += seqLength;
+			++codePointCount;
 		}
 
-		return TrimEdgeWhitespaceAndDots(cleaned);
+		return Trim(cleaned, true);
 	}
 
 	std::filesystem::path BuildSavePath(

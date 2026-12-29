@@ -26,8 +26,6 @@ namespace toml
 class AudioManager
 {
 private:
-	static constexpr float MAX_VOLUME = 100.f;
-
 	class SoundEffect
 	{
 	private:
@@ -87,6 +85,8 @@ private:
 	void PlayNextTrack();
 
 public:
+	static constexpr float MAX_VOLUME = 100.f;
+
 	explicit AudioManager(const ProjectPaths& paths);
 
 	AudioManager(const AudioManager&) = delete;
@@ -105,7 +105,6 @@ public:
 	void PauseMusic();
 	void ResumeMusic();
 	void StopMusic();
-	bool PlayTrack(const std::string& id);
 
 	void SetMasterVolume(float volume);
 	void SetMusicVolume(float volume);

@@ -22,12 +22,11 @@
 
 namespace
 {
-	constexpr float VOLUME_LIMIT = 100.f;
 	constexpr std::int64_t MAX_SOUND_VOICES = 16;
 
 	float ClampVolume(const float volume)
 	{
-		return std::clamp(volume, 0.f, VOLUME_LIMIT);
+		return std::clamp(volume, 0.f, AudioManager::MAX_VOLUME);
 	}
 
 	float ReadVolume(const toml::table& table, const std::string& key, const std::string& where)
@@ -35,36 +34,15 @@ namespace
 		const toml::node* node = table.get(key);
 		if (node == nullptr)
 		{
-			return VOLUME_LIMIT;
+			return AudioManager::MAX_VOLUME;
 		}
 
 		const float volume = TomlUtils::ReadNumber(*node, where + "." + key);
-		if (volume < 0.f || volume > VOLUME_LIMIT)
+		if (volume < 0.f || volume > AudioManager::MAX_VOLUME)
 		{
-			throw std::runtime_error(where + "." + key + " must be within 0..100");
+			throw std::runtime_error(where + "." + key + " must be within 0.." + std::to_string(static_cast<int>(AudioManager::MAX_VOLUME)));
 		}
 		return volume;
-	}
-
-	bool ReadBool(
-		const toml::table& table,
-		const std::string& key,
-		const bool fallback,
-		const std::string& where
-	)
-	{
-		const toml::node* node = table.get(key);
-		if (node == nullptr)
-		{
-			return fallback;
-		}
-
-		const auto value = node->value<bool>();
-		if (!value)
-		{
-			throw std::runtime_error(where + "." + key + " must be true or false");
-		}
-		return *value;
 	}
 
 	std::size_t ReadVoiceCount(const toml::table& table, const std::string& where)
@@ -222,8 +200,8 @@ void AudioManager::LoadVolumeSettings(const toml::table& root)
 void AudioManager::LoadPlaylistSettings(const toml::table& root, const ProjectPaths& paths)
 {
 	const toml::table& music = TomlUtils::RequireTable(root, "music", "audio settings");
-	m_repeatPlaylist = ReadBool(music, "repeat_playlist", true, "music");
-	m_shuffle = ReadBool(music, "shuffle", false, "music");
+	m_repeatPlaylist = TomlUtils::ReadBool(music, "repeat_playlist", true, "music");
+	m_shuffle = TomlUtils::ReadBool(music, "shuffle", false, "music");
 
 	const toml::array* playlist = TomlUtils::RequireNode(music, "playlist", "music").as_array();
 	if (playlist == nullptr)
@@ -430,32 +408,6 @@ void AudioManager::StopMusic()
 {
 	m_music.stop();
 	m_hasCurrentTrack = false;
-}
-
-bool AudioManager::PlayTrack(const std::string& id)
-{
-	const auto track = std::find_if(
-		m_playlist.begin(),
-		m_playlist.end(),
-		[&id](const MusicTrack& candidate)
-		{
-			return candidate.id == id;
-		}
-	);
-	if (track == m_playlist.end())
-	{
-		std::cerr << "Warning: music track '" << id << "' is not loaded\n";
-		return false;
-	}
-
-	const std::size_t trackIndex = static_cast<std::size_t>(track - m_playlist.begin());
-	const auto position = std::find(m_playlistOrder.begin(), m_playlistOrder.end(), trackIndex);
-	if (position == m_playlistOrder.end())
-	{
-		return false;
-	}
-
-	return StartTrack(static_cast<std::size_t>(position - m_playlistOrder.begin()));
 }
 
 void AudioManager::SetMasterVolume(const float volume)

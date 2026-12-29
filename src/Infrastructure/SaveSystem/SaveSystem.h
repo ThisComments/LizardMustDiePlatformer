@@ -48,4 +48,5 @@ namespace SaveSystem
 	);
 	bool ReadSave(const std::filesystem::path& filePath, SaveData& outData);
 	std::vector<SaveEntry> ListSaves(const ProjectPaths& paths);
+	bool IsForbiddenFilenameChar(char32_t ch);
 }

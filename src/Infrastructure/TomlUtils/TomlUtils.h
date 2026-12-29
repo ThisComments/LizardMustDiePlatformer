@@ -23,6 +23,34 @@ namespace TomlUtils
 		return *node;
 	}
 
+	inline bool RequireBool(
+		const toml::table& table,
+		const std::string& key,
+		const std::string& where
+	)
+	{
+		const auto value = RequireNode(table, key, where).value<bool>();
+		if (!value)
+		{
+			throw std::runtime_error(where + "." + key + " must be true or false");
+		}
+		return *value;
+	}
+
+	inline bool ReadBool(
+		const toml::table& table,
+		const std::string& key,
+		const bool fallback,
+		const std::string& where
+	)
+	{
+		if (!table.contains(key))
+		{
+			return fallback;
+		}
+		return RequireBool(table, key, where);
+	}
+
 	inline const toml::table& RequireTable(
 		const toml::table& parent,
 		const std::string& key,

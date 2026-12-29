@@ -67,13 +67,7 @@ namespace
 		clip.firstFrame = static_cast<int>(RequireInteger(table, "first_frame", where, 0));
 		clip.frameCount = static_cast<int>(RequireInteger(table, "frame_count", where, 1));
 		clip.fps = TomlUtils::ReadNumber(TomlUtils::RequireNode(table, "fps", where), where + ".fps");
-		const toml::node& loopNode = TomlUtils::RequireNode(table, "loop", where);
-		const auto loop = loopNode.value<bool>();
-		if (!loop)
-		{
-			throw std::runtime_error(where + ".loop must be true or false");
-		}
-		clip.loop = *loop;
+		clip.loop = TomlUtils::RequireBool(table, "loop", where);
 
 		if (clip.fps <= 0.f)
 		{
