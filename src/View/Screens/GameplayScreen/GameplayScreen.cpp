@@ -22,10 +22,10 @@ namespace
 	constexpr const char* FRAGILE_TILE_STEP_SOUND = "fragile_tile_step";
 	constexpr const char* FRAGILE_TILE_BREAK_SOUND = "fragile_tile_break";
 	constexpr const char* CHEST_OPEN_SOUND = "chest_open";
+	constexpr const char* VICTORY_SOUND = "victory";
+	constexpr const char* DEFEAT_SOUND = "defeat";
 
-	constexpr std::size_t LIZARD_ALERT_SOUND_COUNT = 12;
-
-	constexpr std::array<const char*, LIZARD_ALERT_SOUND_COUNT> LIZARD_ALERT_SOUNDS = {
+	constexpr std::array<const char*, 12> LIZARD_ALERT_SOUNDS = {
 		"lizard_alert_1",
 		"lizard_alert_2",
 		"lizard_alert_3",
@@ -40,9 +40,7 @@ namespace
 		"lizard_alert_12"
 	};
 
-	constexpr std::size_t LIZARD_DEATH_SOUND_COUNT = 5;
-
-	constexpr std::array<const char*, LIZARD_DEATH_SOUND_COUNT> LIZARD_DEATH_SOUNDS = {
+	constexpr std::array<const char*, 5> LIZARD_DEATH_SOUNDS = {
 		"lizard_death_1",
 		"lizard_death_2",
 		"lizard_death_3",
@@ -50,13 +48,11 @@ namespace
 		"lizard_death_5"
 	};
 
-	constexpr const char* VICTORY_SOUND = "victory";
-	constexpr const char* DEFEAT_SOUND = "defeat";
-
-	const char* PickRandomSound(const char* const* sounds, const std::size_t count)
+	template <std::size_t N>
+	const char* PickRandomSound(const std::array<const char*, N>& sounds)
 	{
 		static std::mt19937 generator(std::random_device{}());
-		std::uniform_int_distribution<std::size_t> distribution(0, count - 1);
+		std::uniform_int_distribution<std::size_t> distribution(0, N - 1);
 
 		return sounds[distribution(generator)];
 	}
@@ -242,11 +238,11 @@ ScreenCommand GameplayScreen::ProcessWorldEvents()
 				break;
 
 			case WorldEventType::LizardAlert:
-				m_audio.PlaySfx(PickRandomSound(LIZARD_ALERT_SOUNDS.data(), LIZARD_ALERT_SOUND_COUNT));
+				m_audio.PlaySfx(PickRandomSound(LIZARD_ALERT_SOUNDS));
 				break;
 
 			case WorldEventType::LizardDied:
-				m_audio.PlaySfx(PickRandomSound(LIZARD_DEATH_SOUNDS.data(), LIZARD_DEATH_SOUND_COUNT));
+				m_audio.PlaySfx(PickRandomSound(LIZARD_DEATH_SOUNDS));
 				break;
 
 			case WorldEventType::VictoryReached:

@@ -30,7 +30,7 @@ namespace
 		int height = 0;
 	};
 
-	constexpr std::array<TileSymbol, TILE_TYPE_COUNT> TILE_SYMBOLS = { {
+	constexpr std::array<TileSymbol, MapConfig::TILE_TYPE_COUNT> TILE_SYMBOLS = { {
 		{ '.', TileType::Empty },
 		{ 'G', TileType::Ground },
 		{ 'S', TileType::Stone },

@@ -22,7 +22,7 @@ private:
 		Liquids = 2
 	};
 
-	std::array<std::optional<sf::Sprite>, TILE_TYPE_COUNT> m_tileSprites;
+	std::array<std::optional<sf::Sprite>, MapConfig::TILE_TYPE_COUNT> m_tileSprites;
 
 	void DrawPass(
 		sf::RenderTarget& target,

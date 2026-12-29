@@ -16,10 +16,7 @@ namespace
 	constexpr sf::Color WEAPON_IDLE_OUTLINE_COLOR(60, 210, 255, 140);
 	constexpr sf::Color WEAPON_WINDUP_FILL_COLOR(255, 200, 40, 55);
 	constexpr sf::Color WEAPON_WINDUP_OUTLINE_COLOR(255, 200, 40, 200);
-	constexpr sf::Color WEAPON_ACTIVE_FILL_COLOR(255, 50, 50, 95);
-	constexpr sf::Color WEAPON_ACTIVE_OUTLINE_COLOR(255, 50, 50, 235);
 	constexpr sf::Color WEAPON_ANCHOR_COLOR(255, 255, 255, 220);
-	constexpr float DEBUG_HITBOX_OUTLINE_THICKNESS = -2.f;
 	constexpr float WEAPON_ANCHOR_MARKER_SIZE = 6.f;
 }
 
@@ -48,8 +45,8 @@ void DebugHitboxRenderer::Render(
 
 			if (weapon.IsHitboxActive())
 			{
-				fillColor = WEAPON_ACTIVE_FILL_COLOR;
-				outlineColor = WEAPON_ACTIVE_OUTLINE_COLOR;
+				fillColor = DebugHitboxConfig::ACTIVE_FILL_COLOR;
+				outlineColor = DebugHitboxConfig::ACTIVE_OUTLINE_COLOR;
 			}
 			else if (weapon.IsAttacking())
 			{
@@ -60,7 +57,7 @@ void DebugHitboxRenderer::Render(
 			sf::RectangleShape rect(geometryHitbox->size);
 			rect.setPosition(geometryHitbox->position);
 			rect.setFillColor(fillColor);
-			rect.setOutlineThickness(DEBUG_HITBOX_OUTLINE_THICKNESS);
+			rect.setOutlineThickness(DebugHitboxConfig::OUTLINE_THICKNESS);
 			rect.setOutlineColor(outlineColor);
 			target.draw(rect);
 		}

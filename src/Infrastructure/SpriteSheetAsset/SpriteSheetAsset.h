@@ -54,6 +54,6 @@ public:
 	sf::IntRect GetFrameRect(int frameIndex) const;
 	sf::IntRect GetClipFrameRect(std::string_view clipName, int frameOffset = 0) const;
 	const Clip* FindClip(std::string_view name) const;
-	void RequireClips(std::initializer_list<std::string_view> names) const;
 	const std::filesystem::path& GetSource() const;
+	const Clip& RequireClip(std::string_view name) const;
 };

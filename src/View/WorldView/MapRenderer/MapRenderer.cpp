@@ -1,40 +1,43 @@
 #include "View/WorldView/MapRenderer/MapRenderer.h"
 
-#include <algorithm>
 #include <array>
-#include <cmath>
 #include <cstddef>
 
 #include <SFML/Graphics/Color.hpp>
 
 #include "Domain/Model/Map/TileProperties.h"
 #include "Infrastructure/ResourceManager/AssetPaths.h"
+#include "Domain/Systems/TileQuery.h"
 
 namespace
 {
 	constexpr sf::Color BACKGROUND_TILE_TINT(145, 145, 165, 255);
 
-	constexpr std::array<const char*, TILE_TYPE_COUNT> TEXTURE_PATHS = {
-		nullptr,
-		AssetPaths::GROUND_TEXTURE,
-		AssetPaths::STONE_TEXTURE,
-		AssetPaths::WOOD_PLANKS_TEXTURE,
-		AssetPaths::WATER_TEXTURE,
-		AssetPaths::ICE_TEXTURE,
-		AssetPaths::LAVA_TEXTURE,
-		AssetPaths::SNOW_TEXTURE,
-		AssetPaths::SNOW_BRICK_TEXTURE,
-		AssetPaths::LIZARD_TECH_TEXTURE,
-		AssetPaths::WOOD_WALL_BG_TEXTURE,
-		AssetPaths::STONE_WALL_BG_TEXTURE,
-		nullptr,
-		AssetPaths::WOOD_WINDOW_TEXTURE,
-		AssetPaths::LIZARD_TECH_BG_TEXTURE,
-		AssetPaths::FLOATING_ICE_SPIKE_TEXTURE,
-		AssetPaths::FRAGILE_TILE_TEXTURE,
-		AssetPaths::ATLANTIS_PLATFORM_TEXTURE,
-		AssetPaths::ATLANTIS_BRICK_TEXTURE
-	};
+	constexpr std::array<const char*, MapConfig::TILE_TYPE_COUNT> BuildTexturePaths()
+	{
+		std::array<const char*, MapConfig::TILE_TYPE_COUNT> paths{};
+		paths[TileConfig::ToIndex(TileType::Ground)] = AssetPaths::GROUND_TEXTURE;
+		paths[TileConfig::ToIndex(TileType::Stone)] = AssetPaths::STONE_TEXTURE;
+		paths[TileConfig::ToIndex(TileType::WoodPlanks)] = AssetPaths::WOOD_PLANKS_TEXTURE;
+		paths[TileConfig::ToIndex(TileType::Water)] = AssetPaths::WATER_TEXTURE;
+		paths[TileConfig::ToIndex(TileType::Ice)] = AssetPaths::ICE_TEXTURE;
+		paths[TileConfig::ToIndex(TileType::Lava)] = AssetPaths::LAVA_TEXTURE;
+		paths[TileConfig::ToIndex(TileType::Snow)] = AssetPaths::SNOW_TEXTURE;
+		paths[TileConfig::ToIndex(TileType::SnowBrick)] = AssetPaths::SNOW_BRICK_TEXTURE;
+		paths[TileConfig::ToIndex(TileType::LizardTech)] = AssetPaths::LIZARD_TECH_TEXTURE;
+		paths[TileConfig::ToIndex(TileType::WoodWallBg)] = AssetPaths::WOOD_WALL_BG_TEXTURE;
+		paths[TileConfig::ToIndex(TileType::StoneWallBg)] = AssetPaths::STONE_WALL_BG_TEXTURE;
+		paths[TileConfig::ToIndex(TileType::WoodWindow)] = AssetPaths::WOOD_WINDOW_TEXTURE;
+		paths[TileConfig::ToIndex(TileType::LizardTechBg)] = AssetPaths::LIZARD_TECH_BG_TEXTURE;
+		paths[TileConfig::ToIndex(TileType::FloatingIceSpike)] = AssetPaths::FLOATING_ICE_SPIKE_TEXTURE;
+		paths[TileConfig::ToIndex(TileType::FragileTile)] = AssetPaths::FRAGILE_TILE_TEXTURE;
+		paths[TileConfig::ToIndex(TileType::AtlantisPlatform)] = AssetPaths::ATLANTIS_PLATFORM_TEXTURE;
+		paths[TileConfig::ToIndex(TileType::AtlantisBrick)] = AssetPaths::ATLANTIS_BRICK_TEXTURE;
+		return paths;
+	}
+
+	inline constexpr auto TEXTURE_PATHS = BuildTexturePaths();
+
 
 	const char* ResolveTexturePath(const TileType tileType)
 	{
@@ -69,8 +72,8 @@ MapRenderer::MapRenderer(ResourceManager& resources)
 
 		sf::Sprite sprite(*texture);
 		sprite.setScale({
-			static_cast<float>(TILE_SIZE) / textureSize.x,
-			static_cast<float>(TILE_SIZE) / textureSize.y
+			static_cast<float>(MapConfig::TILE_SIZE) / textureSize.x,
+			static_cast<float>(MapConfig::TILE_SIZE) / textureSize.y
 		});
 		if (properties.collision.type == TileCollisionType::Background)
 		{
@@ -114,18 +117,20 @@ void MapRenderer::DrawPass(
 	const MapTilePass pass
 ) const
 {
-	const float tileSize = static_cast<float>(TILE_SIZE);
+	const float tileSize = static_cast<float>(MapConfig::TILE_SIZE);
 	const sf::Vector2f topLeft = view.getCenter() - view.getSize() / 2.f;
 	const sf::Vector2f bottomRight = view.getCenter() + view.getSize() / 2.f;
 
-	const int firstCol = std::max(0, static_cast<int>(std::floor(topLeft.x / tileSize)));
-	const int firstRow = std::max(0, static_cast<int>(std::floor(topLeft.y / tileSize)));
-	const int lastCol = std::min(map.GetWidth() - 1, static_cast<int>(std::floor(bottomRight.x / tileSize)));
-	const int lastRow = std::min(map.GetHeight() - 1, static_cast<int>(std::floor(bottomRight.y / tileSize)));
-
-	for (int row = firstRow; row <= lastRow; ++row)
+	const TileQuery::TileRange cols = TileQuery::ComputeTileRange(topLeft.x, bottomRight.x, map.GetWidth());
+	const TileQuery::TileRange rows = TileQuery::ComputeTileRange(topLeft.y, bottomRight.y, map.GetHeight());
+	if (cols.IsEmpty() || rows.IsEmpty())
 	{
-		for (int col = firstCol; col <= lastCol; ++col)
+		return;
+	}
+
+	for (int row = rows.first; row <= rows.last; ++row)
+	{
+		for (int col = cols.first; col <= cols.last; ++col)
 		{
 			const TileType tile = (pass == MapTilePass::Background)
 				? map.GetBackgroundTileAtCell(col, row)

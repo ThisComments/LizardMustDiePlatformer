@@ -44,5 +44,4 @@ public:
 	void SetViewSize(const sf::Vector2f& viewSize);
 	void Update(float dt);
 	void Render(sf::RenderTarget& target) const;
-	bool IsFinished() const;
 };

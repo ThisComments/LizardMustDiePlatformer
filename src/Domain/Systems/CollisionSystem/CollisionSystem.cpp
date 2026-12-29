@@ -4,23 +4,10 @@
 #include <cmath>
 
 #include "Domain/Model/Map/TileProperties.h"
+#include "Domain/Systems/TileQuery.h"
 
 namespace
 {
-	constexpr float COLLISION_EPSILON = 0.001f;
-	constexpr float GROUND_CONTACT_TOLERANCE = 0.05f;
-
-	struct TileRange
-	{
-		int first = 0;
-		int last = -1;
-
-		bool IsEmpty() const
-		{
-			return last < first;
-		}
-	};
-
 	struct VerticalSweepResult
 	{
 		bool collided = false;
@@ -35,34 +22,6 @@ namespace
 		float friction = 0.f;
 		float accelerationScale = 1.f;
 	};
-
-	TileRange ComputeTileRange(
-		const float min,
-		const float max,
-		const int tileCount
-	)
-	{
-		TileRange range;
-		if (tileCount == 0 || !std::isfinite(min) || !std::isfinite(max))
-		{
-			return range;
-		}
-
-		const float tileSize = static_cast<float>(TILE_SIZE);
-		const float maxMapCoord = static_cast<float>(tileCount) * tileSize;
-		if (max - COLLISION_EPSILON <= 0.f || min + COLLISION_EPSILON >= maxMapCoord)
-		{
-			return range;
-		}
-
-		const float maxIndex = static_cast<float>(tileCount - 1);
-		const float first = std::clamp(std::floor((min + COLLISION_EPSILON) / tileSize), 0.f, maxIndex);
-		const float last = std::clamp(std::floor((max - COLLISION_EPSILON) / tileSize), 0.f, maxIndex);
-
-		range.first = static_cast<int>(first);
-		range.last = static_cast<int>(last);
-		return range;
-	}
 
 	float Overlap(
 		const float minA,
@@ -99,14 +58,14 @@ namespace
 	void TestHorizontalRow(
 		const sf::FloatRect& bounds,
 		const Map& map,
-		const TileRange& cols,
+		const TileQuery::TileRange& cols,
 		const int row,
 		const float deltaX,
 		float& nearest,
 		bool& collided
 	)
 	{
-		const float tileSize = static_cast<float>(TILE_SIZE);
+		const float tileSize = static_cast<float>(MapConfig::TILE_SIZE);
 		const float left = bounds.position.x;
 		const float right = left + bounds.size.x;
 		const float top = bounds.position.y;
@@ -114,7 +73,7 @@ namespace
 		const float tileTop = static_cast<float>(row) * tileSize;
 		const float tileBottom = tileTop + tileSize;
 
-		if (Overlap(top, bottom, tileTop, tileBottom) <= COLLISION_EPSILON)
+		if (Overlap(top, bottom, tileTop, tileBottom) <= TileQuery::EPSILON)
 		{
 			return;
 		}
@@ -129,7 +88,7 @@ namespace
 			const float tileLeft = static_cast<float>(col) * tileSize;
 			const float tileRight = tileLeft + tileSize;
 			const float gap = deltaX > 0.f ? tileLeft - right : left - tileRight;
-			if (gap < -COLLISION_EPSILON || gap > nearest + COLLISION_EPSILON)
+			if (gap < -TileQuery::EPSILON || gap > nearest + TileQuery::EPSILON)
 			{
 				continue;
 			}
@@ -156,12 +115,12 @@ namespace
 		const float sweepDown = std::max(0.f, deltaY);
 		const float sweepUp = std::max(0.f, -deltaY);
 
-		const TileRange rows = ComputeTileRange(
+		const TileQuery::TileRange rows = TileQuery::ComputeTileRange(
 			bounds.position.y - sweepUp,
 			bounds.position.y + bounds.size.y + sweepDown,
 			map.GetHeight()
 		);
-		const TileRange cols = ComputeTileRange(
+		const TileQuery::TileRange cols = TileQuery::ComputeTileRange(
 			bounds.position.x,
 			bounds.position.x + bounds.size.x,
 			map.GetWidth()
@@ -172,7 +131,7 @@ namespace
 		}
 
 		const bool movingDown = deltaY > 0.f;
-		const float tileSize = static_cast<float>(TILE_SIZE);
+		const float tileSize = static_cast<float>(MapConfig::TILE_SIZE);
 		const float left = bounds.position.x;
 		const float right = left + bounds.size.x;
 		const float top = bounds.position.y;
@@ -195,20 +154,20 @@ namespace
 
 				const float tileLeft = static_cast<float>(col) * tileSize;
 				const float tileRight = tileLeft + tileSize;
-				if (Overlap(left, right, tileLeft, tileRight) <= COLLISION_EPSILON)
+				if (Overlap(left, right, tileLeft, tileRight) <= TileQuery::EPSILON)
 				{
 					continue;
 				}
 
 				if (movingDown &&
 					tile->collision.type == TileCollisionType::OneWay &&
-					bottom > tileTop + COLLISION_EPSILON)
+					bottom > tileTop + TileQuery::EPSILON)
 				{
 					continue;
 				}
 
 				const float gap = movingDown ? tileTop - bottom : top - tileBottom;
-				if (gap < -COLLISION_EPSILON || gap > sweep.distance + COLLISION_EPSILON)
+				if (gap < -TileQuery::EPSILON || gap > sweep.distance + TileQuery::EPSILON)
 				{
 					continue;
 				}
@@ -237,24 +196,24 @@ namespace
 		const float right = left + bounds.size.x;
 		const float bottom = bounds.position.y + bounds.size.y;
 
-		const TileRange rows = ComputeTileRange(
-			bottom - COLLISION_EPSILON,
-			bottom + GROUND_CONTACT_TOLERANCE,
+		const TileQuery::TileRange rows = TileQuery::ComputeTileRange(
+			bottom - TileQuery::EPSILON,
+			bottom + TileQuery::GROUND_CONTACT_TOLERANCE,
 			map.GetHeight()
 		);
-		const TileRange cols = ComputeTileRange(left, right, map.GetWidth());
+		const TileQuery::TileRange cols = TileQuery::ComputeTileRange(left, right, map.GetWidth());
 		if (cols.IsEmpty() || rows.IsEmpty())
 		{
 			return best;
 		}
 
-		const float tileSize = static_cast<float>(TILE_SIZE);
+		const float tileSize = static_cast<float>(MapConfig::TILE_SIZE);
 
 		for (int row = rows.first; row <= rows.last; ++row)
 		{
 			const float tileTop = static_cast<float>(row) * tileSize;
 			const float gap = tileTop - bottom;
-			if (gap < -COLLISION_EPSILON || gap > GROUND_CONTACT_TOLERANCE + COLLISION_EPSILON)
+			if (gap < -TileQuery::EPSILON || gap > TileQuery::GROUND_CONTACT_TOLERANCE + TileQuery::EPSILON)
 			{
 				continue;
 			}
@@ -272,14 +231,14 @@ namespace
 				const float tileLeft = static_cast<float>(col) * tileSize;
 				const float tileRight = tileLeft + tileSize;
 				const float overlap = Overlap(left, right, tileLeft, tileRight);
-				if (overlap <= COLLISION_EPSILON)
+				if (overlap <= TileQuery::EPSILON)
 				{
 					continue;
 				}
 
-				const bool hasMoreOverlap = overlap > best.overlap + COLLISION_EPSILON;
+				const bool hasMoreOverlap = overlap > best.overlap + TileQuery::EPSILON;
 				const bool hasEqualOverlapCloser =
-					std::abs(overlap - best.overlap) <= COLLISION_EPSILON && clampedGap < best.gap;
+					std::abs(overlap - best.overlap) <= TileQuery::EPSILON && clampedGap < best.gap;
 
 				if (!best.found || hasMoreOverlap || hasEqualOverlapCloser)
 				{
@@ -318,12 +277,12 @@ namespace CollisionSystem
 		const float top = bounds.position.y;
 		const float bottom = top + bounds.size.y;
 
-		const TileRange cols = ComputeTileRange(
+		const TileQuery::TileRange cols = TileQuery::ComputeTileRange(
 			std::min(left, left + deltaX),
 			std::max(right, right + deltaX),
 			map.GetWidth()
 		);
-		const TileRange rows = ComputeTileRange(top, bottom, map.GetHeight());
+		const TileQuery::TileRange rows = TileQuery::ComputeTileRange(top, bottom, map.GetHeight());
 		if (cols.IsEmpty() || rows.IsEmpty())
 		{
 			return result;

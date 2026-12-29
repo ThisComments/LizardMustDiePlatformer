@@ -21,15 +21,6 @@ void DrawCenteredText(
 	const sf::Vector2f& center,
 	sf::Color color
 );
-void DrawShadowedCenteredText(
-	sf::RenderTarget& target,
-	const sf::Font& font,
-	const std::string& content,
-	unsigned characterSize,
-	const sf::Vector2f& center,
-	sf::Color color,
-	sf::Color shadowColor
-);
 void DrawTextWithShadow(
 	sf::RenderTarget& target,
 	const sf::Text& text,

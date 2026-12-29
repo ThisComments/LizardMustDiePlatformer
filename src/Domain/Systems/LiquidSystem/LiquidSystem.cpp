@@ -1,10 +1,9 @@
 #include "Domain/Systems/LiquidSystem/LiquidSystem.h"
 
-#include <algorithm>
-#include <cmath>
 #include <optional>
 
 #include "Domain/Model/Map/TileProperties.h"
+#include "Domain/Systems/TileQuery.h"
 
 namespace LiquidSystem
 {
@@ -13,21 +12,27 @@ namespace LiquidSystem
 		LiquidResult result;
 		int highestOverlapPriority = 0;
 
-		const float tileSize = static_cast<float>(TILE_SIZE);
-		const int firstCol = std::max(0, static_cast<int>(std::floor(bounds.position.x / tileSize)));
-		const int firstRow = std::max(0, static_cast<int>(std::floor(bounds.position.y / tileSize)));
-		const int lastCol = std::min(
-			map.GetWidth() - 1,
-			static_cast<int>(std::floor((bounds.position.x + bounds.size.x) / tileSize))
+		const TileQuery::TileRange cols = TileQuery::ComputeTileRange(
+			bounds.position.x,
+			bounds.position.x + bounds.size.x,
+			map.GetWidth()
 		);
-		const int lastRow = std::min(
-			map.GetHeight() - 1,
-			static_cast<int>(std::floor((bounds.position.y + bounds.size.y) / tileSize))
+		const TileQuery::TileRange rows = TileQuery::ComputeTileRange(
+			bounds.position.y,
+			bounds.position.y + bounds.size.y,
+			map.GetHeight()
 		);
 
-		for (int row = firstRow; row <= lastRow; ++row)
+		if (cols.IsEmpty() || rows.IsEmpty())
 		{
-			for (int col = firstCol; col <= lastCol; ++col)
+			return result;
+		}
+
+		const float tileSize = static_cast<float>(MapConfig::TILE_SIZE);
+
+		for (int row = rows.first; row <= rows.last; ++row)
+		{
+			for (int col = cols.first; col <= cols.last; ++col)
 			{
 				const sf::FloatRect tileBounds(
 					{ static_cast<float>(col) * tileSize, static_cast<float>(row) * tileSize },

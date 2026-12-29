@@ -67,34 +67,13 @@ void DrawCenteredText(
 	const sf::Color color
 )
 {
-	DrawShadowedCenteredText(
-		target,
-		font,
-		content,
-		characterSize,
-		center,
-		color,
-		UiStyle::TEXT_SHADOW_COLOR
-	);
-}
-
-void DrawShadowedCenteredText(
-	sf::RenderTarget& target,
-	const sf::Font& font,
-	const std::string& content,
-	const unsigned characterSize,
-	const sf::Vector2f& center,
-	const sf::Color color,
-	const sf::Color shadowColor
-)
-{
 	sf::Text text(font, ToSfString(content), characterSize);
 	text.setFillColor(color);
 	CenterTextAt(text, center);
 	DrawTextWithShadow(
 		target,
 		text,
-		shadowColor,
+		UiStyle::TEXT_SHADOW_COLOR,
 		{ UiStyle::TEXT_SHADOW_OFFSET, UiStyle::TEXT_SHADOW_OFFSET }
 	);
 }

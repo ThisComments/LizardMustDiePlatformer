@@ -18,34 +18,31 @@
 #include "Domain/Systems/CombatSystem/CombatSystem.h"
 #include "Domain/Systems/TriggerSystem/TriggerSystem.h"
 #include "Domain/World/EntityContext.h"
+#include "Domain/Systems/TileQuery.h"
 
 namespace
 {
-	constexpr float FRAGILE_PROBE_INSET = 0.001f;
-	constexpr float FRAGILE_PROBE_DEPTH = 0.05f;
-	constexpr float CELL_CENTER_OFFSET = 0.5f;
-
 	sf::Vector2f CellToWorldCenter(const CellCoordinates& cell)
 	{
-		const float tileSize = static_cast<float>(TILE_SIZE);
+		const float tileSize = static_cast<float>(MapConfig::TILE_SIZE);
 		return {
-			(static_cast<float>(cell.col) + CELL_CENTER_OFFSET) * tileSize,
-			(static_cast<float>(cell.row) + CELL_CENTER_OFFSET) * tileSize
+			(static_cast<float>(cell.col) + 0.5f) * tileSize,
+			(static_cast<float>(cell.row) + 0.5f) * tileSize
 		};
 	}
 
 	sf::Vector2f CellToStandingCenter(const CellCoordinates& cell, const float collisionHeight)
 	{
-		const float tileSize = static_cast<float>(TILE_SIZE);
+		const float tileSize = static_cast<float>(MapConfig::TILE_SIZE);
 		return {
-			(static_cast<float>(cell.col) + CELL_CENTER_OFFSET) * tileSize,
+			(static_cast<float>(cell.col) + 0.5f) * tileSize,
 			static_cast<float>(cell.row + 1) * tileSize - collisionHeight / 2.f
 		};
 	}
 
 	sf::FloatRect ZoneToWorldRect(const TileZone& zone)
 	{
-		const float tileSize = static_cast<float>(TILE_SIZE);
+		const float tileSize = static_cast<float>(MapConfig::TILE_SIZE);
 		return sf::FloatRect(
 			{
 				static_cast<float>(zone.col) * tileSize,
@@ -64,8 +61,8 @@ World::World(LevelData level, const float gravity, const int initialScore)
 		m_bounds(
 			{ 0.f, 0.f },
 			{
-				static_cast<float>(m_map.GetWidth() * TILE_SIZE),
-				static_cast<float>(m_map.GetHeight() * TILE_SIZE)
+				static_cast<float>(m_map.GetWidth() * MapConfig::TILE_SIZE),
+				static_cast<float>(m_map.GetHeight() * MapConfig::TILE_SIZE)
 			}
 		),
 		m_finishZone(ZoneToWorldRect(level.finishZone)),
@@ -77,7 +74,7 @@ World::World(LevelData level, const float gravity, const int initialScore)
 	m_stats.score = std::max(0, initialScore);
 	CreateEntities(level);
 	ApplyPendingSpawns();
-	SyncPlayerStats();
+	SyncPlayerStats(TriggerSystem::FindNearestInteractable(*m_player, m_entities));
 }
 
 void World::CreateEntities(const LevelData& level)
@@ -123,9 +120,9 @@ void World::CreateEntities(const LevelData& level)
 
 std::unique_ptr<Enemy> World::CreateEnemy(const EnemySpawn& spawn) const
 {
-	const float tileSize = static_cast<float>(TILE_SIZE);
-	const float patrolMinX = (static_cast<float>(spawn.patrolMinCol) + CELL_CENTER_OFFSET) * tileSize;
-	const float patrolMaxX = (static_cast<float>(spawn.patrolMaxCol) + CELL_CENTER_OFFSET) * tileSize;
+	const float tileSize = static_cast<float>(MapConfig::TILE_SIZE);
+	const float patrolMinX = (static_cast<float>(spawn.patrolMinCol) + 0.5f) * tileSize;
+	const float patrolMaxX = (static_cast<float>(spawn.patrolMaxCol) + 0.5f) * tileSize;
 
 	switch (spawn.type)
 	{
@@ -203,13 +200,22 @@ void World::Update(const float dt)
 	UpdateFragileTiles(dt);
 	CombatSystem::Resolve(m_entities, m_events);
 	ProcessCollectibles();
-	ProcessInteractions();
+
+	InteractableTarget nearestInteractable =
+		TriggerSystem::FindNearestInteractable(*m_player, m_entities);
+	const bool interacted = ProcessInteractions(nearestInteractable);
 
 	ApplyPendingSpawns();
 	RemoveFinishedEntities();
 
-	SyncPlayerStats();
+	if (interacted)
+	{
+		nearestInteractable = TriggerSystem::FindNearestInteractable(*m_player, m_entities);
+	}
+
+	SyncPlayerStats(nearestInteractable);
 	ReportResult();
+
 }
 
 void World::ProcessCollectibles()
@@ -223,17 +229,11 @@ void World::ProcessCollectibles()
 	}
 }
 
-void World::ProcessInteractions()
+bool World::ProcessInteractions(const InteractableTarget& target)
 {
-	if (!m_player->ConsumeInteractRequest())
+	if (!m_player->ConsumeInteractRequest() || target.interactable == nullptr)
 	{
-		return;
-	}
-
-	const InteractableTarget target = TriggerSystem::FindNearestInteractable(*m_player, m_entities);
-	if (target.interactable == nullptr)
-	{
-		return;
+		return false;
 	}
 
 	InteractionContext context{
@@ -242,7 +242,7 @@ void World::ProcessInteractions()
 		m_events,
 		m_pendingSpawns
 	};
-	target.interactable->Interact(context);
+	return target.interactable->Interact(context);
 }
 
 void World::ActivateCollectible(Collectible& collectible)
@@ -340,9 +340,9 @@ void World::TriggerFragileTilesUnderPlayer()
 		return;
 	}
 
-	const float tileSize = static_cast<float>(TILE_SIZE);
+	const float tileSize = static_cast<float>(MapConfig::TILE_SIZE);
 	const int row = static_cast<int>(
-		std::floor((bounds.position.y + bounds.size.y + FRAGILE_PROBE_DEPTH) / tileSize)
+		std::floor((bounds.position.y + bounds.size.y + TileQuery::GROUND_CONTACT_TOLERANCE) / tileSize)
 	);
 	if (row < 0 || row >= m_map.GetHeight())
 	{
@@ -351,11 +351,11 @@ void World::TriggerFragileTilesUnderPlayer()
 
 	const int firstCol = std::max(
 		0,
-		static_cast<int>(std::floor((bounds.position.x + FRAGILE_PROBE_INSET) / tileSize))
+		static_cast<int>(std::floor((bounds.position.x + TileQuery::EPSILON) / tileSize))
 	);
 	const int lastCol = std::min(
 		m_map.GetWidth() - 1,
-		static_cast<int>(std::floor((bounds.position.x + bounds.size.x - FRAGILE_PROBE_INSET) / tileSize))
+		static_cast<int>(std::floor((bounds.position.x + bounds.size.x - TileQuery::EPSILON) / tileSize))
 	);
 
 	for (int col = firstCol; col <= lastCol; ++col)
@@ -387,7 +387,7 @@ bool World::HasFragileTileTimer(const int col, const int row) const
 	return false;
 }
 
-void World::SyncPlayerStats()
+void World::SyncPlayerStats(const InteractableTarget& nearest)
 {
 	m_stats.playerHealth = m_player->GetHealth();
 	m_stats.playerMaxHealth = m_player->GetMaxHealth();
@@ -396,7 +396,6 @@ void World::SyncPlayerStats()
 	m_stats.dashCooldown = m_player->GetDashCooldown();
 	m_stats.abilityType = m_player->GetAbilitySpec().effect.type;
 
-	const InteractableTarget nearest = TriggerSystem::FindNearestInteractable(*m_player, m_entities);
 	if (nearest.interactable != nullptr)
 	{
 		const sf::FloatRect bounds = nearest.entity != nullptr

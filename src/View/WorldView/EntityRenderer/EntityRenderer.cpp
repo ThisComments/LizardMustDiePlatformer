@@ -47,47 +47,56 @@ namespace
 		RenderLayer layer;
 	};
 
-	constexpr std::array<VisualDescriptor, static_cast<std::size_t>(VisualId::Count)> VISUAL_DESCRIPTORS = { {
-		{ nullptr, nullptr, nullptr, RenderLayer::Background },
-		{ AssetPaths::HERO_SHEET, IDLE_CLIP, nullptr, RenderLayer::Characters },
-		{ AssetPaths::HERO_SHEET, RUN_CLIP, nullptr, RenderLayer::Characters },
-		{ AssetPaths::HERO_SHEET, JUMP_CLIP, nullptr, RenderLayer::Characters },
-		{ AssetPaths::HERO_SHEET, FALL_CLIP, nullptr, RenderLayer::Characters },
-		{ AssetPaths::HERO_WEAPON_SHEET, IDLE_CLIP, nullptr, RenderLayer::Characters },
-		{ AssetPaths::HERO_WEAPON_SHEET, ATTACK_CLIP, nullptr, RenderLayer::Characters },
-		{ AssetPaths::SPEARMAN_SHEET, IDLE_CLIP, nullptr, RenderLayer::Characters },
-		{ AssetPaths::SPEARMAN_SHEET, WALK_CLIP, nullptr, RenderLayer::Characters },
-		{ AssetPaths::SPEARMAN_SHEET, DEATH_CLIP, nullptr, RenderLayer::Characters },
-		{ AssetPaths::SPEAR_WEAPON_SHEET, IDLE_CLIP, nullptr, RenderLayer::Characters },
-		{ AssetPaths::SPEAR_WEAPON_SHEET, ATTACK_CLIP, nullptr, RenderLayer::Characters },
-		{ AssetPaths::SPITTER_SHEET, IDLE_CLIP, nullptr, RenderLayer::Characters },
-		{ AssetPaths::SPITTER_SHEET, WALK_CLIP, nullptr, RenderLayer::Characters },
-		{ AssetPaths::SPITTER_SHEET, DEATH_CLIP, nullptr, RenderLayer::Characters },
-		{ AssetPaths::SPITTER_WEAPON_SHEET, IDLE_CLIP, nullptr, RenderLayer::Characters },
-		{ AssetPaths::SPITTER_WEAPON_SHEET, ATTACK_CLIP, nullptr, RenderLayer::Characters },
-		{ AssetPaths::ACID_PROJECTILE_SHEET, IDLE_CLIP, nullptr, RenderLayer::Foreground },
-		{ AssetPaths::COIN_SHEET, IDLE_CLIP, COLLECT_CLIP, RenderLayer::Pickups },
-		{ AssetPaths::SPEED_POTION, IDLE_CLIP, nullptr, RenderLayer::Pickups },
-		{ AssetPaths::TILE_EXPLOSION_SHEET, IDLE_CLIP, nullptr, RenderLayer::Foreground },
-		{ AssetPaths::HEAL_POTION, IDLE_CLIP, nullptr, RenderLayer::Pickups },
-		{ AssetPaths::CHEST_SHEET, CLOSED_CLIP, nullptr, RenderLayer::Background },
-		{ AssetPaths::CHEST_SHEET, OPEN_CLIP, nullptr, RenderLayer::Background },
-		{ AssetPaths::BOSS_SHEET, IDLE_CLIP, nullptr, RenderLayer::Characters },
-		{ AssetPaths::BOSS_SHEET, WALK_CLIP, nullptr, RenderLayer::Characters },
-		{ AssetPaths::BOSS_SHEET, DASH_TELEGRAPH_CLIP, nullptr, RenderLayer::Characters },
-		{ AssetPaths::BOSS_SHEET, DASH_CLIP, nullptr, RenderLayer::Characters },
-		{ AssetPaths::BOSS_SHEET, SPIT_TELEGRAPH_CLIP, nullptr, RenderLayer::Characters },
-		{ AssetPaths::BOSS_SHEET, SPIT_CLIP, nullptr, RenderLayer::Characters },
-		{ AssetPaths::BOSS_SHEET, JUMP_CLIP, nullptr, RenderLayer::Characters },
-		{ AssetPaths::BOSS_SHEET, FALL_CLIP, nullptr, RenderLayer::Characters },
-		{ AssetPaths::BOSS_SHEET, LAND_CLIP, nullptr, RenderLayer::Characters },
-		{ AssetPaths::BOSS_SHEET, ATTACK_TELEGRAPH_CLIP, nullptr, RenderLayer::Characters },
-		{ AssetPaths::BOSS_SHEET, ATTACK_CLIP, nullptr, RenderLayer::Characters },
-		{ AssetPaths::BOSS_SHEET, RECOVER_CLIP, nullptr, RenderLayer::Characters },
-		{ AssetPaths::BOSS_SHEET, PHASE_TRANSITION_CLIP, nullptr, RenderLayer::Characters },
-		{ AssetPaths::BOSS_SHEET, DEATH_CLIP, nullptr, RenderLayer::Characters },
-		{ AssetPaths::HERO_SHEET, DEATH_CLIP, nullptr, RenderLayer::Characters }
-	} };
+	constexpr std::size_t ToVisualIndex(const VisualId id)
+	{
+		return static_cast<std::size_t>(id);
+	}
+
+	constexpr std::array<VisualDescriptor, ToVisualIndex(VisualId::Count)> BuildVisualDescriptors()
+	{
+		std::array<VisualDescriptor, ToVisualIndex(VisualId::Count)> list{};
+		list[ToVisualIndex(VisualId::HeroIdle)] = { AssetPaths::HERO_SHEET, IDLE_CLIP, nullptr, RenderLayer::Characters };
+		list[ToVisualIndex(VisualId::HeroRun)] = { AssetPaths::HERO_SHEET, RUN_CLIP, nullptr, RenderLayer::Characters };
+		list[ToVisualIndex(VisualId::HeroJump)] = { AssetPaths::HERO_SHEET, JUMP_CLIP, nullptr, RenderLayer::Characters };
+		list[ToVisualIndex(VisualId::HeroFall)] = { AssetPaths::HERO_SHEET, FALL_CLIP, nullptr, RenderLayer::Characters };
+		list[ToVisualIndex(VisualId::HeroDeath)] = { AssetPaths::HERO_SHEET, DEATH_CLIP, nullptr, RenderLayer::Characters };
+		list[ToVisualIndex(VisualId::AxeIdle)] = { AssetPaths::HERO_WEAPON_SHEET, IDLE_CLIP, nullptr, RenderLayer::Characters };
+		list[ToVisualIndex(VisualId::AxeAttack)] = { AssetPaths::HERO_WEAPON_SHEET, ATTACK_CLIP, nullptr, RenderLayer::Characters };
+		list[ToVisualIndex(VisualId::SpearmanIdle)] = { AssetPaths::SPEARMAN_SHEET, IDLE_CLIP, nullptr, RenderLayer::Characters };
+		list[ToVisualIndex(VisualId::SpearmanWalk)] = { AssetPaths::SPEARMAN_SHEET, WALK_CLIP, nullptr, RenderLayer::Characters };
+		list[ToVisualIndex(VisualId::SpearmanDeath)] = { AssetPaths::SPEARMAN_SHEET, DEATH_CLIP, nullptr, RenderLayer::Characters };
+		list[ToVisualIndex(VisualId::SpearIdle)] = { AssetPaths::SPEAR_WEAPON_SHEET, IDLE_CLIP, nullptr, RenderLayer::Characters };
+		list[ToVisualIndex(VisualId::SpearAttack)] = { AssetPaths::SPEAR_WEAPON_SHEET, ATTACK_CLIP, nullptr, RenderLayer::Characters };
+		list[ToVisualIndex(VisualId::SpitterIdle)] = { AssetPaths::SPITTER_SHEET, IDLE_CLIP, nullptr, RenderLayer::Characters };
+		list[ToVisualIndex(VisualId::SpitterWalk)] = { AssetPaths::SPITTER_SHEET, WALK_CLIP, nullptr, RenderLayer::Characters };
+		list[ToVisualIndex(VisualId::SpitterDeath)] = { AssetPaths::SPITTER_SHEET, DEATH_CLIP, nullptr, RenderLayer::Characters };
+		list[ToVisualIndex(VisualId::BlowgunIdle)] = { AssetPaths::SPITTER_WEAPON_SHEET, IDLE_CLIP, nullptr, RenderLayer::Characters };
+		list[ToVisualIndex(VisualId::BlowgunAttack)] = { AssetPaths::SPITTER_WEAPON_SHEET, ATTACK_CLIP, nullptr, RenderLayer::Characters };
+		list[ToVisualIndex(VisualId::AcidProjectile)] = { AssetPaths::ACID_PROJECTILE_SHEET, IDLE_CLIP, nullptr, RenderLayer::Foreground };
+		list[ToVisualIndex(VisualId::Coin)] = { AssetPaths::COIN_SHEET, IDLE_CLIP, COLLECT_CLIP, RenderLayer::Pickups };
+		list[ToVisualIndex(VisualId::SpeedPotion)] = { AssetPaths::SPEED_POTION, IDLE_CLIP, nullptr, RenderLayer::Pickups };
+		list[ToVisualIndex(VisualId::TileExplosion)] = { AssetPaths::TILE_EXPLOSION_SHEET, IDLE_CLIP, nullptr, RenderLayer::Foreground };
+		list[ToVisualIndex(VisualId::HealPotion)] = { AssetPaths::HEAL_POTION, IDLE_CLIP, nullptr, RenderLayer::Pickups };
+		list[ToVisualIndex(VisualId::ChestClosed)] = { AssetPaths::CHEST_SHEET, CLOSED_CLIP, nullptr, RenderLayer::Background };
+		list[ToVisualIndex(VisualId::ChestOpened)] = { AssetPaths::CHEST_SHEET, OPEN_CLIP, nullptr, RenderLayer::Background };
+		list[ToVisualIndex(VisualId::BossIdle)] = { AssetPaths::BOSS_SHEET, IDLE_CLIP, nullptr, RenderLayer::Characters };
+		list[ToVisualIndex(VisualId::BossWalk)] = { AssetPaths::BOSS_SHEET, WALK_CLIP, nullptr, RenderLayer::Characters };
+		list[ToVisualIndex(VisualId::BossDashTelegraph)] = { AssetPaths::BOSS_SHEET, DASH_TELEGRAPH_CLIP, nullptr, RenderLayer::Characters };
+		list[ToVisualIndex(VisualId::BossDash)] = { AssetPaths::BOSS_SHEET, DASH_CLIP, nullptr, RenderLayer::Characters };
+		list[ToVisualIndex(VisualId::BossSpitTelegraph)] = { AssetPaths::BOSS_SHEET, SPIT_TELEGRAPH_CLIP, nullptr, RenderLayer::Characters };
+		list[ToVisualIndex(VisualId::BossSpit)] = { AssetPaths::BOSS_SHEET, SPIT_CLIP, nullptr, RenderLayer::Characters };
+		list[ToVisualIndex(VisualId::BossJump)] = { AssetPaths::BOSS_SHEET, JUMP_CLIP, nullptr, RenderLayer::Characters };
+		list[ToVisualIndex(VisualId::BossFall)] = { AssetPaths::BOSS_SHEET, FALL_CLIP, nullptr, RenderLayer::Characters };
+		list[ToVisualIndex(VisualId::BossLand)] = { AssetPaths::BOSS_SHEET, LAND_CLIP, nullptr, RenderLayer::Characters };
+		list[ToVisualIndex(VisualId::BossAttackTelegraph)] = { AssetPaths::BOSS_SHEET, ATTACK_TELEGRAPH_CLIP, nullptr, RenderLayer::Characters };
+		list[ToVisualIndex(VisualId::BossAttack)] = { AssetPaths::BOSS_SHEET, ATTACK_CLIP, nullptr, RenderLayer::Characters };
+		list[ToVisualIndex(VisualId::BossRecover)] = { AssetPaths::BOSS_SHEET, RECOVER_CLIP, nullptr, RenderLayer::Characters };
+		list[ToVisualIndex(VisualId::BossPhaseTransition)] = { AssetPaths::BOSS_SHEET, PHASE_TRANSITION_CLIP, nullptr, RenderLayer::Characters };
+		list[ToVisualIndex(VisualId::BossDeath)] = { AssetPaths::BOSS_SHEET, DEATH_CLIP, nullptr, RenderLayer::Characters };
+		return list;
+	}
+
+	inline constexpr auto VISUAL_DESCRIPTORS = BuildVisualDescriptors();
 
 	VisualDescriptor ResolveVisualDescriptor(const VisualId visualId)
 	{
@@ -166,7 +175,6 @@ void EntityRenderer::SpawnEffect(const VisualId visualId, const sf::Vector2f& po
 	}
 
 	const SpriteSheetAsset& sheet = m_resources.GetSpriteSheet(descriptor.spriteSheetPath);
-	sheet.RequireClips({ descriptor.clipName });
 
 	AnimationComponent animation(sheet, descriptor.clipName);
 	animation.SetPosition(position);
@@ -215,11 +223,7 @@ void EntityRenderer::SyncEntityVisual(const Entity& entity, const float dt)
 		const SpriteSheetAsset& sheet = m_resources.GetSpriteSheet(descriptor.spriteSheetPath);
 		if (descriptor.finishClipName != nullptr)
 		{
-			sheet.RequireClips({ descriptor.clipName, descriptor.finishClipName });
-		}
-		else
-		{
-			sheet.RequireClips({ descriptor.clipName });
+			sheet.RequireClip(descriptor.finishClipName);
 		}
 
 		auto [insertedIt, inserted] = m_entityVisuals.emplace(
@@ -294,7 +298,6 @@ void EntityRenderer::UpdateWeaponVisual(
 	if (needsNewSheet)
 	{
 		const SpriteSheetAsset& sheet = m_resources.GetSpriteSheet(descriptor.spriteSheetPath);
-		sheet.RequireClips({ descriptor.clipName });
 		state.weapon.emplace(
 			WeaponVisualState{
 				weaponVisualId,

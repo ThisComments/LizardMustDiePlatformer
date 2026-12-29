@@ -9,6 +9,13 @@
 #include "Domain/Level/LevelId.h"
 #include "Infrastructure/ResourceManager/AssetPaths.h"
 
+namespace LevelConfig
+{
+	inline constexpr std::size_t MAX_PARALLAX_LAYERS = 5;
+	inline constexpr std::size_t MAX_LEVEL_PLAYLIST_TRACKS = 8;
+}
+
+
 struct ParallaxLayerConfig
 {
 	const char* texturePath = nullptr;
@@ -16,20 +23,17 @@ struct ParallaxLayerConfig
 	bool isHorizontalRepeat = false;
 };
 
-constexpr std::size_t MAX_PARALLAX_LAYERS = 5;
-constexpr std::size_t MAX_LEVEL_PLAYLIST_TRACKS = 8;
-
 struct LevelBackgroundConfig
 {
 	sf::Color skyColor = sf::Color(0, 0, 0);
-	std::array<ParallaxLayerConfig, MAX_PARALLAX_LAYERS> parallaxLayers{};
+	std::array<ParallaxLayerConfig, LevelConfig::MAX_PARALLAX_LAYERS> parallaxLayers{};
 	std::size_t parallaxLayerCount = 0;
 };
 
 struct LevelAudioConfig
 {
 	bool playMusic = true;
-	std::array<const char*, MAX_LEVEL_PLAYLIST_TRACKS> playlistTracks{};
+	std::array<const char*, LevelConfig::MAX_LEVEL_PLAYLIST_TRACKS> playlistTracks{};
 	std::size_t playlistTrackCount = 0;
 	const char* loopedSfx = nullptr;
 };

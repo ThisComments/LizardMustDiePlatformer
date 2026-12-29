@@ -18,11 +18,8 @@ namespace
 	constexpr const char* INTERACT_PROMPT_LABEL = "[F]";
 	constexpr sf::Color DEBUG_BODY_FILL_COLOR(60, 220, 90, 55); // DEBUG
 	constexpr sf::Color DEBUG_BODY_OUTLINE_COLOR(60, 220, 90, 220); // DEBUG
-	constexpr sf::Color DEBUG_ATTACK_FILL_COLOR(255, 50, 50, 95); // DEBUG
-	constexpr sf::Color DEBUG_ATTACK_OUTLINE_COLOR(255, 50, 50, 235); // DEBUG
 	constexpr sf::Color DEBUG_INTERACT_FILL_COLOR(0, 0, 0, 0); // DEBUG
 	constexpr sf::Color DEBUG_INTERACT_OUTLINE_COLOR(60, 220, 255, 220); // DEBUG
-	constexpr float DEBUG_OUTLINE_THICKNESS = -2.f; // DEBUG
 }
 
 WorldRenderer::WorldRenderer(
@@ -63,11 +60,6 @@ void WorldRenderer::SetInteractPrompt(const std::optional<sf::Vector2f>& positio
 	m_interactPromptPosition = position;
 }
 
-void WorldRenderer::SetDebugHitboxesEnabled(const bool enabled)
-{
-	m_showDebugHitboxes = enabled;
-}
-
 void WorldRenderer::Render(sf::RenderTarget& target) const
 {
 	const sf::View& cameraView = m_camera.GetView();
@@ -99,7 +91,7 @@ void WorldRenderer::Render(sf::RenderTarget& target) const
 			sf::RectangleShape rect(bounds.size);
 			rect.setPosition(bounds.position);
 			rect.setFillColor(fillColor);
-			rect.setOutlineThickness(DEBUG_OUTLINE_THICKNESS);
+			rect.setOutlineThickness(DebugHitboxConfig::OUTLINE_THICKNESS);
 			rect.setOutlineColor(outlineColor);
 			target.draw(rect);
 		};
@@ -118,8 +110,8 @@ void WorldRenderer::Render(sf::RenderTarget& target) const
 				{
 					drawDebugRect(
 						*attackHitbox,
-						DEBUG_ATTACK_FILL_COLOR,
-						DEBUG_ATTACK_OUTLINE_COLOR
+						DebugHitboxConfig::ACTIVE_FILL_COLOR,
+						DebugHitboxConfig::ACTIVE_OUTLINE_COLOR
 					);
 				}
 			}

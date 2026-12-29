@@ -44,6 +44,5 @@ public:
 	void Update(float dt);
 	void SpawnEffect(VisualId visualId, const sf::Vector2f& position);
 	void SetInteractPrompt(const std::optional<sf::Vector2f>& position);
-	void SetDebugHitboxesEnabled(bool enabled);
 	void Render(sf::RenderTarget& target) const;
 };

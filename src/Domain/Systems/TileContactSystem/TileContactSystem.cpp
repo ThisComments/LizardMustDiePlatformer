@@ -1,12 +1,6 @@
 #include "Domain/Systems/TileContactSystem/TileContactSystem.h"
 
-#include <algorithm>
-#include <cmath>
-
-namespace
-{
-	constexpr float CONTACT_TOLERANCE = 0.001f;
-}
+#include "Domain/Systems/TileQuery.h"
 
 namespace TileContactSystem
 {
@@ -14,28 +8,29 @@ namespace TileContactSystem
 	{
 		TileContactEffect result;
 		const sf::FloatRect contactBounds(
-			{ bounds.position.x - CONTACT_TOLERANCE, bounds.position.y - CONTACT_TOLERANCE },
+			{ bounds.position.x - TileQuery::EPSILON, bounds.position.y - TileQuery::EPSILON },
 			{
-				bounds.size.x + CONTACT_TOLERANCE * 2.f,
-				bounds.size.y + CONTACT_TOLERANCE * 2.f
+				bounds.size.x + TileQuery::EPSILON * 2.f,
+				bounds.size.y + TileQuery::EPSILON * 2.f
 			}
 		);
 
-		const float tileSize = static_cast<float>(TILE_SIZE);
-		const int firstCol = std::max(0, static_cast<int>(std::floor(contactBounds.position.x / tileSize)));
-		const int firstRow = std::max(0, static_cast<int>(std::floor(contactBounds.position.y / tileSize)));
-		const int lastCol = std::min(
-			map.GetWidth() - 1,
-			static_cast<int>(std::floor((contactBounds.position.x + contactBounds.size.x) / tileSize))
+		const TileQuery::TileRange cols = TileQuery::ComputeTileRange(
+			contactBounds.position.x,
+			contactBounds.position.x + contactBounds.size.x,
+			map.GetWidth()
 		);
-		const int lastRow = std::min(
-			map.GetHeight() - 1,
-			static_cast<int>(std::floor((contactBounds.position.y + contactBounds.size.y) / tileSize))
+		const TileQuery::TileRange rows = TileQuery::ComputeTileRange(
+			contactBounds.position.y,
+			contactBounds.position.y + contactBounds.size.y,
+			map.GetHeight()
 		);
 
-		for (int row = firstRow; row <= lastRow; ++row)
+		const float tileSize = static_cast<float>(MapConfig::TILE_SIZE);
+
+		for (int row = rows.first; row <= rows.last; ++row)
 		{
-			for (int col = firstCol; col <= lastCol; ++col)
+			for (int col = cols.first; col <= cols.last; ++col)
 			{
 				const sf::FloatRect tileBounds(
 					{ static_cast<float>(col) * tileSize, static_cast<float>(row) * tileSize },

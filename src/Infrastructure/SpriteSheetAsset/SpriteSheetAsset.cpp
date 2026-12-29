@@ -53,41 +53,31 @@ sf::IntRect SpriteSheetAsset::GetFrameRect(const int frameIndex) const
 	);
 }
 
+const SpriteSheetAsset::Clip& SpriteSheetAsset::RequireClip(const std::string_view name) const
+{
+	const Clip* clip = FindClip(name);
+	if (clip == nullptr)
+	{
+		throw std::runtime_error(
+			"Sprite sheet " + m_source.string() +
+			" has no animation '" + std::string(name) + "'"
+		);
+	}
+	return *clip;
+}
+
 sf::IntRect SpriteSheetAsset::GetClipFrameRect(
 	const std::string_view clipName,
 	const int frameOffset
 ) const
 {
-	const Clip* clip = FindClip(clipName);
-	if (clip == nullptr)
-	{
-		throw std::runtime_error(
-			"Sprite sheet " + m_source.string() +
-			" has no animation '" + std::string(clipName) + "'"
-		);
-	}
-
-	return GetFrameRect(clip->firstFrame + frameOffset);
+	return GetFrameRect(RequireClip(clipName).firstFrame + frameOffset);
 }
 
 const SpriteSheetAsset::Clip* SpriteSheetAsset::FindClip(const std::string_view name) const
 {
 	const auto it = m_clips.find(name);
 	return it == m_clips.end() ? nullptr : &it->second;
-}
-
-void SpriteSheetAsset::RequireClips(const std::initializer_list<std::string_view> names) const
-{
-	for (const std::string_view name : names)
-	{
-		if (FindClip(name) == nullptr)
-		{
-			throw std::runtime_error(
-				"Sprite sheet " + m_source.string() +
-				" has no animation '" + std::string(name) + "'"
-			);
-		}
-	}
 }
 
 const std::filesystem::path& SpriteSheetAsset::GetSource() const

@@ -1,34 +1,12 @@
 #include "View/WorldView/AnimationComponent/AnimationComponent.h"
 
-#include <stdexcept>
-#include <string>
-
-namespace
-{
-	const SpriteSheetAsset::Clip& FindClipOrThrow(
-		const SpriteSheetAsset& sheet,
-		const std::string_view name
-	)
-	{
-		const SpriteSheetAsset::Clip* clip = sheet.FindClip(name);
-		if (clip == nullptr)
-		{
-			throw std::runtime_error(
-				"Sprite sheet " + sheet.GetSource().string() +
-				" has no animation '" + std::string(name) + "'"
-			);
-		}
-		return *clip;
-	}
-}
-
 AnimationComponent::AnimationComponent(
 	const SpriteSheetAsset& sheetAsset,
 	const std::string_view initialClip
 )
 	:	m_sheet(&sheetAsset),
 		m_sprite(sheetAsset.GetTexture()),
-		m_clip(&FindClipOrThrow(sheetAsset, initialClip))
+		m_clip(&sheetAsset.RequireClip(initialClip))
 {
 	const sf::Vector2i frameSize = m_sheet->GetFrameSize();
 	const sf::Vector2f origin = m_sheet->GetOrigin();
@@ -42,7 +20,7 @@ AnimationComponent::AnimationComponent(
 
 void AnimationComponent::Play(const std::string_view clipName, const bool forceRestart)
 {
-	const SpriteSheetAsset::Clip& nextClip = FindClipOrThrow(*m_sheet, clipName);
+	const SpriteSheetAsset::Clip& nextClip = m_sheet->RequireClip(clipName);
 	if (!forceRestart && &nextClip == m_clip)
 	{
 		return;

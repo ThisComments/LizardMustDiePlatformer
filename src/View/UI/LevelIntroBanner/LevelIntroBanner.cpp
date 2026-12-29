@@ -124,11 +124,6 @@ void LevelIntroBanner::Render(sf::RenderTarget& target) const
 	}
 }
 
-bool LevelIntroBanner::IsFinished() const
-{
-	return m_finished;
-}
-
 void LevelIntroBanner::RenderTitlePhase(
 	sf::RenderTarget& target,
 	const sf::Vector2f& centerPos

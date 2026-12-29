@@ -27,7 +27,7 @@ struct TileCollisionProperties
 
 struct TileLiquidProperties
 {
-	MovementModifiers movementModifiers = DEFAULT_MOVEMENT_MODIFIERS;
+	MovementModifiers movementModifiers = PhysicsConfig::DEFAULT_MOVEMENT_MODIFIERS;
 	int overlapPriority = 0;
 };
 
@@ -50,65 +50,56 @@ struct TileProperties
 	std::optional<TileFragileProperties> fragile;
 };
 
-constexpr float GROUND_FRICTION = 1800.f;
-constexpr float STONE_FRICTION = 1800.f;
-constexpr float SNOW_FRICTION = 1200.f;
-constexpr float ICE_FRICTION = 110.f;
-constexpr float WOOD_PLANKS_FRICTION = 1800.f;
-constexpr float FRAGILE_TILE_FRICTION = 1200.f;
+namespace TileConfig
+{
+	inline constexpr float DEFAULT_SOLID_FRICTION = 1800.f;
+	inline constexpr float SOFT_SOLID_FRICTION = 1200.f;
+	inline constexpr float ICE_FRICTION = 110.f;
 
-constexpr float DEFAULT_SURFACE_ACCELERATION_SCALE = 1.f;
-constexpr float SNOW_ACCELERATION_SCALE = 0.75f;
-constexpr float ICE_ACCELERATION_SCALE = 0.18f;
+	inline constexpr float DEFAULT_ACCELERATION_SCALE = 1.f;
+	inline constexpr float SNOW_ACCELERATION_SCALE = 0.75f;
+	inline constexpr float ICE_ACCELERATION_SCALE = 0.18f;
 
-constexpr float FRAGILE_TILE_BREAK_DELAY = 0.6f;
+	inline constexpr float FRAGILE_BREAK_DELAY = 0.6f;
+	inline constexpr int HAZARD_CONTACT_DAMAGE = 25;
 
-constexpr int LAVA_CONTACT_DAMAGE = 25;
-constexpr int ICE_SPIKE_CONTACT_DAMAGE = 25;
+	inline constexpr MovementModifiers WATER_MOVEMENT_MODIFIERS = { 0.3f, 0.6f, true, false };
+	inline constexpr MovementModifiers LAVA_MOVEMENT_MODIFIERS = { 2.f, 0.4f, true, false };
+	inline constexpr sf::Vector2f ICE_SPIKE_KNOCKBACK = { 0.f, -450.f };
 
-constexpr MovementModifiers WATER_MOVEMENT_MODIFIERS = { 0.3f, 0.6f, true, false };
-constexpr MovementModifiers LAVA_MOVEMENT_MODIFIERS = { 2.f, 0.4f, true, false };
-constexpr sf::Vector2f ICE_SPIKE_KNOCKBACK = { 0.f, -450.f };
-
-inline constexpr std::array<TileProperties, TILE_TYPE_COUNT> TILE_PROPERTIES = { {
-	{ { TileCollisionType::Background, 0.f, DEFAULT_SURFACE_ACCELERATION_SCALE }, std::nullopt, {}, std::nullopt },
-	{ { TileCollisionType::Solid, GROUND_FRICTION, DEFAULT_SURFACE_ACCELERATION_SCALE }, std::nullopt, {}, std::nullopt },
-	{ { TileCollisionType::Solid, STONE_FRICTION, DEFAULT_SURFACE_ACCELERATION_SCALE }, std::nullopt, {}, std::nullopt },
-	{ { TileCollisionType::Solid, WOOD_PLANKS_FRICTION, DEFAULT_SURFACE_ACCELERATION_SCALE }, std::nullopt, {}, std::nullopt },
-	{ { TileCollisionType::Liquid, 0.f, DEFAULT_SURFACE_ACCELERATION_SCALE }, TileLiquidProperties{ WATER_MOVEMENT_MODIFIERS, 0 }, {}, std::nullopt },
-	{ { TileCollisionType::Solid, ICE_FRICTION, ICE_ACCELERATION_SCALE }, std::nullopt, {}, std::nullopt },
+	constexpr std::size_t ToIndex(const TileType type)
 	{
-		{ TileCollisionType::Liquid, 0.f, DEFAULT_SURFACE_ACCELERATION_SCALE },
-		TileLiquidProperties{ LAVA_MOVEMENT_MODIFIERS, 1 },
-		{ LAVA_CONTACT_DAMAGE, {} },
-		std::nullopt
-	},
-	{ { TileCollisionType::Solid, SNOW_FRICTION, SNOW_ACCELERATION_SCALE }, std::nullopt, {}, std::nullopt },
-	{ { TileCollisionType::Solid, STONE_FRICTION, DEFAULT_SURFACE_ACCELERATION_SCALE }, std::nullopt, {}, std::nullopt },
-	{ { TileCollisionType::Solid, STONE_FRICTION, DEFAULT_SURFACE_ACCELERATION_SCALE }, std::nullopt, {}, std::nullopt },
-	{ { TileCollisionType::Background, 0.f, DEFAULT_SURFACE_ACCELERATION_SCALE }, std::nullopt, {}, std::nullopt },
-	{ { TileCollisionType::Background, 0.f, DEFAULT_SURFACE_ACCELERATION_SCALE }, std::nullopt, {}, std::nullopt },
-	{ { TileCollisionType::Solid, 0.f, DEFAULT_SURFACE_ACCELERATION_SCALE }, std::nullopt, {}, std::nullopt },
-	{ { TileCollisionType::Background, 0.f, DEFAULT_SURFACE_ACCELERATION_SCALE }, std::nullopt, {}, std::nullopt },
-	{ { TileCollisionType::Background, 0.f, DEFAULT_SURFACE_ACCELERATION_SCALE }, std::nullopt, {}, std::nullopt },
+		return static_cast<std::size_t>(type);
+	}
+
+	constexpr std::array<TileProperties, MapConfig::TILE_TYPE_COUNT> BuildProperties()
 	{
-		{ TileCollisionType::Solid, 0.f, DEFAULT_SURFACE_ACCELERATION_SCALE },
-		std::nullopt,
-		{ ICE_SPIKE_CONTACT_DAMAGE, ICE_SPIKE_KNOCKBACK },
-		std::nullopt
-	},
-	{
-		{ TileCollisionType::Solid, FRAGILE_TILE_FRICTION, DEFAULT_SURFACE_ACCELERATION_SCALE },
-		std::nullopt,
-		{},
-		TileFragileProperties{ FRAGILE_TILE_BREAK_DELAY }
-	},
-	{ { TileCollisionType::OneWay, STONE_FRICTION, DEFAULT_SURFACE_ACCELERATION_SCALE }, std::nullopt, {}, std::nullopt },
-	{ { TileCollisionType::Solid, STONE_FRICTION, DEFAULT_SURFACE_ACCELERATION_SCALE }, std::nullopt, {}, std::nullopt },
-} };
+		std::array<TileProperties, MapConfig::TILE_TYPE_COUNT> props{};
+		const TileProperties defaultSolid{ { TileCollisionType::Solid, DEFAULT_SOLID_FRICTION, DEFAULT_ACCELERATION_SCALE }, std::nullopt, {}, std::nullopt };
+
+		props[ToIndex(TileType::Empty)] = { { TileCollisionType::Background, 0.f, DEFAULT_ACCELERATION_SCALE }, std::nullopt, {}, std::nullopt };
+		props[ToIndex(TileType::Ground)] = defaultSolid;
+		props[ToIndex(TileType::Stone)] = defaultSolid;
+		props[ToIndex(TileType::WoodPlanks)] = defaultSolid;
+		props[ToIndex(TileType::SnowBrick)] = defaultSolid;
+		props[ToIndex(TileType::LizardTech)] = defaultSolid;
+		props[ToIndex(TileType::AtlantisBrick)] = defaultSolid;
+		props[ToIndex(TileType::AtlantisPlatform)] = { { TileCollisionType::OneWay, DEFAULT_SOLID_FRICTION, DEFAULT_ACCELERATION_SCALE }, std::nullopt, {}, std::nullopt };
+		props[ToIndex(TileType::Water)] = { { TileCollisionType::Liquid, 0.f, DEFAULT_ACCELERATION_SCALE }, TileLiquidProperties{ WATER_MOVEMENT_MODIFIERS, 0 }, {}, std::nullopt };
+		props[ToIndex(TileType::Ice)] = { { TileCollisionType::Solid, ICE_FRICTION, ICE_ACCELERATION_SCALE }, std::nullopt, {}, std::nullopt };
+		props[ToIndex(TileType::Lava)] = { { TileCollisionType::Liquid, 0.f, DEFAULT_ACCELERATION_SCALE }, TileLiquidProperties{ LAVA_MOVEMENT_MODIFIERS, 1 }, { HAZARD_CONTACT_DAMAGE, {} }, std::nullopt };
+		props[ToIndex(TileType::Snow)] = { { TileCollisionType::Solid, SOFT_SOLID_FRICTION, SNOW_ACCELERATION_SCALE }, std::nullopt, {}, std::nullopt };
+		props[ToIndex(TileType::Barrier)] = { { TileCollisionType::Solid, 0.f, DEFAULT_ACCELERATION_SCALE }, std::nullopt, {}, std::nullopt };
+		props[ToIndex(TileType::FloatingIceSpike)] = { { TileCollisionType::Solid, 0.f, DEFAULT_ACCELERATION_SCALE }, std::nullopt, { HAZARD_CONTACT_DAMAGE, ICE_SPIKE_KNOCKBACK }, std::nullopt };
+		props[ToIndex(TileType::FragileTile)] = { { TileCollisionType::Solid, SOFT_SOLID_FRICTION, DEFAULT_ACCELERATION_SCALE }, std::nullopt, {}, TileFragileProperties{ FRAGILE_BREAK_DELAY } };
+		return props;
+	}
+
+	inline constexpr auto PROPERTIES = BuildProperties();
+}
 
 inline const TileProperties& GetTileProperties(const TileType tileType)
 {
-	const auto index = static_cast<std::size_t>(tileType);
-	return index < TILE_PROPERTIES.size() ? TILE_PROPERTIES[index] : TILE_PROPERTIES[0];
+	const std::size_t index = TileConfig::ToIndex(tileType);
+	return index < TileConfig::PROPERTIES.size() ? TileConfig::PROPERTIES[index] : TileConfig::PROPERTIES[0];
 }

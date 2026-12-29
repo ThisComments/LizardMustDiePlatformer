@@ -75,6 +75,7 @@ private:
 	void HandleDialogTextEntered(char32_t unicode);
 	void HandleDialogButtonActivated(DialogButtonId buttonId);
 	void RenderSaveDialog(sf::RenderWindow& window) const;
+	void ResetSaveDialogInputButtons();
 
 public:
 	GameOverScreen(

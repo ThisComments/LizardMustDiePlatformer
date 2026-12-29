@@ -4,7 +4,6 @@
 #include <vector>
 
 #include <SFML/Graphics/Rect.hpp>
-#include <SFML/System/Vector2.hpp>
 
 #include "Domain/Level/LevelData.h"
 #include "Domain/Model/Chest/Chest.h"
@@ -16,6 +15,7 @@
 #include "Domain/Model/Player/PlayerInputEvent.h"
 #include "Domain/World/WorldEvent.h"
 #include "Domain/World/WorldStats.h"
+#include "Domain/Systems/TriggerSystem/TriggerSystem.h"
 
 class LizardBoss;
 
@@ -49,13 +49,13 @@ private:
 	void CreateEntities(const LevelData& level);
 	std::unique_ptr<Enemy> CreateEnemy(const EnemySpawn& spawn) const;
 	void ProcessCollectibles();
-	void ProcessInteractions();
+	bool ProcessInteractions(const InteractableTarget& target);
 	void ActivateCollectible(Collectible& collectible);
 	void ApplyCollectibleEffect(const EffectSpec& effect);
 	void UpdateFragileTiles(float dt);
 	void TriggerFragileTilesUnderPlayer();
 	bool HasFragileTileTimer(int col, int row) const;
-	void SyncPlayerStats();
+	void SyncPlayerStats(const InteractableTarget& nearestInteractable);
 	void ApplyPendingSpawns();
 	void RemoveFinishedEntities();
 	void ReportResult();

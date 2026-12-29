@@ -25,4 +25,7 @@ enum class TileType : std::uint8_t
 	AtlantisBrick = 18,
 };
 
-constexpr int TILE_TYPE_COUNT = 19;
+namespace MapConfig
+{
+	constexpr int TILE_TYPE_COUNT = 19;
+}

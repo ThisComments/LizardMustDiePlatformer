@@ -5,7 +5,6 @@
 #include <SFML/System/Vector2.hpp>
 
 #include "Domain/Model/Actor/Actor.h"
-#include "Domain/Model/Enemy/Enemy.h"
 #include "Domain/Model/Projectile/Projectile.h"
 
 namespace
@@ -17,29 +16,12 @@ namespace
 		std::vector<WorldEvent>& events
 	)
 	{
-		if (!target.TakeDamage(damage))
+		if (!target.TakeDamage(damage, events))
 		{
 			return false;
 		}
 
 		target.ApplyKnockback(knockbackImpulse);
-
-		if (target.GetTeam() == ActorTeam::Player)
-		{
-			events.push_back({ WorldEventType::PlayerDamaged, damage });
-			return true;
-		}
-
-		events.push_back({ WorldEventType::LizardDamaged, damage });
-
-		if (!target.IsAlive())
-		{
-			if (Enemy* enemy = target.AsEnemy())
-			{
-				enemy->HandleDeath(events);
-			}
-		}
-
 		return true;
 	}
 
