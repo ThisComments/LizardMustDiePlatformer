@@ -13,7 +13,6 @@ namespace
 {
 	constexpr float DEFAULT_HEAL_FLASH_DURATION = 0.45f;
 	constexpr float MAX_FALL_SPEED = 1500.f;
-	constexpr float DIRECTION_SPEED_THRESHOLD = 10.f;
 	constexpr float PIT_KILL_MARGIN = 100.f;
 	constexpr float AIR_ACCELERATION_SCALE = 0.85f;
 	constexpr float AIR_OVERSPEED_DRAG = 900.f;
@@ -144,7 +143,7 @@ void Actor::MarkTargetHit(const Entity* target)
 	m_weapon.MarkTargetHit(target);
 }
 
-bool Actor::TakeDamage(const int amount)
+bool Actor::TakeDamage(const int amount, std::vector<WorldEvent>& events)
 {
 	if (amount <= 0 || !IsAlive() || m_invulnerabilityTimer > 0.f)
 	{
@@ -157,6 +156,7 @@ bool Actor::TakeDamage(const int amount)
 	{
 		ClearActiveEffects();
 	}
+	OnDamaged(amount, events);
 	return true;
 }
 
@@ -227,11 +227,6 @@ bool Actor::IsAlive() const
 	return m_health > 0;
 }
 
-bool Actor::IsInvulnerable() const
-{
-	return m_invulnerabilityTimer > 0.f;
-}
-
 bool Actor::IsDroppingThroughPlatforms() const
 {
 	return false;
@@ -300,10 +295,7 @@ void Actor::ApplyPhysicsStep(const float dt, EntityContext& context)
 		return;
 	}
 
-	if (contactEffect.damage > 0 && TakeDamage(contactEffect.damage))
-	{
-		OnTileDamage(contactEffect.damage, context);
-	}
+	TakeDamage(contactEffect.damage, context.events);
 
 	if (IsAlive() && (contactEffect.knockback.x != 0.f || contactEffect.knockback.y != 0.f))
 	{
@@ -398,13 +390,14 @@ void Actor::ApplyIdleHorizontalDeceleration(
 
 	if (std::abs(m_velocity.x) > currentMaxSpeed)
 	{
+		const float overspeedDrag = std::max(AIR_OVERSPEED_DRAG, friction * AIR_OVERSPEED_FRICTION_SCALE);
 		if (m_velocity.x > 0.f)
 		{
-			m_velocity.x = std::max(currentMaxSpeed, m_velocity.x - AIR_OVERSPEED_DRAG * dt);
+			m_velocity.x = std::max(currentMaxSpeed, m_velocity.x - overspeedDrag * dt);
 		}
 		else
 		{
-			m_velocity.x = std::min(-currentMaxSpeed, m_velocity.x + AIR_OVERSPEED_DRAG * dt);
+			m_velocity.x = std::min(-currentMaxSpeed, m_velocity.x + overspeedDrag * dt);
 		}
 	}
 }
@@ -435,11 +428,11 @@ void Actor::ApplyGravity(
 
 void Actor::UpdateFacingFromVelocity()
 {
-	if (m_velocity.x > DIRECTION_SPEED_THRESHOLD)
+	if (m_velocity.x > ActorConfig::MOVE_THRESHOLD)
 	{
 		m_facingDirection = 1.f;
 	}
-	else if (m_velocity.x < -DIRECTION_SPEED_THRESHOLD)
+	else if (m_velocity.x < -ActorConfig::MOVE_THRESHOLD)
 	{
 		m_facingDirection = -1.f;
 	}
@@ -461,15 +454,15 @@ void Actor::OnVerticalCollision(const float surfaceNormalY)
 	}
 }
 
-void Actor::OnTileDamage(const int amount, EntityContext& context)
+void Actor::OnDamaged(const int amount, std::vector<WorldEvent>& events)
 {
 	if (m_team == ActorTeam::Player)
 	{
-		context.events.push_back({ WorldEventType::PlayerDamaged, amount });
+		events.push_back({ WorldEventType::PlayerDamaged, amount });
 	}
 	else if (m_team == ActorTeam::Enemy)
 	{
-		context.events.push_back({ WorldEventType::LizardDamaged, amount });
+		events.push_back({ WorldEventType::LizardDamaged, amount });
 	}
 }
 
@@ -527,7 +520,7 @@ EnvironmentState Actor::BuildEnvironmentState(
 	state.isGrounded = verticalResult.isGrounded;
 	state.groundFriction = verticalResult.groundFriction;
 	state.groundAccelerationScale = verticalResult.groundAccelerationScale;
-	state.movementModifiers = DEFAULT_MOVEMENT_MODIFIERS;
+	state.movementModifiers = PhysicsConfig::DEFAULT_MOVEMENT_MODIFIERS;
 
 	if (liquidResult.isInLiquid)
 	{

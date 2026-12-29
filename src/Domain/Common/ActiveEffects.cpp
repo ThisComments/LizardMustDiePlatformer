@@ -8,49 +8,25 @@ namespace
 	constexpr float VALUE_EPSILON = 0.0001f;
 	constexpr float WEAKER_EFFECT_DURATION_FACTOR = 0.5f;
 
-	bool IsTimedEffect(const EffectType type)
-	{
-		switch (type)
-		{
-			case EffectType::SpeedBoost:
-			case EffectType::DamageBoost:
-				return true;
-
-			case EffectType::Score:
-			case EffectType::None:
-			case EffectType::Heal:
-				return false;
-		}
-
-		return false;
-	}
-
 	void MergeIntoActive(ActiveEffect& active, const EffectSpec& incoming)
 	{
-		if (std::abs(incoming.value - active.value) <= VALUE_EPSILON)
+		if (incoming.value >= active.value - VALUE_EPSILON)
 		{
+			active.value = std::max(active.value, incoming.value);
 			active.remaining = std::max(active.remaining, incoming.duration);
-			active.totalDuration = std::max(active.totalDuration, active.remaining);
-			return;
+		}
+		else
+		{
+			active.remaining += incoming.duration * WEAKER_EFFECT_DURATION_FACTOR;
 		}
 
-		if (incoming.value > active.value)
-		{
-			active.value = incoming.value;
-			active.remaining = std::max(active.remaining, incoming.duration);
-			active.totalDuration = std::max(active.totalDuration, active.remaining);
-			return;
-		}
-
-		active.remaining += incoming.duration * WEAKER_EFFECT_DURATION_FACTOR;
 		active.totalDuration = std::max(active.totalDuration, active.remaining);
 	}
 }
 
 bool ActiveEffects::Apply(const EffectSpec& spec)
 {
-	if (!IsTimedEffect(spec.type) ||
-		!std::isfinite(spec.value) ||
+	if (!std::isfinite(spec.value) ||
 		!std::isfinite(spec.duration) ||
 		spec.value <= 0.f ||
 		spec.duration <= 0.f)

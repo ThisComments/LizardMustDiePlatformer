@@ -54,11 +54,9 @@ public:
 	sf::FloatRect GetInteractionBounds() const override;
 	bool Interact(InteractionContext& context) override;
 
-	void AddEffect(const EffectSpec& effect);
 	const std::vector<EffectSpec>& GetEffects() const;
 	CollectibleType GetType() const;
 	PickupMode GetPickupMode() const;
-	CollectibleUseMode GetUseMode() const;
 
 	bool IsCollected() const;
 	void MarkCollected();

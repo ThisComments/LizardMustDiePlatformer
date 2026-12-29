@@ -13,5 +13,4 @@ struct ActorMovementTuning
 {
 	float maxSpeed = 0.f;
 	float acceleration = 0.f;
-	float moveAnimationThreshold = 0.f;
 };

@@ -60,13 +60,3 @@ bool Inventory::ConsumeItem(const CollectibleType itemType)
 
 	return false;
 }
-
-const std::vector<InventorySlot>& Inventory::GetSlots() const
-{
-	return m_slots;
-}
-
-void Inventory::Clear()
-{
-	m_slots.clear();
-}

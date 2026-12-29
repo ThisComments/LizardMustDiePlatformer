@@ -6,7 +6,10 @@
 
 #include "Domain/Model/Map/TileType.h"
 
-constexpr int TILE_SIZE = 50;
+namespace MapConfig
+{
+	constexpr int TILE_SIZE = 50;
+}
 
 struct CellCoordinates
 {

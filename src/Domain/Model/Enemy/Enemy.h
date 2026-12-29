@@ -47,7 +47,7 @@ protected:
 		float& maxSpeed
 	);
 	void ApplyMovementPhysics(float moveDirection, float maxSpeed, float dt);
-	void OnTileDamage(int amount, EntityContext& context) override;
+	void OnDamaged(int amount, std::vector<WorldEvent>& events) override;
 
 	virtual void UpdateAI(float dt, EntityContext& context) = 0;
 
@@ -64,7 +64,6 @@ public:
 	bool IsPendingRemoval() const override;
 
 	virtual bool HandleDeath(std::vector<WorldEvent>& events);
-	EnemyState GetEnemyState() const;
 
 	Enemy* AsEnemy() override
 	{

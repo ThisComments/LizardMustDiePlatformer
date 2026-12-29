@@ -97,8 +97,8 @@ void Projectile::MarkDestroyed()
 
 bool Projectile::CollidesWithMap(const Map& map) const
 {
-	const float mapWidth = static_cast<float>(map.GetWidth() * TILE_SIZE);
-	const float mapHeight = static_cast<float>(map.GetHeight() * TILE_SIZE);
+	const float mapWidth = static_cast<float>(map.GetWidth() * MapConfig::TILE_SIZE);
+	const float mapHeight = static_cast<float>(map.GetHeight() * MapConfig::TILE_SIZE);
 	if (m_position.x < 0.f || m_position.y < 0.f || m_position.x >= mapWidth || m_position.y >= mapHeight)
 	{
 		return true;

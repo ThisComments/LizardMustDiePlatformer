@@ -35,6 +35,7 @@ private:
 	void SyncVerticalState();
 	void StopDash();
 	void UpdateVisualState();
+	void StartDeathIfNeeded();
 
 protected:
 	void OnHorizontalCollision(float surfaceNormalX) override;
@@ -56,7 +57,6 @@ public:
 
 	bool AddItem(CollectibleType itemType, const EffectSpec& effect);
 	int GetItemCount(CollectibleType itemType) const;
-	const Inventory& GetInventory() const;
 
 	const PlayerAbilitySpec& GetAbilitySpec() const;
 	float GetAbilityCooldown() const;

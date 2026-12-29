@@ -107,11 +107,6 @@ bool Collectible::Interact(InteractionContext& context)
 	return true;
 }
 
-void Collectible::AddEffect(const EffectSpec& effect)
-{
-	m_effects.push_back(effect);
-}
-
 const std::vector<EffectSpec>& Collectible::GetEffects() const
 {
 	return m_effects;
@@ -125,11 +120,6 @@ CollectibleType Collectible::GetType() const
 PickupMode Collectible::GetPickupMode() const
 {
 	return m_pickupMode;
-}
-
-CollectibleUseMode Collectible::GetUseMode() const
-{
-	return m_useMode;
 }
 
 bool Collectible::IsCollected() const

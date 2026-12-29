@@ -12,6 +12,7 @@
 #include "Domain/Common/Effect.h"
 #include "Domain/Common/EnvironmentState.h"
 #include "Domain/Model/Weapon/Weapon.h"
+#include "Domain/World/WorldEvent.h"
 
 struct AxisCollisionResult;
 struct LiquidResult;
@@ -21,6 +22,12 @@ enum class ActorTeam : std::uint8_t
 	Player = 0,
 	Enemy,
 };
+
+namespace ActorConfig
+{
+	inline constexpr float MOVE_THRESHOLD = 10.f;
+}
+
 
 class Actor : public Entity
 {
@@ -77,7 +84,7 @@ protected:
 
 	virtual void OnHorizontalCollision(float surfaceNormalX);
 	virtual void OnVerticalCollision(float surfaceNormalY);
-	virtual void OnTileDamage(int amount, EntityContext& context);
+	virtual void OnDamaged(int amount, std::vector<WorldEvent>& events);
 
 	sf::Vector2f m_position;
 	sf::Vector2f m_collisionSize;
@@ -124,7 +131,7 @@ public:
 	virtual bool HasHitTarget(const Entity* target) const;
 	virtual void MarkTargetHit(const Entity* target);
 
-	bool TakeDamage(int amount);
+	bool TakeDamage(int amount, std::vector<WorldEvent>& events);
 	void Kill();
 	bool Heal(int amount);
 	bool ApplyEffect(const EffectSpec& effect);
@@ -134,7 +141,6 @@ public:
 	int GetHealth() const;
 	int GetMaxHealth() const;
 	bool IsAlive() const;
-	bool IsInvulnerable() const;
 	virtual bool IsDroppingThroughPlatforms() const;
 
 	Actor* AsActor() override

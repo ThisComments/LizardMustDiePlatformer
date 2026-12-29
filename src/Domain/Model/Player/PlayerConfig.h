@@ -9,7 +9,6 @@ struct PlayerJumpTuning
 	float jumpSpeed = 0.f;
 	float jumpReleaseGravityMultiplier = 0.f;
 	float verticalSpeedThreshold = 0.f;
-	float riseAnimationThreshold = 0.f;
 };
 
 struct PlayerDashTuning
@@ -57,14 +56,12 @@ namespace PlayerConfig
 		},
 		.movement = {
 			.maxSpeed = 300.f,
-			.acceleration = 1800.f,
-			.moveAnimationThreshold = 10.f
+			.acceleration = 1800.f
 		},
 		.jump = {
 			.jumpSpeed = -650.f,
 			.jumpReleaseGravityMultiplier = 2.f,
-			.verticalSpeedThreshold = 0.001f,
-			.riseAnimationThreshold = 1.f
+			.verticalSpeedThreshold = 0.001f
 		},
 		.dash = {
 			.speed = 750.f,

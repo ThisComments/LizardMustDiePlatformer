@@ -61,11 +61,15 @@ namespace
 		const Map& map,
 		const float desiredX,
 		const float fallbackX,
-		const float itemY
+		const float itemY,
+		const float halfWidth
 	)
 	{
-		const float mapWidth = static_cast<float>(map.GetWidth() * TILE_SIZE);
-		if (desiredX < 0.f || desiredX >= mapWidth || map.IsSolid(desiredX, itemY))
+		const float mapWidth = static_cast<float>(map.GetWidth() * MapConfig::TILE_SIZE);
+		const float leftX = desiredX - halfWidth;
+		const float rightX = desiredX + halfWidth;
+		if (leftX < 0.f || rightX >= mapWidth ||
+			map.IsSolid(leftX, itemY) || map.IsSolid(rightX, itemY))
 		{
 			return fallbackX;
 		}
@@ -141,11 +145,6 @@ bool Chest::Interact(InteractionContext& context)
 	return true;
 }
 
-bool Chest::IsOpened() const
-{
-	return m_opened;
-}
-
 void Chest::SpawnLoot(InteractionContext& context) const
 {
 	const std::vector<CollectibleType> drops = RollLoot(m_lootTable);
@@ -162,7 +161,7 @@ void Chest::SpawnLoot(InteractionContext& context) const
 		const CollectibleSpec& spec = CollectibleConfig::GetSpec(drops[i]);
 		const float offsetX = (static_cast<float>(i) - centerOffset) * ChestConfig::DROP_HORIZONTAL_SPACING;
 		const float itemY = chestBottom - spec.hitboxSize.y / 2.f;
-		const float itemX = ClampDropX(context.map, m_position.x + offsetX, m_position.x, itemY);
+		const float itemX = ClampDropX(context.map, m_position.x + offsetX, m_position.x, itemY, spec.hitboxSize.x / 2.f);
 
 		context.spawnQueue.push_back(
 			std::make_unique<Collectible>(sf::Vector2f{ itemX, itemY }, spec)

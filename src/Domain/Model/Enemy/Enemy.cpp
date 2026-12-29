@@ -119,11 +119,6 @@ bool Enemy::HandleDeath(std::vector<WorldEvent>& events)
 	return true;
 }
 
-EnemyState Enemy::GetEnemyState() const
-{
-	return m_enemyState;
-}
-
 float Enemy::GetEffectiveAggroRange() const
 {
 	return std::max(m_enemyTuning.perception.baseAggroRange, m_weapon.GetAttackRange());
@@ -277,12 +272,12 @@ void Enemy::ApplyMovementPhysics(const float moveDirection, const float maxSpeed
 	);
 }
 
-void Enemy::OnTileDamage(const int amount, EntityContext& context)
+void Enemy::OnDamaged(const int amount, std::vector<WorldEvent>& events)
 {
-	Actor::OnTileDamage(amount, context);
+	Actor::OnDamaged(amount, events);
 	if (!IsAlive())
 	{
-		HandleDeath(context.events);
+		HandleDeath(events);
 	}
 }
 
@@ -294,7 +289,7 @@ void Enemy::UpdateVisualState()
 		return;
 	}
 
-	m_visualId = std::abs(m_velocity.x) > m_enemyTuning.movement.moveAnimationThreshold
+	m_visualId = std::abs(m_velocity.x) > ActorConfig::MOVE_THRESHOLD
 		? m_enemyTuning.visuals.walk
 		: m_enemyTuning.visuals.idle;
 }

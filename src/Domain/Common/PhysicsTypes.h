@@ -8,4 +8,7 @@ struct MovementModifiers
 	bool allowsDash = true;
 };
 
-constexpr MovementModifiers DEFAULT_MOVEMENT_MODIFIERS = { 1.f, 1.f, true, true };
+namespace PhysicsConfig 
+{
+	constexpr MovementModifiers DEFAULT_MOVEMENT_MODIFIERS = { 1.f, 1.f, true, true };
+}

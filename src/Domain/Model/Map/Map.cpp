@@ -70,15 +70,15 @@ std::optional<CellCoordinates> Map::WorldToCell(const float worldX, const float 
 		return std::nullopt;
 	}
 
-	const float mapWidth = static_cast<float>(m_width) * TILE_SIZE;
-	const float mapHeight = static_cast<float>(m_height) * TILE_SIZE;
+	const float mapWidth = static_cast<float>(m_width) * MapConfig::TILE_SIZE;
+	const float mapHeight = static_cast<float>(m_height) * MapConfig::TILE_SIZE;
 	if (worldX >= mapWidth || worldY >= mapHeight)
 	{
 		return std::nullopt;
 	}
 
-	const int col = static_cast<int>(worldX / TILE_SIZE);
-	const int row = static_cast<int>(worldY / TILE_SIZE);
+	const int col = static_cast<int>(worldX / MapConfig::TILE_SIZE);
+	const int row = static_cast<int>(worldY / MapConfig::TILE_SIZE);
 	if (col >= m_width || row >= m_height)
 	{
 		return std::nullopt;

@@ -25,9 +25,8 @@ namespace
 Weapon::Weapon() = default;
 
 Weapon::Weapon(const WeaponSpec& weaponSpec)
-	:	m_spec(weaponSpec),
-		m_soundEffect(weaponSpec.audio.soundEffect != nullptr ? weaponSpec.audio.soundEffect : "")
 {
+	SetSpec(weaponSpec);
 }
 
 void Weapon::SetSpec(const WeaponSpec& weaponSpec)

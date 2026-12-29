@@ -54,8 +54,7 @@ namespace EnemyConfig
 			},
 			.movement = {
 				.maxSpeed = 115.f,
-				.acceleration = 1400.f,
-				.moveAnimationThreshold = 10.f
+				.acceleration = 1400.f
 			},
 			.perception = {
 				.baseAggroRange = 340.f,
@@ -85,8 +84,7 @@ namespace EnemyConfig
 			},
 			.movement = {
 				.maxSpeed = 85.f,
-				.acceleration = 1200.f,
-				.moveAnimationThreshold = 10.f
+				.acceleration = 1200.f
 			},
 			.perception = {
 				.baseAggroRange = 340.f,

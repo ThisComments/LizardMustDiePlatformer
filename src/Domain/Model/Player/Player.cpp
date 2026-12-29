@@ -38,10 +38,7 @@ void Player::Update(const float dt, EntityContext& context)
 {
 	UpdateStatusTimers(dt);
 	m_activeEffects.Update(dt);
-	if (!IsAlive())
-	{
-		ClearActiveEffects();
-	}
+	StartDeathIfNeeded();
 
 	const EffectModifiers effectModifiers = m_activeEffects.ComputeModifiers();
 	SyncWeaponModifiers(effectModifiers);
@@ -51,11 +48,6 @@ void Player::Update(const float dt, EntityContext& context)
 
 	if (!IsAlive())
 	{
-		if (!m_deathStarted)
-		{
-			m_deathStarted = true;
-			m_deathTimer = m_tuning.deathDuration;
-		}
 		m_deathTimer = std::max(0.f, m_deathTimer - dt);
 		m_inputQueue.clear();
 		m_weapon.CancelAttack();
@@ -109,18 +101,20 @@ void Player::Update(const float dt, EntityContext& context)
 	}
 
 	ApplyPhysicsStep(dt, context);
-	if (!IsAlive())
-	{
-		if (!m_deathStarted)
-		{
-			m_deathStarted = true;
-			m_deathTimer = m_tuning.deathDuration;
-		}
-		ClearActiveEffects();
-	}
+	StartDeathIfNeeded();
 
 	SyncVerticalState();
 	UpdateVisualState();
+}
+
+void Player::StartDeathIfNeeded()
+{
+	if (!IsAlive() && !m_deathStarted)
+	{
+		m_deathStarted = true;
+		m_deathTimer = m_tuning.deathDuration;
+		ClearActiveEffects();
+	}
 }
 
 bool Player::IsPendingRemoval() const
@@ -151,11 +145,6 @@ bool Player::AddItem(const CollectibleType itemType, const EffectSpec& effect)
 int Player::GetItemCount(const CollectibleType itemType) const
 {
 	return m_inventory.GetItemCount(itemType);
-}
-
-const Inventory& Player::GetInventory() const
-{
-	return m_inventory;
 }
 
 const PlayerAbilitySpec& Player::GetAbilitySpec() const
@@ -469,13 +458,13 @@ void Player::UpdateVisualState()
 
 	if (m_state.IsGrounded())
 	{
-		m_visualId = std::abs(m_velocity.x) > m_tuning.movement.moveAnimationThreshold
+		m_visualId = std::abs(m_velocity.x) > ActorConfig::MOVE_THRESHOLD
 			? m_tuning.visuals.run
 			: m_tuning.visuals.idle;
 	}
 	else
 	{
-		m_visualId = m_velocity.y < -m_tuning.jump.riseAnimationThreshold
+		m_visualId = m_state.vertical == VerticalState::Rising
 			? m_tuning.visuals.jump
 			: m_tuning.visuals.fall;
 	}

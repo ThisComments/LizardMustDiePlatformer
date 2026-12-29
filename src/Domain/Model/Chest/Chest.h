@@ -38,8 +38,6 @@ public:
 	sf::FloatRect GetInteractionBounds() const override;
 	bool Interact(InteractionContext& context) override;
 
-	bool IsOpened() const;
-
 	Interactable* AsInteractable() override
 	{
 		return this;
