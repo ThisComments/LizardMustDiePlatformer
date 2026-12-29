@@ -1,6 +1,7 @@
 #include "Domain/Systems/CombatSystem/CombatSystem.h"
 
 #include <optional>
+#include <cmath>
 
 #include <SFML/System/Vector2.hpp>
 
@@ -73,6 +74,21 @@ namespace
 		}
 	}
 
+	sf::Vector2f ResolveProjectileKnockback(
+		const sf::Vector2f& velocity,
+		const sf::Vector2f& baseKnockback
+	)
+	{
+		if (std::abs(velocity.x) >= std::abs(velocity.y))
+		{
+			const float dirX = velocity.x >= 0.f ? 1.f : -1.f;
+			return { dirX * std::abs(baseKnockback.x), baseKnockback.y };
+		}
+
+		const float dirY = velocity.y >= 0.f ? 1.f : -1.f;
+		return { 0.f, dirY * std::abs(baseKnockback.y) };
+	}
+
 	void ResolveProjectiles(
 		const std::vector<Projectile*>& projectiles,
 		const std::vector<Actor*>& actors,
@@ -87,9 +103,8 @@ namespace
 			}
 
 			const sf::FloatRect projectileBounds = projectile->GetBounds();
-			const float direction = projectile->GetVelocity().x >= 0.f ? 1.f : -1.f;
-			const sf::Vector2f baseKnockback = projectile->GetKnockback();
-			const sf::Vector2f knockbackImpulse = { baseKnockback.x * direction, baseKnockback.y };
+			const sf::Vector2f knockbackImpulse =
+				ResolveProjectileKnockback(projectile->GetVelocity(), projectile->GetKnockback());
 
 			for (Actor* target : actors)
 			{
