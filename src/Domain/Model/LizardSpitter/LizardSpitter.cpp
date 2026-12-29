@@ -2,16 +2,10 @@
 
 #include <algorithm>
 #include <cmath>
-#include <memory>
 #include <utility>
 
-#include "Domain/Model/Projectile/Projectile.h"
+#include "Domain/Model/Projectile/ProjectileHelpers.h"
 #include "Domain/World/EntityContext.h"
-
-namespace
-{
-	constexpr float MIN_DIRECTION_LENGTH = 0.001f;
-}
 
 LizardSpitter::LizardSpitter(
 	const sf::Vector2f& startPosition,
@@ -28,34 +22,12 @@ LizardSpitter::LizardSpitter(
 void LizardSpitter::SpawnAcidProjectile(EntityContext& context)
 {
 	const sf::Vector2f spawnPos = m_weapon.GetVisualPosition(m_position, m_facingDirection);
-	sf::Vector2f direction = context.playerPosition - spawnPos;
-	const float length = std::hypot(direction.x, direction.y);
-
-	if (length > MIN_DIRECTION_LENGTH)
-	{
-		direction /= length;
-	}
-	else
-	{
-		direction = { m_facingDirection, 0.f };
-	}
-
-	const ProjectileSpec projectileSpec = {
-		m_weapon.GetProjectileSize(),
-		m_weapon.GetDamage(),
-		m_weapon.GetKnockback(),
-		m_weapon.GetProjectileLifetime(),
-		ActorTeam::Enemy,
-		m_weapon.GetProjectileVisualId()
-	};
-
-	context.spawnQueue.push_back(
-		std::make_unique<Projectile>(
-			spawnPos,
-			direction * m_weapon.GetProjectileSpeed(),
-			projectileSpec
-		)
+	const sf::Vector2f direction = ProjectileHelpers::NormalizeOrFallback(
+		context.playerPosition - spawnPos,
+		m_facingDirection
 	);
+
+	ProjectileHelpers::SpawnFromWeapon(context, m_weapon, m_team, spawnPos, direction);
 	context.events.push_back({ WorldEventType::WeaponSound, 0, m_weapon.GetSoundEffect() });
 }
 
