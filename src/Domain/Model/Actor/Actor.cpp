@@ -209,7 +209,9 @@ const ActiveEffects& Actor::GetActiveEffects() const
 void Actor::ApplyKnockback(const sf::Vector2f& impulse)
 {
 	m_velocity.x = impulse.x;
-	m_velocity.y = std::min(m_velocity.y, impulse.y);
+	m_velocity.y = impulse.y > 0.f
+		? std::max(m_velocity.y, impulse.y)
+		: std::min(m_velocity.y, impulse.y);
 }
 
 int Actor::GetHealth() const
@@ -295,9 +297,9 @@ void Actor::ApplyPhysicsStep(const float dt, EntityContext& context)
 		return;
 	}
 
-	TakeDamage(contactEffect.damage, context.events);
-
-	if (IsAlive() && (contactEffect.knockback.x != 0.f || contactEffect.knockback.y != 0.f))
+	if (TakeDamage(contactEffect.damage, context.events) &&
+		IsAlive() &&
+		(contactEffect.knockback.x != 0.f || contactEffect.knockback.y != 0.f))
 	{
 		ApplyKnockback(contactEffect.knockback);
 	}

@@ -65,7 +65,7 @@ namespace TileConfig
 
 	inline constexpr MovementModifiers WATER_MOVEMENT_MODIFIERS = { 0.3f, 0.6f, true, false };
 	inline constexpr MovementModifiers LAVA_MOVEMENT_MODIFIERS = { 2.f, 0.4f, true, false };
-	inline constexpr sf::Vector2f ICE_SPIKE_KNOCKBACK = { 0.f, -450.f };
+	inline constexpr sf::Vector2f ICE_SPIKE_KNOCKBACK = { 320.f, 450.f };
 
 	constexpr std::size_t ToIndex(const TileType type)
 	{
