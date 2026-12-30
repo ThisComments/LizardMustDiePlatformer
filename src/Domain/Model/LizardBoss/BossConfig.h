@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 
 #include "Domain/Model/Enemy/EnemyConfig.h"
@@ -66,6 +67,10 @@ struct BossTuning
 	float leapImpactHorizontalMargin = 28.f;
 	float leapImpactHeight = 40.f;
 	float meleeTriggerRange = 115.f;
+	float chaseEnterDelay = 1.f;
+	float chaseDashMaxDuration = 1.2f;
+	float chaseLeapMaxDuration = 2.5f;
+	float minDashRunway = 180.f;
 	WeaponSpec dashWeapon;
 	WeaponSpec leapWeapon;
 	WeaponSpec meleeWeapon;
@@ -76,18 +81,26 @@ struct BossTuning
 namespace BossConfig
 {
 	constexpr std::uint32_t DEFAULT_RNG_SEED = 1337u;
+	constexpr float MIN_DT_FOR_VELOCITY = 0.0001f;
+	constexpr float MIN_GRAVITY = 1.f;
+	constexpr float MIN_FLIGHT_TIME = 0.1f;
+	constexpr float MIN_PROJECTILE_SPEED = 1.f;
+	constexpr int MIN_PHASE2_SPIT_COUNT = 2;
+	constexpr int MIN_MAX_HEALTH = 1;
+	constexpr float ARENA_EDGE_MARGIN = 8.f;
+	constexpr float PAUSE_DURATION_STEP = 0.2f;
+	constexpr std::size_t MAX_TRANSITION_CANDIDATES = 3;
 
 	constexpr BossTuning DEFAULT_TUNING = {
 		.base = {
 			.body = {
-				.collisionSize = { 64.f, 128.f },
+				.collisionSize = { 64.f, 112.f },
 				.maxHealth = 400,
 				.invulnerabilityDuration = 0.2f
 			},
 			.movement = {
 				.maxSpeed = 120.f,
-				.acceleration = 1600.f,
-				.moveAnimationThreshold = 10.f
+				.acceleration = 1600.f
 			},
 			.perception = {
 				.baseAggroRange = 560.f,
@@ -145,6 +158,10 @@ namespace BossConfig
 		.leapImpactHorizontalMargin = 28.f,
 		.leapImpactHeight = 40.f,
 		.meleeTriggerRange = 115.f,
+		.chaseEnterDelay = 1.f,
+		.chaseDashMaxDuration = 1.2f,
+		.chaseLeapMaxDuration = 2.5f,
+		.minDashRunway = 180.f,
 		.dashWeapon = {
 			.damage = {
 				.amount = 18,

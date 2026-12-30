@@ -107,6 +107,12 @@ ActorTeam Actor::GetTeam() const
 	return m_team;
 }
 
+bool Actor::IsGrounded() const
+{
+	return m_environment.isGrounded;
+}
+
+
 float Actor::GetFacingDirection() const
 {
 	return m_facingDirection;

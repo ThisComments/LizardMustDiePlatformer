@@ -188,6 +188,7 @@ void World::Update(const float dt)
 		m_player->GetPosition(),
 		m_bounds.position.y + m_bounds.size.y,
 		m_player->IsAlive(),
+		m_player->IsGrounded(),
 		m_events,
 		m_pendingSpawns
 	};

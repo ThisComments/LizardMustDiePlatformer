@@ -124,6 +124,7 @@ public:
 	std::uint64_t GetWeaponAttackId() const;
 
 	ActorTeam GetTeam() const;
+	bool IsGrounded() const;
 	float GetFacingDirection() const;
 	Weapon& GetWeapon();
 	const Weapon& GetWeapon() const; // DEBUG

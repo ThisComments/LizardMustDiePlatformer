@@ -1,9 +1,13 @@
 #pragma once
 
+#include <array>
+#include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <random>
 #include <vector>
 
+#include <SFML/Graphics/Rect.hpp>
 #include <SFML/System/Vector2.hpp>
 
 #include "Domain/Model/Enemy/Enemy.h"
@@ -35,71 +39,103 @@ enum class BossAttack : std::uint8_t
 	Melee,
 };
 
+struct BossTransitionList
+{
+	std::array<BossAttack, BossConfig::MAX_TRANSITION_CANDIDATES> attacks = {};
+	std::size_t count = 0;
+};
+
 class LizardBoss final : public Enemy
 {
 private:
+	struct CombatState
+	{
+		BossPhase phase = BossPhase::First;
+		BossState state = BossState::Idle;
+		BossAttack currentAttack = BossAttack::None;
+		BossAttack lastAttack = BossAttack::None;
+		float stateTimer = 0.f;
+		int attackCycleIndex = 0;
+		int comboLength = 0;
+		bool isEngaged = false;
+		bool hasSpitFired = false;
+		float outOfZoneTimer = 0.f;
+	};
+
+	struct LeapState
+	{
+		float impactTimer = 0.f;
+		float landTimer = 0.f;
+		float dropThroughTimer = 0.f;
+		float fallStartY = 0.f;
+		float horizontalSpeed = 0.f;
+		bool leftGround = false;
+		bool wasFalling = false;
+		bool hitApplied = false;
+	};
+
+	struct DashState
+	{
+		float direction = 1.f;
+		bool hitApplied = false;
+	};
+
+	struct TargetHistory
+	{
+		sf::Vector2f lastPlayerPosition = { 0.f, 0.f };
+		bool hasHistory = false;
+	};
+
 	BossTuning m_tuning;
-	BossPhase m_phase;
-	BossState m_bossState;
-	BossAttack m_currentAttack;
-	BossAttack m_lastAttack;
-	float m_stateTimer;
-	float m_landTimer;
-	float m_leapImpactTimer;
-	float m_dropThroughTimer;
-	float m_fallStartY;
+	CombatState m_combat;
+	LeapState m_leap;
+	DashState m_dash;
+	TargetHistory m_targetHistory;
 	float m_pauseWalkDirection;
-	float m_dashDirection;
-	float m_leapHorizontalSpeed;
-	int m_attackCycleIndex;
-	int m_comboLength;
-	bool m_phaseTransitionDone;
-	bool m_hasSpitFired;
-	bool m_leapLeftGround;
-	bool m_dashHitApplied;
-	bool m_leapHitApplied;
-	bool m_wasFalling;
-	bool m_hasPlayerHistory;
-	bool m_isEngaged;
-	sf::Vector2f m_lastPlayerPosition;
 	std::mt19937 m_rng;
 
 	const BossPhaseTiming& GetActivePhaseTiming() const;
+	bool IsInActiveAttack(BossAttack attack) const;
+	void ResetCombatFlags(bool clearHitFlags);
 	bool ShouldTriggerPhaseTwo() const;
+	void EnterPhaseTransition(EntityContext& context);
+	void UpdatePhaseTransition(float dt);
+
 	bool ShouldEnterChase(const EntityContext& context) const;
 	bool ShouldExitChase(const EntityContext& context) const;
-	bool IsAttackAllowed(BossAttack attack, const EntityContext& context, BossAttack previousAttack) const;
-	std::optional<BossAttack> PickInitialAttack(const EntityContext& context);
-	std::optional<BossAttack> PickComboFollowUp(const EntityContext& context);
-	void EnterPhaseTransition(EntityContext& context);
 	void EnterPause();
 	void EnterChase(const EntityContext& context);
 	void StartChaseDash(const EntityContext& context);
 	void StartChaseLeap(const EntityContext& context);
-	void ChooseNextAttack(const EntityContext& context);
-	void FinishAttack(const EntityContext& context);
-	bool TryStartComboFollowUp(const EntityContext& context);
-	void ApplyWeaponForCurrentAttack();
-	void StartSelectedAttack(const EntityContext& context);
-	void EnterRecover();
+	void UpdateChase(float dt, const EntityContext& context, float& moveDirection, float& maxSpeed);
+	void LaunchLeap(const EntityContext& context, bool clampSpeeds);
+	void UpdateLeapHorizontalMotion();
 	void TriggerLeapLanding(bool keepInChase);
 	float ComputeLeapVerticalSpeed(float targetY, float gravity, bool clampSpeed) const;
 	float ComputeLeapFlightTime(float verticalSpeed, float targetY, float gravity) const;
 	sf::FloatRect BuildLeapImpactHitbox() const;
 
+	bool IsAttackAllowed(BossAttack attack, const EntityContext& context, BossAttack previousAttack) const;
+	std::optional<BossAttack> PickAttackFromCandidates(
+		const BossTransitionList& candidates,
+		const EntityContext& context,
+		BossAttack previousAttack,
+		bool allowFallback
+	);
+	void BeginAttackTelegraph(BossAttack attack, float telegraphDuration, bool isComboFollowUp);
+	void ChooseNextAttack(const EntityContext& context);
+	void FinishAttack(const EntityContext& context);
+	bool TryStartComboFollowUp(const EntityContext& context);
+	void ApplyWeaponForCurrentAttack();
+	void StartSelectedAttack(EntityContext& context);
+	void EnterRecover();
+
 	void UpdatePause(float dt, const EntityContext& context, float& moveDirection, float& maxSpeed);
-	void UpdateTelegraph(float dt, const EntityContext& context);
+	void UpdateTelegraph(float dt, EntityContext& context);
 	void UpdateAttack(float dt, EntityContext& context, float& moveDirection, float& maxSpeed);
-	void UpdateChase(float dt, const EntityContext& context, float& moveDirection, float& maxSpeed);
 	void UpdateRecover(float dt);
-	void UpdatePhaseTransition(float dt);
 
 	void FireAcidVolley(EntityContext& context, float dt);
-	void SpawnAcidProjectile(
-		EntityContext& context,
-		const sf::Vector2f& spawnPos,
-		const sf::Vector2f& direction
-	) const;
 	sf::Vector2f ComputeAimDirection(
 		const sf::Vector2f& spawnPos,
 		const EntityContext& context,
@@ -107,8 +143,19 @@ private:
 		bool useLead
 	) const;
 
+	VisualId SelectTelegraphVisual() const;
+	VisualId SelectAttackVisual() const;
+	VisualId SelectChaseVisual() const;
+	bool IsPlayerOutsideNormalBattleZone(const EntityContext& context) const;
+	void UpdateOutOfZoneTimer(float dt, const EntityContext& context);
+
 	void UpdateAI(float dt, EntityContext& context) override;
 	void UpdateVisualState() override;
+	bool HasRunwayForDash(
+		const Map& map,
+		const float direction,
+		const float minDistance
+	) const;
 
 public:
 	LizardBoss(
@@ -127,9 +174,5 @@ public:
 	bool HandleDeath(std::vector<WorldEvent>& events) override;
 
 	BossPhase GetPhase() const;
-	BossState GetBossState() const;
-	BossAttack GetCurrentAttack() const;
-	int GetComboLength() const;
-	float GetStateTimer() const;
 	bool IsEngaged() const;
 };

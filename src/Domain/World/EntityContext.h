@@ -17,6 +17,7 @@ struct EntityContext
 	sf::Vector2f playerPosition = { 0.f, 0.f };
 	float worldBottom = 0.f;
 	bool isPlayerAlive = false;
+	bool isPlayerGrounded = false;
 	std::vector<WorldEvent>& events;
 	std::vector<std::unique_ptr<Entity>>& spawnQueue;
 };

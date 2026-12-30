@@ -1,7 +1,7 @@
-frame_size = [256, 256]
+frame_size = [160, 160]
 columns = 8
-origin = [0.5, 1]
-draw_scale = 0.75
+origin = [0.5, 1.0]
+draw_scale = 1.2
 
 [animations.idle]
 first_frame = 0
